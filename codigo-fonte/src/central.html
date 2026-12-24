@@ -1146,11 +1146,11 @@ function montarKitRoteiro(a){
     const p1 = {tipo:'capa', titulo:'Imprimir ' + (r.temVerso ? 'a frente' : 'o kit') + ' — papel fotográfico 230g ou cartão',
       passos:['Pegue <b>' + r.folhas + ' folha' + (r.folhas > 1 ? 's' : '') + '</b> de papel fotográfico 230g (ou papel cartão) ' + NOME_PAPEL[papel] + ' e coloque na <b>' + esc(nomeBandeja(CFG.BandejaCapa)) + '</b>.',
         'O kit tem: ' + r.contagem.map((q, i) => q ? '<b>' + q + '×</b> ' + esc((nomes[i] || '').replace(/^marcador:?\s*/i, '')) : '').filter(Boolean).join(' · ') + '.',
-        (r.temVerso ? 'Clique em <b>1º Frente</b>. Imprime só as páginas da frente (ímpares).' : 'Clique em <b>Imprimir</b>.') + (impCarpa('capa') ? ' Vai direto para a <b>Carpa - Capa</b>, com a qualidade e o papel que estão salvos nas Preferências dela.' : ''),
+        (r.temVerso ? 'Clique em <b>1º Frente</b>. Imprime só as páginas da frente (ímpares).' : 'Clique em <b>Imprimir</b>.') + (impCarpa('marcador') ? ' Vai direto para a <b>' + impCarpa('marcador') + '</b>, com a qualidade, o papel e as cores que estão salvos nas Preferências dela.' + (impCarpa('marcador') !== 'Carpa - Marcadores' ? ' (Crie a <b>Carpa - Marcadores</b> em Ajustes para ter cores mais vivas só nos marcadores.)' : '') : ''),
         '<b>Qualidade Alta</b> e <b>Tamanho real (100%)</b>: não deixe a impressora ampliar ou reduzir, senão o verso não bate com a frente.'],
       config:[['Sistema de alimentação', nomeBandeja(CFG.BandejaCapa)], ['Formato', NOME_PAPEL[papel] + ' — Vertical'], ['Qualidade', 'Alto'], ['Escala', 'Tamanho real (100%)'], ['Páginas', r.temVerso ? 'Ímpares (frente)' : 'Todas']],
-      acoes:[r.temVerso ? {rot:'🖨️ 1º Frente (ímpares)', cls:'foto', arq, dialogo:false, tipoImp:'capa', impressora: CFG.ImpressoraCapa || CFG.Impressora || '', bandeja: CFG.BandejaCapa, duplex:'simplex', escala:'noscale', papel, paridade:'odd', copias:1}
-        : {rot:'🖨️ Imprimir', cls:'foto', arq, dialogo:false, tipoImp:'capa', impressora: CFG.ImpressoraCapa || CFG.Impressora || '', bandeja: CFG.BandejaCapa, duplex:'simplex', escala:'noscale', papel, copias:1},
+      acoes:[r.temVerso ? {rot:'🖨️ 1º Frente (ímpares)', cls:'foto', arq, dialogo:false, tipoImp:'marcador', impressora: CFG.ImpressoraCapa || CFG.Impressora || '', bandeja: CFG.BandejaCapa, duplex:'simplex', escala:'noscale', papel, paridade:'odd', copias:1}
+        : {rot:'🖨️ Imprimir', cls:'foto', arq, dialogo:false, tipoImp:'marcador', impressora: CFG.ImpressoraCapa || CFG.Impressora || '', bandeja: CFG.BandejaCapa, duplex:'simplex', escala:'noscale', papel, copias:1},
         {rot:'🪟 Abrir janela de impressão', cls:'sec', arq, dialogo:true}, {rot:'👁️ Ver o PDF', cls:'sec', arq, ver:true}]};
     et.push(p1);
     if (r.temVerso) et.push({tipo:'miolo', titulo:'Virar e imprimir o verso',
@@ -1158,7 +1158,7 @@ function montarKitRoteiro(a){
         (k.girar180 !== false ? 'O verso já sai girado 180° (é assim que a Epson puxa a folha virada).' : 'O verso sai sem girar.') + ' Se no teste o verso cair de cabeça para baixo ou atrás do marcador errado, troque a opção <b>Verso girado 180°</b> lá em cima e monte de novo.',
         '<b>Na 1ª vez faça o teste com 1 folha</b> e confira contra a luz se o verso caiu atrás da frente certa.', 'Clique em <b>2º Verso</b>.'],
       config:[['Páginas', 'Pares (verso)'], ['Verso', k.girar180 !== false ? 'Girado 180°' : 'Sem girar'], ['Escala', 'Tamanho real (100%)']],
-      acoes:[{rot:'🖨️ 2º Verso (pares)', cls:'foto', arq, dialogo:false, tipoImp:'capa', impressora: CFG.ImpressoraCapa || CFG.Impressora || '', bandeja: CFG.BandejaCapa, duplex:'simplex', escala:'noscale', papel, paridade:'even', copias:1}]});
+      acoes:[{rot:'🖨️ 2º Verso (pares)', cls:'foto', arq, dialogo:false, tipoImp:'marcador', impressora: CFG.ImpressoraCapa || CFG.Impressora || '', bandeja: CFG.BandejaCapa, duplex:'simplex', escala:'noscale', papel, paridade:'even', copias:1}]});
     et.push({tipo:'fim', titulo:'Cortar', passos:['Corte na guilhotina seguindo as <b>marcas de corte</b> (traços cinza na borda da folha).',
       'Primeiro corte as <b>fileiras</b> (marquinhas da esquerda e da direita), depois separe os marcadores de cada fileira (marquinhas de cima e de baixo)' + (k.espaco > 0 ? ', com <b>' + k.espaco + ' mm</b> de espaço entre eles: corte os dois lados de cada faixa' : '; eles ficam encostados, então é 1 corte só entre um e outro') + '.',
       'Arredonde os cantos e plastifique, se quiser.']});
@@ -1179,15 +1179,18 @@ function montarKitRoteiro(a){
 }
 function desenharImp1Clique(){
   const el = $('#imp1clique'); if (!el) return;
-  const tem = n => (IMPRESSORAS || []).some(p => p.Name === n), ok = tem('Carpa - Capa') && tem('Carpa - Miolo');
+  const tem = n => (IMPRESSORAS || []).some(p => p.Name === n), ok = tem('Carpa - Capa') && tem('Carpa - Miolo'), okM = tem('Carpa - Marcadores');
   const base = (CFG.Impressora && !/^Carpa - /.test(CFG.Impressora) ? CFG.Impressora : '') || ((IMPRESSORAS || []).find(p => /epson|wf-c/i.test(p.Name) && !/^Carpa - /.test(p.Name)) || {}).Name || '';
   el.innerHTML = '<h4>🖨️ Imprimir com 1 clique (sem escolher nada na janela)</h4>' +
     (ok ? '<div>✅ As impressoras <b>Carpa - Capa</b> e <b>Carpa - Miolo</b> existem. Os botões de imprimir do roteiro mandam direto para elas, usando o que estiver salvo nas <b>Preferências</b> de cada uma.</div>'
         : '<div>O Windows não deixa escolher a predefinição da Epson automaticamente. O jeito é criar <b>2 cópias da impressora</b> (mesma Epson, mesma tinta): uma já configurada para a <b>capa</b> e outra para o <b>miolo</b>. Depois disso, é só clicar em imprimir.</div>') +
     '<table><tr><td><b>Carpa - Capa</b></td><td>Tipo de papel: <b>fotográfico</b> (Premium/Ultra Glossy) · Qualidade <b>Alto</b> · <b>Sem margens</b> (Expansão Mín.), se aparecer · Orientação Horizontal · 2 lados: <b>Não</b> · Correção de cor: <b>EPSON Vívido</b> · Reduzir/Aumentar desmarcado</td></tr>' +
+    '<tr><td><b>Carpa - Marcadores</b></td><td>Igual à Capa (papel <b>fotográfico</b>, Qualidade <b>Alto</b>, 2 lados: Não, Reduzir/Aumentar desmarcado), mas com <b>cores mais vivas</b>: Orientação <b>Vertical</b> · EPSON Vívido · Ajuste de cor <b>Barra deslizante</b>: Brilho <b>0</b> · Contraste <b>+5</b> · Saturação <b>+15</b> · Ciano/Magenta/Amarelo <b>0</b>. Faça 1 marcador de teste e ajuste a Saturação se precisar.</td></tr>' +
     '<tr><td><b>Carpa - Miolo</b></td><td>Papel normal · Qualidade <b>Alto</b> · Orientação Horizontal · <b>Impressão dos 2 lados: Automático</b> (borda indicada no roteiro) · Inverter Ordem <b>desmarcado</b> · EPSON Vívido · Reduzir/Aumentar desmarcado</td></tr></table>' +
-    '<div class="bts">' + (ok ? '' : '<button class="btn ouro peq" type="button" id="btCriarImps" data-base="' + esc(base) + '"' + (base ? '' : ' disabled title="Escolha a impressora Epson abaixo primeiro"') + '>➕ Criar Carpa - Capa e Carpa - Miolo</button>') +
-    (ok ? '<button class="btn peq" type="button" data-pref-imp="Carpa - Capa">⚙️ Configurar Carpa - Capa</button><button class="btn peq" type="button" data-pref-imp="Carpa - Miolo">⚙️ Configurar Carpa - Miolo</button>' : '') + '</div>' +
+    '<div class="bts">' + (ok ? '' : '<button class="btn ouro peq" type="button" id="btCriarImps" data-base="' + esc(base) + '"' + (base ? '' : ' disabled title="Escolha a impressora Epson abaixo primeiro"') + '>➕ Criar Carpa - Capa, Miolo e Marcadores</button>') +
+    (ok && !okM ? '<button class="btn ouro peq" type="button" id="btCriarImps" data-base="' + esc(base) + '"' + (base ? '' : ' disabled title="Escolha a impressora Epson abaixo primeiro"') + '>➕ Criar Carpa - Marcadores</button>' : '') +
+    (ok ? '<button class="btn peq" type="button" data-pref-imp="Carpa - Capa">⚙️ Configurar Carpa - Capa</button><button class="btn peq" type="button" data-pref-imp="Carpa - Miolo">⚙️ Configurar Carpa - Miolo</button>' : '') +
+    (okM ? '<button class="btn peq" type="button" data-pref-imp="Carpa - Marcadores">⚙️ Configurar Carpa - Marcadores</button>' : '') + '</div>' +
     (ok ? '<div style="margin-top:6px;color:var(--suave)">Em cada uma: ajuste como na tabela e clique em <b>OK</b>. Isso fica salvo como padrão daquela impressora. Faça uma vez só.</div>' : '');
 }
 // ---------- imprimir só algumas páginas do livro ----------
@@ -1226,10 +1229,11 @@ function paginasDaFaixa(){
   return {pdf: emFaixas(out), folhas: folhasSet.size, livro: emFaixas(pedidas)};
 }
 // impressoras "Carpa - Capa" / "Carpa - Miolo": cópias da Epson com as preferências já salvas → imprimir com 1 clique
-const NOME_IMP_CARPA = {capa:'Carpa - Capa', miolo:'Carpa - Miolo'};
+const NOME_IMP_CARPA = {capa:'Carpa - Capa', miolo:'Carpa - Miolo', marcador:'Carpa - Marcadores'};
 function impCarpa(tipo){
   if (!tipo || !NOME_IMP_CARPA[tipo]) return '';
-  return (IMPRESSORAS || []).some(p => p.Name === NOME_IMP_CARPA[tipo]) ? NOME_IMP_CARPA[tipo] : '';
+  if ((IMPRESSORAS || []).some(p => p.Name === NOME_IMP_CARPA[tipo])) return NOME_IMP_CARPA[tipo];
+  return tipo === 'marcador' ? impCarpa('capa') : '';
 }
 async function montarKit(){
   const k = lerKit(), ids = Object.keys(k.sel);
@@ -1389,7 +1393,7 @@ function desenharRoteiro(){
     if (e.baixa) BAIXAS[k] = e.baixa;
     if (e.baixa) html += '<div class="acoes"><button class="btn ouro" data-baixa="' + k + '">📦 Registrar no estoque (livros + materiais)</button></div>';
     if (e.acoes && e.acoes.length){
-      html += '<div class="acoes">' + e.acoes.map(ac => { const ded = (ac.dialogo || ac.tipoImp === 'capa') && impCarpa(ac.tipoImp); if (ded && !ac.rotOrig){ ac.rotOrig = ac.rot; ac.rot = !ac.dialogo ? ac.rot : (ac.rot.includes('FRENTE') ? '🖨️ Imprimir só a FRENTE' : ac.rot.includes('TRÁS') ? '🖨️ Imprimir só a TRÁS' : ac.rot.includes('VERSO') ? '🖨️ Imprimir o VERSO' : '🖨️ Imprimir') + ' (' + ded + ')'; ac.dica = 'Imprime direto na impressora "' + ded + '", com as configurações que você deixou salvas nela.'; } ACOES.push(ac); return '<button class="btn ' + (ac.cls || '') + '" data-acao-imp="' + (ACOES.length - 1) + '"' + (ac.dica ? ' title="' + esc(ac.dica) + '"' : '') + '>' + esc(ac.rot) + '</button>'; }).join('') + '</div>';
+      html += '<div class="acoes">' + e.acoes.map(ac => { const ded = (ac.dialogo || ac.tipoImp === 'capa' || ac.tipoImp === 'marcador') && impCarpa(ac.tipoImp); if (ded && !ac.rotOrig){ ac.rotOrig = ac.rot; ac.rot = !ac.dialogo ? ac.rot : (ac.rot.includes('FRENTE') ? '🖨️ Imprimir só a FRENTE' : ac.rot.includes('TRÁS') ? '🖨️ Imprimir só a TRÁS' : ac.rot.includes('VERSO') ? '🖨️ Imprimir o VERSO' : '🖨️ Imprimir') + ' (' + ded + ')'; ac.dica = 'Imprime direto na impressora "' + ded + '", com as configurações que você deixou salvas nela.'; } ACOES.push(ac); return '<button class="btn ' + (ac.cls || '') + '" data-acao-imp="' + (ACOES.length - 1) + '"' + (ac.dica ? ' title="' + esc(ac.dica) + '"' : '') + '>' + esc(ac.rot) + '</button>'; }).join('') + '</div>';
     }
     html += '</div>';
   });
@@ -1436,7 +1440,7 @@ async function executarAcao(ac){
   let faixa = null;
   if (ac.tipoImp === 'miolo' && FAIXA){ try { faixa = paginasDaFaixa(); } catch(e){ aviso(e.message, true); return; } }
   if (faixa && ac.dialogo && !impCarpa('miolo')){ aviso('Na janela de impressão, em "Páginas", escreva: ' + faixa.pdf, false); }
-  const ded = (ac.dialogo || ac.tipoImp === 'capa') && impCarpa(ac.tipoImp);
+  const ded = (ac.dialogo || ac.tipoImp === 'capa' || ac.tipoImp === 'marcador') && impCarpa(ac.tipoImp);
   if (ded){
     try { await api('imprimir', {corpo:{arquivo: ac.arq.caminho, impressora: ded, dialogo:false, duplex:'padrao', escala: ac.escala || 'noscale', papel:'', bandeja:'', paginas: faixa ? faixa.pdf : (ac.paginas || ''), paridade: ac.paridade || '', copias: ac.copias || 1}}); marcarPendente(); aviso('Enviado para "' + ded + '"' + (faixa ? ' (só ' + faixa.folhas + (faixa.folhas > 1 ? ' folhas)' : ' folha)') : '') + ' ✔'); }
     catch(e){ aviso('Não consegui imprimir: ' + e.message, true); }
@@ -2215,7 +2219,7 @@ function demo(acao, o){
     else if (acao === 'livro') res(D.livros[(o.q || {}).id] || D.livros._padrao);
     else if (acao === 'impressoras') res({impressoras: D.impressoras, sumatra: true});
     else if (acao === 'paginasLivros'){ const r = {}; o.corpo.itens.forEach((x, k) => r[x.id] = 8 + ((x.id.length * 37 + k * 53) % 300)); res(r); }
-    else if (acao === 'criarImpressoras'){ ['Carpa - Capa','Carpa - Miolo'].forEach(n => { if (!D.impressoras.some(p => p.Name === n)) D.impressoras.push({Name:n, Default:false, Bandejas:['Selecção Automática','Tabuleiro de papel']}); }); res({impressoras: D.impressoras}); }
+    else if (acao === 'criarImpressoras'){ ['Carpa - Capa','Carpa - Miolo','Carpa - Marcadores'].forEach(n => { if (!D.impressoras.some(p => p.Name === n)) D.impressoras.push({Name:n, Default:false, Bandejas:['Selecção Automática','Tabuleiro de papel']}); }); res({impressoras: D.impressoras}); }
     else if (acao === 'preferenciasImpressora') res({ok:true});
     else if (acao === 'kitMarcadores'){ const c = o.corpo, n = c.pecas.length, pf = 5, tot = c.preencher ? pf * c.folhas : c.pecas.reduce((t, p) => t + p.qtd, 0);
       const pes = c.pecas.map(p => p.qtd), sp = pes.reduce((a, b) => a + b, 0); let cont = c.preencher ? pes.map(p => Math.floor(tot * p / sp)) : pes; let falta = tot - cont.reduce((a, b) => a + b, 0); for (let i = 0; falta > 0; i++, falta--) cont[i % n]++;

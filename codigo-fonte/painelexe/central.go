@@ -657,7 +657,7 @@ func criarImpressoras(base string) (map[string]any, error) {
 		return nil, fmt.Errorf("impressora não encontrada")
 	}
 	script := "$ErrorActionPreference='Stop'; $b = Get-Printer -Name '" + strings.ReplaceAll(base, "'", "''") + "'; " +
-		"foreach ($n in @('Carpa - Capa','Carpa - Miolo')) { if (-not (Get-Printer -Name $n -ErrorAction SilentlyContinue)) { Add-Printer -Name $n -DriverName $b.DriverName -PortName $b.PortName } }"
+		"foreach ($n in @('Carpa - Capa','Carpa - Miolo','Carpa - Marcadores')) { if (-not (Get-Printer -Name $n -ErrorAction SilentlyContinue)) { Add-Printer -Name $n -DriverName $b.DriverName -PortName $b.PortName } }"
 	if err := rodarPS(script, false); err != nil {
 		if err2 := rodarPS(script, true); err2 != nil {
 			return nil, fmt.Errorf("não consegui criar as impressoras: %v", err2)
@@ -670,7 +670,7 @@ func criarImpressoras(base string) (map[string]any, error) {
 }
 
 func preferenciasImpressora(nome string) error {
-	if nome != "Carpa - Capa" && nome != "Carpa - Miolo" {
+	if nome != "Carpa - Capa" && nome != "Carpa - Miolo" && nome != "Carpa - Marcadores" {
 		achou := false
 		for _, i := range impressoras() {
 			if n, _ := i["Name"].(string); n == nome {

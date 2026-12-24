@@ -1,0 +1,2292 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Central de Estudos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --fundo:#0a121e; --card:#13233a; --card2:#0f1a29; --linha:rgba(255,255,255,.09);
+    --texto:#f2f5f9; --suave:#b7c3d3; --fraco:#9fb0c6; --ouro:#ffd27a; --azul:#1f4e9c; --azul2:#2b63c2; --verm:#c8102e;
+    --verde:#7fdc9c; --foto:#e9b8ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--fundo);color:var(--texto);font-family:"Segoe UI",system-ui,sans-serif;font-size:14px}
+  body{display:flex;flex-direction:column;overflow:hidden}
+  button,input,select{font:inherit;color:inherit}
+  a{color:var(--ouro)}
+  *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+  ::-webkit-scrollbar-thumb:hover{background:rgba(255,210,122,.75);background-clip:padding-box;border:2px solid transparent}
+  ::-webkit-scrollbar-button{display:none;height:0;width:0}
+  :focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+
+  header{display:flex;align-items:center;gap:14px;padding:12px 18px;background:#0b1420;border-bottom:1px solid var(--linha)}
+  header h1{margin:0;font-size:18px;font-weight:700}
+  header .sub{font-size:12px;color:var(--fraco)}
+  header .esp{flex:1}
+  .progresso{display:none;align-items:center;gap:10px;padding:8px 18px;background:#102a52;border-bottom:1px solid var(--linha);font-size:13px}
+  .progresso.on{display:flex}
+  .progresso .barra{flex:0 0 180px;height:8px;border-radius:4px;background:#24354d;overflow:hidden}
+  .progresso .barra>div{height:8px;background:var(--ouro);width:0}
+  .progresso .txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  nav{display:flex;gap:2px;padding:0 12px;background:#0b1420;border-bottom:1px solid var(--linha)}
+  nav button{min-height:46px;padding:0 16px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--fraco);font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px}
+  nav button[aria-selected="true"]{color:#fff;border-bottom-color:var(--ouro)}
+  .cont{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#24354d;color:var(--suave);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+  nav button[aria-selected="true"] .cont{background:var(--ouro);color:#1a1300}
+
+  main{flex:1;min-height:0;overflow:auto}
+  .pagina{display:none;padding:16px 18px 90px;max-width:1100px;margin:0 auto}
+  .pagina.ativa{display:block}
+
+  .btn{min-height:40px;border:0;border-radius:7px;background:var(--azul);color:#fff;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;text-decoration:none;white-space:nowrap}
+  .btn:hover{background:var(--azul2)}
+  .btn.sec{background:#1c2c44;color:var(--texto)}
+  .btn.sec:hover{background:#25395a}
+  .btn.ouro{background:var(--ouro);color:#1a1300}
+  .btn.ouro:hover{background:#ffe0a3}
+  .btn.foto{background:#7a3fa0}
+  .btn.foto:hover{background:#8f4fbb}
+  .btn.peq{min-height:34px;padding:0 10px;font-size:13px}
+  .btn:disabled{opacity:.45;cursor:default}
+
+  .filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  .busca{flex:1 1 240px;min-height:40px;border-radius:7px;border:1px solid #2a3d57;background:#0f1a29;padding:0 12px}
+  select,.campo{min-height:40px;border-radius:7px;border:1px solid #2a3d57;background:#0f1a29;padding:0 10px}
+  .seg{display:inline-flex;border:1px solid #2a3d57;border-radius:7px;overflow:hidden}
+  .seg button{min-height:38px;padding:0 12px;border:0;background:#0f1a29;color:var(--fraco);cursor:pointer;font-weight:600}
+  .seg button[aria-pressed="true"]{background:var(--azul);color:#fff}
+
+  .aviso{background:#13233a;border:1px solid #2a3d57;border-radius:9px;padding:12px 14px;margin-bottom:12px;font-size:13px;color:var(--suave);display:flex;gap:12px;align-items:center}
+  .aviso.ouro{border-color:#6b4a12;background:#2a1d08;color:#ffe3a8}
+  .aviso b{color:var(--texto)}
+  .escolhaMiolo{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--suave);flex-wrap:wrap}
+  .escolhaMiolo select{max-width:100%}
+  .chave{display:flex;align-items:center;gap:10px;cursor:pointer}
+  .chave input{appearance:none;-webkit-appearance:none;width:40px;height:22px;border-radius:11px;background:#2a3d57;position:relative;cursor:pointer;flex:none}
+  .chave input::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:8px;background:#c9d4e2;transition:left .15s}
+  .chave input:checked{background:var(--azul2)}
+  .chave input:checked::after{left:21px;background:#fff}
+
+  .grupo{margin-bottom:18px}
+  .grupo h2{font-size:12px;font-weight:700;letter-spacing:.5px;color:var(--fraco);text-transform:uppercase;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+  .grupo h2 .btn{margin-left:auto}
+  .lista{background:var(--card);border-radius:9px;overflow:hidden}
+  .item{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.06);min-height:58px}
+  .item:last-child{border-bottom:0}
+  label.item{cursor:pointer}
+  label.item:hover{background:#172b47}
+  .item input[type=checkbox]{width:20px;height:20px;accent-color:var(--ouro);flex:none;cursor:pointer}
+  .thumb{width:34px;height:46px;border-radius:3px;background:#1c2c44 center/cover no-repeat;flex:none}
+  .item .t{flex:1;min-width:0}
+  .item .t b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .t span{font-size:12px;color:var(--fraco)}
+  .tag{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:9px;color:#1a1300;background:var(--ouro);white-space:nowrap}
+  .tag.fila{background:#8fb8ff;color:#06152e}
+  .tag.ruim{background:#ff8b80;color:#2a0603}
+  .tag.ok{background:var(--verde);color:#06210f}
+  .tag.foto{background:var(--foto);color:#2a0838}
+  .vazio{padding:28px;text-align:center;color:var(--fraco)}
+  .mais{display:flex;justify-content:center;padding:10px}
+
+  .rodape{position:fixed;left:0;right:0;bottom:0;display:none;align-items:center;gap:12px;padding:12px 18px;background:#0b1420;border-top:1px solid var(--linha);box-shadow:0 -8px 24px rgba(0,0,0,.35)}
+  .rodape.on{display:flex}
+  .rodape .esp{flex:1}
+
+  /* impressão */
+  .passo-cab{display:flex;align-items:center;gap:10px;margin:18px 0 8px}
+  .passo-cab .n{width:28px;height:28px;border-radius:14px;background:var(--ouro);color:#1a1300;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  .passo-cab h2{margin:0;font-size:16px}
+  .livro-sel{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:9px;padding:12px}
+  .livro-sel .thumb{width:46px;height:62px}
+  .arqs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .arqs span{font-size:11.5px;background:#0f1a29;border:1px solid #2a3d57;border-radius:6px;padding:3px 8px;color:var(--suave)}
+  .formatos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+  .formato{background:var(--card);border:2px solid transparent;border-radius:10px;padding:12px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:120px}
+  .formato:hover{border-color:#2a3d57}
+  .formato[aria-pressed="true"]{border-color:var(--ouro);background:#1a2c47}
+  .formato:disabled{opacity:.4;cursor:default}
+  .formato .ic{font-size:24px}
+  .formato b{font-size:14px}
+  .formato span{font-size:12px;color:var(--fraco)}
+  .ajustes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 16px;background:var(--card);border-radius:9px;padding:14px}
+  .ajustes label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--suave)}
+  .ajustes .chave{flex-direction:row;font-size:13px;color:var(--texto);align-self:end;min-height:40px}
+  .material{background:#102a52;border-radius:9px;padding:12px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+  .material div{display:flex;flex-direction:column}
+  .material small{color:var(--suave);font-size:11.5px}
+  .material b{font-size:16px}
+  .etapa{background:var(--card);border-radius:10px;padding:14px;margin-top:10px;border-left:5px solid #2a3d57}
+  .etapa.capa{border-left-color:#b56be0}
+  .etapa.miolo{border-left-color:var(--azul2)}
+  .etapa.troca{border-left-color:var(--ouro)}
+  .etapa.fim{border-left-color:var(--verde)}
+  .etapa.feita{opacity:.6}
+  .etapa-cab{display:flex;align-items:center;gap:10px}
+  .etapa-cab .n{width:26px;height:26px;border-radius:13px;background:#24354d;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;font-size:13px}
+  .etapa.feita .etapa-cab .n{background:var(--verde);color:#06210f}
+  .etapa-cab h3{margin:0;font-size:15px;flex:1}
+  .etapa-cab label{font-size:12.5px;color:var(--suave);display:flex;align-items:center;gap:6px;cursor:pointer;min-height:36px}
+  .etapa-cab input{width:18px;height:18px;accent-color:var(--verde)}
+  .etapa ol,.etapa ul{margin:8px 0 0;padding-left:22px;color:var(--suave);font-size:13.5px;line-height:1.55}
+  .etapa li b{color:var(--texto)}
+  .config{margin-top:10px;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:13px;background:#0f1a29;border-radius:8px;padding:10px 12px}
+  .config dt{color:var(--fraco)}
+  .config dd{margin:0;font-weight:600}
+  .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .alerta{margin-top:10px;background:#3a1410;border:1px solid #7a2a20;color:#ffc4bb;border-radius:8px;padding:8px 12px;font-size:13px}
+  .dica{margin-top:10px;background:#2a1d08;border:1px solid #6b4a12;color:#ffe3a8;border-radius:8px;padding:8px 12px;font-size:13px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#e8eef6;color:#0b1420;padding:10px 18px;border-radius:8px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.4);display:none;z-index:9;max-width:90vw}
+  .toast.on{display:block}
+  .toast.erro{background:#ffb4aa;color:#2a0603}
+  #guia{font-size:14px;line-height:1.6;color:var(--suave)}
+  #guia h2{color:var(--texto);font-size:17px;margin:22px 0 6px}
+  #guia h3{color:var(--ouro);font-size:14px;margin:14px 0 4px}
+  #guia b,#guia strong{color:var(--texto)}
+  #guia table{border-collapse:collapse;margin:6px 0}
+  #guia td,#guia th{border:1px solid #2a3d57;padding:4px 10px;text-align:left}
+  .tab{width:100%;border-collapse:collapse;background:var(--card);border-radius:9px;overflow:hidden;font-size:13px}
+  .tab th,.tab td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.06);text-align:left}
+  .tab th{color:var(--fraco);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;background:#0f1a29}
+  .tab td.n{text-align:right;font-variant-numeric:tabular-nums}
+  .tab input{width:90px;min-height:32px;border-radius:6px;border:1px solid #2a3d57;background:#0f1a29;padding:0 6px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>📚 Central de Estudos</h1>
+    <div class="sub" id="subtitulo">Carregando a lista…</div>
+  </div>
+  <div class="esp"></div>
+  <button class="btn sec" id="btVersao" title="Versão do Painel Carpa — clique para procurar atualização" hidden>v?</button>
+  <button class="btn sec" id="btAtualizar" title="Busca na Imprenta os estudos novos">⟳ Atualizar lista</button>
+  <button class="btn sec" id="btPasta">📂 Abrir pasta</button>
+</header>
+<div class="progresso" id="progresso" role="status" aria-live="polite">
+  <span>⏳</span><div class="barra"><div id="progBarra"></div></div><span class="txt" id="progTxt"></span>
+</div>
+<nav role="tablist" aria-label="Seções">
+  <button role="tab" aria-selected="true" data-aba="baixar">⬇️ Para baixar <span class="cont" id="cBaixar">0</span></button>
+  <button role="tab" aria-selected="false" data-aba="baixados">✅ Baixados <span class="cont" id="cBaixados">0</span></button>
+  <button role="tab" aria-selected="false" data-aba="imprimir">🖨️ Imprimir</button>
+  <button role="tab" aria-selected="false" data-aba="estoque">📦 Estoque <span class="cont" id="cEstoque" hidden>!</span></button>
+  <button role="tab" aria-selected="false" data-aba="guia">📖 Guia de impressão</button>
+</nav>
+<main>
+  <!-- ===================== PARA BAIXAR ===================== -->
+  <section class="pagina ativa" id="pg-baixar" role="tabpanel">
+    <div class="aviso" id="avisoModo">
+      <label class="chave"><input type="checkbox" id="modoTudo"><span><b>Baixar tudo automaticamente</b><br><span style="font-size:12px">Desligado: só baixa o que você marcar aqui. Ligado: baixa tudo o que existe na Imprenta (ocupa muito espaço).</span></span></label>
+    </div>
+    <div class="aviso ouro" id="avisoFila" hidden></div>
+    <div class="filtros">
+      <input class="busca" id="buscaB" type="search" placeholder="Procurar (ex.: abril 2026, parte 3, himnario…)" aria-label="Procurar">
+      <div class="seg" role="group" aria-label="Idioma" id="idiomaB">
+        <button aria-pressed="true" data-v="">Todos</button><button aria-pressed="false" data-v="pt">🇧🇷 PT</button><button aria-pressed="false" data-v="es">🇪🇸 ES</button>
+      </div>
+      <select id="secaoB" aria-label="Seção"></select>
+      <label class="chave"><input type="checkbox" id="soNovos"><span>Só novos</span></label>
+    </div>
+    <div id="listaB"></div>
+  </section>
+
+  <!-- ===================== BAIXADOS ===================== -->
+  <section class="pagina" id="pg-baixados" role="tabpanel">
+    <div class="filtros">
+      <input class="busca" id="buscaD" type="search" placeholder="Procurar nos baixados" aria-label="Procurar nos baixados">
+      <div class="seg" role="group" aria-label="Idioma" id="idiomaD">
+        <button aria-pressed="true" data-v="">Todos</button><button aria-pressed="false" data-v="pt">🇧🇷 PT</button><button aria-pressed="false" data-v="es">🇪🇸 ES</button>
+      </div>
+      <select id="secaoD" aria-label="Seção"></select>
+      <select id="ordemD" aria-label="Ordenar"><option value="">Mais recentes primeiro</option><option value="menos">Menos páginas primeiro</option><option value="mais">Mais páginas primeiro</option><option value="nome">Nome (A–Z)</option></select>
+    </div>
+    <div id="listaD"></div>
+  </section>
+
+  <!-- ===================== IMPRIMIR ===================== -->
+  <section class="pagina" id="pg-imprimir" role="tabpanel">
+    <div class="passo-cab"><div class="n">1</div><h2>Qual livro?</h2></div>
+    <div id="livroSel"></div>
+
+    <div id="blocoFormato" hidden>
+      <div class="passo-cab"><div class="n">2</div><h2>Como vai ficar o livro?</h2></div>
+      <div class="formatos" id="formatos"></div>
+
+      <div class="passo-cab"><div class="n">3</div><h2>Impressora e papel</h2></div>
+      <div class="ajustes" id="ajustes">
+        <div class="imp1clique" id="imp1clique"></div>
+        <label>Impressora do miolo (folhas comuns)<select id="cfgImp"></select></label>
+        <label>Impressora da capa (papel fotográfico)<select id="cfgImpCapa"></select></label>
+        <label>Papel do miolo<select id="cfgPapelMiolo"><option value="A4">A4 (210 × 297 mm)</option><option value="letter">Carta (216 × 279 mm)</option></select></label>
+        <label>Tamanho do papel fotográfico 230g<select id="cfgPapelCapa"><option value="A4">A4</option><option value="letter">Carta</option><option value="A3">A3</option><option value="tabloid">Tabloide (11 × 17 pol)</option></select></label>
+        <label>Bandeja da capa — papel fotográfico (bandeja de cima, B1)<select id="cfgBandeja"></select></label>
+        <label>Bandeja do miolo — sulfite (bandeja de baixo, C1)<select id="cfgBandejaMiolo"></select></label>
+        <label class="chave"><input type="checkbox" id="cfgCorMiolo"><span>Reforçar a cor também no miolo</span></label>
+        <select id="cfgPartes" hidden><option value="0">0</option><option value="100">100</option></select>
+        <label>Cópias<input class="campo" id="cfgCopias" type="number" min="1" max="50" value="1"></label>
+        <label>Predefinição da capa no driver da impressora<input class="campo" id="cfgPreset" placeholder="ex.: Capa Argolado A5"></label>
+        <label>Predefinição do miolo no driver (opcional)<input class="campo" id="cfgPresetMiolo" placeholder="ex.: Miolo Alta Qualidade"></label>
+        <label class="chave"><input type="checkbox" id="cfgSemMargem"><span>Capa sem margem (impressão "Sem margens" da Epson)</span></label>
+        <label class="chave"><input type="checkbox" id="cfgCapaReal" checked><span>Capa Carta em A4 no tamanho real, sem reduzir (corta uns 3 mm de cada lado, como no truque dos 21,6 cm)</span></label>
+        <label>Cor da capa (deixar mais escura e viva)<select id="cfgReforco"><option value="0">Como está no arquivo</option><option value="0.3">Reforço leve</option><option value="0.5">Reforço médio (recomendado)</option><option value="0.7">Reforço forte</option></select></label>
+        <label class="chave"><input type="checkbox" id="cfgDuplex" checked><span>A impressora faz frente e verso sozinha</span></label>
+      </div>
+      <div class="ajustes" id="ajustesA5" hidden style="margin-top:10px">
+        <label>Margem de corte (o que a guilhotina apara)<select id="a5Margem"><option value="0">0 mm (sem aparar)</option><option value="3">3 mm</option><option value="5">5 mm (recomendado)</option><option value="8">8 mm</option></select></label>
+        <label class="chave"><input type="checkbox" id="a5Inverso"><span>Imprimir de trás para frente (normal é desligado: do começo para o fim)</span></label>
+        <label class="chave"><input type="checkbox" id="a5Marcas"><span>Marcas de corte para a guilhotina</span></label>
+        <label>Como encaixar a página do miolo<select id="a5Encaixe">
+          <option value="auto">Automático por página: amplia o texto e reduz o que encosta na borda — não perde nada (recomendado)</option>
+          <option value="seguro">Inteira, dentro da área que a impressora imprime — não perde nada</option>
+          <option value="inteira">Inteira, encostando na borda da folha (a impressora pode comer 3 mm)</option>
+          <option value="encher">Encher a meia folha (amplia e corta as bordas)</option></select></label>
+        <label>PDF com 2 páginas por folha deitada<select id="a5Dividir">
+          <option value="livreto">Separar as páginas (o PDF vem montado em livreto) — recomendado</option>
+          <option value="seq">Separar as páginas (vêm em sequência: 1-2, 3-4…)</option>
+          <option value="nao">Não separar (imprime a folha deitada como está)</option></select></label>
+        <label class="chave"><input type="checkbox" id="a5CapaDentro"><span>Livros sem capa separada (ex.: estudos temáticos): usar a 1ª e a última página do PDF como capa e tirar elas do miolo</span></label>
+        <label class="chave"><input type="checkbox" id="colAtivo"><span>Folha "Impresso por" na última página do miolo (antes da contracapa)</span></label>
+        <label class="chave"><input type="checkbox" id="colBorda"><span>Borda dupla em volta do "Impresso por"</span></label>
+        <label>Texto da folha "Impresso por" (cada linha do texto é uma linha na folha; linha vazia separa os blocos)<textarea id="colTexto" rows="5" class="campo" style="font:inherit;font-size:13px;resize:vertical"></textarea></label>
+        <label>Linha do poster / díptico (uma linha só, no pé do verso)<input id="colLinha" class="campo" style="font:inherit;font-size:13px"></label>
+        <label>Zoom no miolo: tirar a margem branca do PDF<select id="a5Aparar"><option value="0">Não tirar (página como veio)</option><option value="5">5 mm de cada lado</option><option value="8">8 mm de cada lado</option><option value="10">10 mm de cada lado</option><option value="12">12 mm de cada lado</option><option value="15">15 mm de cada lado</option></select></label>
+      </div>
+
+      <div class="passo-cab"><div class="n">4</div><h2>Roteiro de impressão (siga na ordem)</h2></div>
+      <div id="roteiro"></div>
+    </div>
+  </section>
+
+  <!-- ===================== ESTOQUE ===================== -->
+  <section class="pagina" id="pg-estoque" role="tabpanel">
+    <div class="passo-cab"><div class="n">💰</div><h2>Financeiro da gráfica</h2></div>
+    <div class="fin-filtros">
+      <label>Período<select id="finPeriodo"><option value="6">Últimos 6 meses</option><option value="12">Últimos 12 meses</option><option value="0">Tudo</option></select></label>
+      <button class="btn sec peq" type="button" id="finTabela" aria-pressed="false">📋 Ver em tabela</button>
+    </div>
+    <div id="financeiro" class="viz-root"></div>
+    <div class="passo-cab"><div class="n">📚</div><h2>Livros prontos</h2></div>
+    <p style="font-size:13px;color:var(--suave);margin:0 0 8px">Os livros <b>entram</b> sozinhos quando você clica em "Registrar no estoque" no fim do roteiro de impressão. Aqui você registra as <b>saídas</b>: qual irmão pediu, quando o livro foi feito e quanto custou.</p>
+    <div class="ajustes" id="formLivro">
+      <label>Data da saída<input class="campo" id="lvData" type="date"></label>
+      <label>Livro<input class="campo" id="lvLivro" list="lvLista" placeholder="comece a digitar o nome"></label>
+      <label>Formato<select id="lvFormato"></select></label>
+      <label>Tipo<select id="lvTipo"><option>Saída</option><option>Produzido</option></select></label>
+      <label>Quantidade<input class="campo" id="lvQtd" type="number" min="1" step="1" placeholder="ex.: 10"></label>
+      <label>Irmão que pediu (obrigatório na saída)<input class="campo" id="lvIrmao" list="lvIrmaos" placeholder="ex.: irmão Paulo"></label>
+      <label>Oferta do irmão (R$)<input class="campo" id="lvOferta" type="number" min="0" step="0.01" placeholder="opcional"></label>
+      <label>Feito em<input class="campo" id="lvFeito" type="date" title="Data em que o livro foi impresso (preenche sozinho com a última produção)"></label>
+      <label>Custo por livro (R$)<input class="campo" id="lvCusto" type="number" min="0" step="0.01" placeholder="estimado"></label>
+      <label>Obs.<input class="campo" id="lvDestino" placeholder="ex.: entregue no culto de domingo"></label>
+      <datalist id="lvIrmaos"></datalist>
+      <label style="justify-content:flex-end"><button class="btn ouro" type="button" id="btLivro">Registrar</button></label>
+      <datalist id="lvLista"></datalist>
+    </div>
+    <div id="saldoLivros"></div>
+    <div class="acoes"><button class="btn sec peq" type="button" id="btCsvLivros">⬇️ Exportar livros (CSV)</button></div>
+    <div id="histLivros"></div>
+
+    <div class="passo-cab" style="margin-top:22px"><div class="n">📅</div><h2>A entregar</h2></div>
+    <p style="font-size:13px;color:var(--suave);margin:0 0 8px">Livros já impressos e separados para irmãos e congregações, esperando a entrega (normalmente no domingo). Quando entregar, clique em <b>✔ Entregue</b>.</p>
+    <div id="aEntregar"></div>
+    <datalist id="lvCongs"></datalist>
+
+    <div class="passo-cab" style="margin-top:22px"><div class="n">📤</div><h2>Saídas dos livros</h2></div>
+    <div class="ajustes">
+      <label>Buscar<input class="campo" id="sdBusca" placeholder="irmão ou livro"></label>
+      <label>Período<select id="sdPeriodo"><option value="">Tudo</option></select></label>
+    </div>
+    <div id="painelSaidas"></div>
+    <div class="acoes"><button class="btn sec peq" type="button" id="btCsvSaidas">⬇️ Exportar saídas (CSV)</button></div>
+
+    <div class="passo-cab" style="margin-top:22px"><div class="n">🙏</div><h2>Ofertas sem livro</h2></div>
+    <p style="font-size:13px;color:var(--suave);margin:0 0 8px">Para o irmão que quer ofertar mas não vai levar livro. Entra no total de ofertas do Financeiro.</p>
+    <div class="ajustes">
+      <label>Data<input class="campo" id="ofData" type="date"></label>
+      <label>Irmão<input class="campo" id="ofIrmao" list="lvIrmaos" placeholder="ex.: irmão Paulo"></label>
+      <label>Valor (R$)<input class="campo" id="ofValor" type="number" min="0" step="0.01" placeholder="ex.: 50"></label>
+      <label>Obs.<input class="campo" id="ofObs" placeholder="opcional"></label>
+      <label style="justify-content:flex-end"><button class="btn ouro" type="button" id="btOferta">Registrar oferta</button></label>
+    </div>
+    <div id="listaOfertas"></div>
+
+    <div class="passo-cab" style="margin-top:26px"><div class="n">🧾</div><h2>Materiais</h2></div>
+    <div class="passo-cab"><div class="n">+</div><h2>Registrar entrada ou saída</h2></div>
+    <div class="ajustes" id="formMov">
+      <label>Data<input class="campo" id="movData" type="date"></label>
+      <label>Material<select id="movMaterial"></select></label>
+      <label>Tipo<select id="movTipo"><option>Entrada</option><option>Saída</option></select></label>
+      <label>Quantidade <span id="movUnidade"></span><input class="campo" id="movQtd" type="number" min="0" step="any" placeholder="ex.: 500"></label>
+      <label>Livro / motivo<input class="campo" id="movMotivo" placeholder="ex.: compra na papelaria, Himnario A5"></label>
+      <label style="justify-content:flex-end"><button class="btn ouro" type="button" id="btMov">Registrar</button></label>
+    </div>
+    <div class="passo-cab"><div class="n">=</div><h2>Saldo dos materiais</h2></div>
+    <div id="saldoEstoque"></div>
+    <div class="acoes"><button class="btn sec peq" type="button" id="btEditarMat">✏️ Editar preços e mínimos</button><button class="btn sec peq" type="button" id="btCsv">⬇️ Exportar para planilha (CSV)</button></div>
+    <div id="editarMat" hidden></div>
+    <div class="passo-cab"><div class="n">≡</div><h2>Histórico</h2></div>
+    <div id="histEstoque"></div>
+  </section>
+
+  <!-- ===================== GUIA ===================== -->
+  <section class="pagina" id="pg-guia" role="tabpanel">
+    <div id="guia">Carregando o guia…</div>
+  </section>
+</main>
+
+<div class="rodape" id="rodape">
+  <b id="selTxt">0 selecionados</b>
+  <button class="btn sec peq" id="btLimparSel">Limpar seleção</button>
+  <div class="esp"></div>
+  <button class="btn ouro" id="btBaixarSel">⬇️ Baixar selecionados</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const params = new URLSearchParams(location.search);
+const TOKEN = params.get('t') || '';
+const HOSPEDADO = location.protocol === 'http:' && !!TOKEN;
+const NOME_PAPEL = {A4:'A4', letter:'Carta', legal:'Ofício', statement:'Meia carta', tabloid:'Tabloide', A3:'A3', A5:'A5'};
+const IDIOMA = {pt:'🇧🇷 PT', es:'🇪🇸 ES'};
+
+// ---------------- comunicação com o Painel Carpa.exe ----------------
+async function api(acao, opcoes){
+  if (!HOSPEDADO) return demo(acao, opcoes);
+  const o = opcoes || {};
+  const q = new URLSearchParams(Object.assign({t: TOKEN}, o.q || {}));
+  const r = await fetch('/api/' + acao + '?' + q, o.corpo ? {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(o.corpo)} : {});
+  if (!r.ok) throw new Error((await r.text()) || ('erro ' + r.status));
+  const tipo = r.headers.get('Content-Type') || '';
+  return tipo.includes('json') ? r.json() : r.text();
+}
+
+function aviso(msg, erro){
+  const t = $('#toast');
+  t.textContent = msg; t.className = 'toast on' + (erro ? ' erro' : '');
+  clearTimeout(aviso._t); aviso._t = setTimeout(() => t.className = 'toast', erro ? 6000 : 3500);
+}
+
+// ---------------- estado ----------------
+let CAT = {itens: [], progresso: {}, modo: 'escolher'};
+const sel = new Set();
+let limiteB = 120, limiteD = 120;
+const filtroB = {busca:'', lang:'', secao:'', novos:false};
+const filtroD = {busca:'', lang:'', secao:''};
+
+async function carregar(silencioso){
+  try {
+    CAT = await api('catalogo');
+  } catch(e){ if (!silencioso) aviso('Não consegui ler a lista: ' + e.message, true); return; }
+  desenharTudo();
+}
+
+function desenharTudo(){
+  const p = CAT.progresso || {};
+  $('#subtitulo').textContent = CAT.atualizadoEm
+    ? 'Lista da Imprenta atualizada em ' + CAT.atualizadoEm + ' · ' + CAT.itens.length + ' itens'
+    : 'A lista ainda não foi carregada. Clique em "Atualizar lista" (leva alguns minutos na 1ª vez).';
+  $('#progresso').classList.toggle('on', !!p.rodando);
+  if (p.rodando){
+    const pct = p.total ? Math.round(100 * p.feitos / p.total) : 0;
+    $('#progBarra').style.width = pct + '%';
+    $('#progTxt').textContent = (p.etapa || 'Trabalhando') + (p.total ? ' — ' + p.feitos + ' de ' + p.total : '') + (p.atual ? ' · ' + p.atual : '');
+  }
+  $('#modoTudo').checked = CAT.modo === 'tudo';
+  preencherSecoes('#secaoB', filtroB.secao);
+  preencherSecoes('#secaoD', filtroD.secao);
+  desenharParaBaixar();
+  desenharBaixados();
+}
+
+function preencherSecoes(seletor, atual){
+  const s = $(seletor);
+  const nomes = new Map();
+  CAT.itens.forEach(i => { if (!nomes.has(i.secao)) nomes.set(i.secao, i.secaoNome); });
+  const html = '<option value="">Todas as seções</option>' + Array.from(nomes).map(([k,v]) => '<option value="' + esc(k) + '"' + (k === atual ? ' selected' : '') + '>' + esc(v) + '</option>').join('');
+  if (s.innerHTML !== html) s.innerHTML = html;
+}
+
+function bate(i, f){
+  if (f.lang && i.lang !== f.lang) return false;
+  if (f.secao && i.secao !== f.secao) return false;
+  if (f.busca){
+    const alvo = (i.titulo + ' ' + i.secaoNome).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+    const termos = f.busca.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').split(/\s+/).filter(Boolean);
+    if (!termos.every(t => alvo.includes(t))) return false;
+  }
+  return true;
+}
+
+function ehNovo(i){
+  if (!i.desde) return false;
+  const d = new Date(i.desde + 'T00:00:00');
+  return (Date.now() - d.getTime()) < 21 * 864e5;
+}
+
+function thumb(i){
+  return '<span class="thumb" aria-hidden="true"' + (i.imagem && /^https:\/\/images\.carpa\.com\//.test(i.imagem) ? ' style="background-image:url(\'' + esc(i.imagem) + '\')"' : '') + '></span>';
+}
+
+// ---------------- PARA BAIXAR ----------------
+function desenharParaBaixar(){
+  const disp = CAT.itens.filter(i => i.estado !== 'baixado' && i.estado !== 'semArquivos');
+  $('#cBaixar').textContent = disp.length;
+  const naFila = disp.filter(i => i.emFila);
+  const af = $('#avisoFila');
+  if (naFila.length){
+    af.hidden = false;
+    af.innerHTML = '<span>⏳</span><span style="flex:1"><b>' + naFila.length + ' na fila para baixar.</b> ' +
+      ((CAT.progresso || {}).rodando ? 'Baixando agora — pode continuar usando a Central.' : 'Ainda não começou.') + '</span>' +
+      ((CAT.progresso || {}).rodando ? '' : '<button class="btn ouro peq" data-acao="baixar-fila">Baixar agora</button>') +
+      '<button class="btn sec peq" data-acao="limpar-fila">Tirar todos da fila</button>';
+  } else af.hidden = true;
+
+  let lista = disp.filter(i => bate(i, filtroB));
+  if (filtroB.novos) lista = lista.filter(ehNovo);
+  const alvo = $('#listaB');
+  if (!CAT.itens.length){
+    alvo.innerHTML = '<div class="lista"><div class="vazio">Nada na lista ainda.<br><br><button class="btn ouro" data-acao="atualizar">⟳ Buscar a lista na Imprenta</button></div></div>';
+    return;
+  }
+  if (!lista.length){
+    alvo.innerHTML = '<div class="lista"><div class="vazio">' + (disp.length ? 'Nada encontrado com esses filtros.' : '🎉 Tudo já foi baixado!') + '</div></div>';
+    return;
+  }
+  // agrupa por idioma + seção, na ordem do site (mais novo primeiro)
+  const grupos = new Map();
+  lista.slice(0, limiteB).forEach(i => {
+    const k = i.lang + '|' + i.secao;
+    if (!grupos.has(k)) grupos.set(k, {titulo: (IDIOMA[i.lang] || i.lang) + ' · ' + i.secaoNome, itens: []});
+    grupos.get(k).itens.push(i);
+  });
+  let html = '';
+  grupos.forEach((g, k) => {
+    html += '<div class="grupo"><h2>' + esc(g.titulo) + ' <span class="cont">' + g.itens.length + '</span>' +
+      '<button class="btn sec peq" data-marcar="' + esc(k) + '">Marcar todos</button></h2><div class="lista">';
+    g.itens.forEach(i => {
+      const tags = [];
+      if (ehNovo(i)) tags.push('<span class="tag">NOVO</span>');
+      if (i.emFila) tags.push('<span class="tag fila">na fila</span>');
+      if (i.estado === 'incompleto') tags.push('<span class="tag ruim">incompleto</span>');
+      html += '<label class="item"><input type="checkbox" data-id="' + esc(i.id) + '"' + (sel.has(i.id) ? ' checked' : '') + (i.emFila ? ' disabled' : '') + '>' +
+        thumb(i) + '<span class="t"><b>' + esc(i.titulo) + '</b><span>' + esc(IDIOMA[i.lang] || i.lang) + ' · ' + esc(i.secaoNome) + '</span></span>' + tags.join(' ') + '</label>';
+    });
+    html += '</div></div>';
+  });
+  if (lista.length > limiteB) html += '<div class="mais"><button class="btn sec" data-acao="maisB">Mostrar mais (' + (lista.length - limiteB) + ' restantes)</button></div>';
+  alvo.innerHTML = html;
+  atualizarRodape();
+}
+
+function atualizarRodape(){
+  $('#selTxt').textContent = sel.size + (sel.size === 1 ? ' selecionado' : ' selecionados');
+  $('#rodape').classList.toggle('on', sel.size > 0 && $('#pg-baixar').classList.contains('ativa'));
+}
+
+async function baixarSelecionados(){
+  const itens = CAT.itens.filter(i => sel.has(i.id)).map(i => ({id:i.id, url:i.url, lang:i.lang, secao:i.secao, titulo:i.titulo}));
+  if (!itens.length) return;
+  try {
+    await api('fila', {corpo:{acao:'adicionar', itens}});
+    await api('baixar-fila');
+    sel.clear();
+    aviso(itens.length + (itens.length === 1 ? ' estudo foi para a fila.' : ' estudos foram para a fila.') + ' O download abriu numa janela.');
+    carregar(true);
+  } catch(e){ aviso('Não deu certo: ' + e.message, true); }
+}
+
+// ---------------- BAIXADOS ----------------
+// páginas de cada livro baixado (guardado no navegador; o painel conta só os que faltam)
+let PAGS = {}; try { PAGS = JSON.parse(localStorage.getItem('paginasLivros') || '{}'); } catch(e){}
+let contandoPags = false;
+async function contarPaginas(){
+  if (contandoPags) return;
+  const falta = CAT.itens.filter(i => i.estado === 'baixado' && !(PAGS[i.id] && PAGS[i.id].q === (i.quando || '')));
+  if (!falta.length) return;
+  contandoPags = true;
+  try {
+    for (let k = 0; k < falta.length; k += 60){
+      const lote = falta.slice(k, k + 60);
+      const r = await api('paginasLivros', {corpo:{itens: lote.map(i => ({id: i.id, pasta: i.pasta || ''}))}});
+      lote.forEach(i => { PAGS[i.id] = {n: r[i.id] || 0, q: i.quando || ''}; });
+      try { localStorage.setItem('paginasLivros', JSON.stringify(PAGS)); } catch(e){}
+      desenharBaixados();
+    }
+  } catch(e){}
+  contandoPags = false;
+}
+function desenharBaixados(){
+  const todos = CAT.itens.filter(i => i.estado === 'baixado');
+  $('#cBaixados').textContent = todos.length;
+  setTimeout(contarPaginas, 0);
+  const ord = ($('#ordemD') || {}).value || '', pg = i => (PAGS[i.id] && PAGS[i.id].n) || 0;
+  const lista = todos.filter(i => bate(i, filtroD));
+  if (ord === 'menos') lista.sort((a, b) => (pg(a) || 1e9) - (pg(b) || 1e9));
+  else if (ord === 'mais') lista.sort((a, b) => pg(b) - pg(a));
+  else if (ord === 'nome') lista.sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt', {numeric: true}));
+  const alvo = $('#listaD');
+  if (!lista.length){
+    alvo.innerHTML = '<div class="lista"><div class="vazio">' + (todos.length ? 'Nada encontrado com esses filtros.' : 'Nenhum estudo baixado ainda. Escolha na aba "Para baixar".') + '</div></div>';
+    return;
+  }
+  let html = '<div class="lista">';
+  lista.slice(0, limiteD).forEach(i => {
+    html += '<div class="item">' + thumb(i) + '<span class="t"><b>' + esc(i.titulo) + '</b><span>' + esc(IDIOMA[i.lang] || i.lang) + ' · ' + esc(i.secaoNome) +
+      (i.quando ? ' · baixado em ' + esc(i.quando.slice(8,10) + '/' + i.quando.slice(5,7) + '/' + i.quando.slice(0,4)) : '') +
+      (pg(i) ? ' · <b style="color:var(--ouro)">' + pg(i) + ' pág.</b>' : (PAGS[i.id] ? '' : ' · <span style="color:var(--fraco)">contando páginas…</span>')) + '</span></span>' +
+      '<button class="btn peq" data-imprimir="' + esc(i.id) + '">🖨️ Imprimir</button>' +
+      '<button class="btn sec peq" data-pasta="' + esc(i.id) + '" aria-label="Abrir a pasta de ' + esc(i.titulo) + '">📂</button></div>';
+  });
+  html += '</div>';
+  if (lista.length > limiteD) html += '<div class="mais"><button class="btn sec" data-acao="maisD">Mostrar mais (' + (lista.length - limiteD) + ' restantes)</button></div>';
+  alvo.innerHTML = html;
+}
+
+// ---------------- IMPRIMIR ----------------
+let LIVRO = null, FORMATO = '', IMPRESSORAS = [], TEM_SUMATRA = true;
+let CFG = {Impressora:'', ImpressoraCapa:'', PapelMiolo:'A4', PapelCapa:'A4', FrenteVersoAuto:true, BandejaCapa:'', BandejaMiolo:'', PaginasPorParte:100};
+// nome amigável da bandeja (como o pessoal chama na chácara)
+function nomeBandeja(src){
+  if (!src) return 'a bandeja padrão';
+  const n = src.toLowerCase();
+  let amigo = '';
+  if (/b1|cima|superior|upper/.test(n)) amigo = 'bandeja de cima';
+  else if (/c1|baixo|inferior|lower|cassete 2|cassette 2/.test(n)) amigo = 'bandeja de baixo';
+  else if (/tras|tabuleiro|rear/.test(n)) amigo = 'bandeja traseira';
+  else if (/frente|frontal|front|manual/.test(n)) amigo = 'bandeja da frente';
+  return amigo ? amigo + ' (' + src + ')' : src;
+}
+function bandejasDe(nomeImp){
+  const p = IMPRESSORAS.find(i => i.Name === nomeImp) || IMPRESSORAS.find(i => i.Default) || IMPRESSORAS[0];
+  return p && Array.isArray(p.Bandejas) ? p.Bandejas.filter(Boolean) : [];
+}
+function opcoesBandeja(lista, atual){
+  const t = lista.slice(); if (atual && !t.includes(atual)) t.push(atual);
+  return '<option value="">A do padrão da impressora</option>' + t.map(b => '<option value="' + esc(b) + '"' + (b === atual ? ' selected' : '') + '>' + esc(nomeBandeja(b)) + '</option>').join('');
+}
+
+function desenharEscolhaLivro(){
+  const todos = CAT.itens.filter(i => i.estado === 'baixado');
+  if (LIVRO){
+    const a = LIVRO.arquivos || [];
+    const nomes = {sencillo:'Miolo', booklet:'Miolo Booklet', capaTomo:'Capa Tomo', capaFrente:'Capa frente (argola)', capaVerso:'Capa verso (argola)', capaBooklet:'Capa do Booklet', capaInteira:'Capa inteira (argola)', capaAlt:'Capa alternativa (não usada)', carta:'Versão Carta', tabloide:'Versão Tabloide', outro:'Outro PDF'};
+    const cands = candidatosMiolo(), mio = porPapel().sencillo;
+    $('#livroSel').innerHTML = '<div class="livro-sel">' + thumb(LIVRO.item || {}) + '<div style="flex:1;min-width:0"><b>' + esc(LIVRO.titulo) + '</b>' +
+      '<div class="arqs">' + a.filter(x => x.papel !== 'outro' && x.papel !== 'sencillo').concat(mio ? [mio] : []).map(x => '<span>' + esc(x === mio ? 'Miolo' : (nomes[x.papel] || x.papel)) + ': ' + (x.paginas || '?') + ' pág. · ' + esc(x.tamanho || '?') + '</span>').join('') + '</div>' +
+      (cands.length > 1 ? '<label class="escolhaMiolo">Arquivo do miolo: <select id="selMiolo" class="campo">' + cands.map(x => '<option value="' + esc(x.caminho) + '"' + (mio && x.caminho === mio.caminho ? ' selected' : '') + '>' + esc(x.nome) + ' (' + (x.paginas || '?') + ' pág.)</option>').join('') + '</select></label>' : '') +
+      '</div>' +
+      '<button class="btn sec peq" data-acao="trocar-livro">Trocar</button></div>';
+    $('#blocoFormato').hidden = false;
+    const sm = $('#selMiolo');
+    if (sm) sm.addEventListener('change', () => { LIVRO.mioloEscolhido = sm.value; try { localStorage.setItem('miolo:' + LIVRO.id, sm.value); } catch(e){} desenharEscolhaLivro(); });
+    desenharFormatos();
+    return;
+  }
+  $('#blocoFormato').hidden = true;
+  if (!todos.length){
+    $('#livroSel').innerHTML = '<div class="lista"><div class="vazio">Baixe um estudo primeiro (aba "Para baixar").</div></div>';
+    return;
+  }
+  $('#livroSel').innerHTML = '<input class="busca" id="buscaLivro" type="search" placeholder="Procurar o livro para imprimir" style="width:100%;margin-bottom:8px" aria-label="Procurar o livro">' +
+    '<div class="lista" id="listaLivros"></div>';
+  const desenhar = () => {
+    const f = {busca: ($('#buscaLivro') || {}).value || '', lang:'', secao:''};
+    const l = todos.filter(i => bate(i, f)).slice(0, 40);
+    $('#listaLivros').innerHTML = l.length ? l.map(i => '<div class="item">' + thumb(i) + '<span class="t"><b>' + esc(i.titulo) + '</b><span>' + esc(IDIOMA[i.lang] || i.lang) + ' · ' + esc(i.secaoNome) + '</span></span><button class="btn peq" data-imprimir="' + esc(i.id) + '">Escolher</button></div>').join('') : '<div class="vazio">Nada encontrado.</div>';
+  };
+  $('#buscaLivro').addEventListener('input', desenhar);
+  desenhar();
+}
+
+async function escolherLivro(id){
+  const item = CAT.itens.find(i => i.id === id);
+  if (!item) return;
+  try {
+    LIVRO = await api('livro', {q:{id, pasta: item.pasta || ''}});
+    LIVRO.item = item; FAIXA = '';
+  } catch(e){ aviso('Não consegui abrir o livro: ' + e.message, true); return; }
+  try { const mm = localStorage.getItem('miolo:' + id); if (mm && LIVRO.arquivos.some(x => x.caminho === mm)) LIVRO.mioloEscolhido = mm; } catch(e){}
+  const a = porPapel();
+  // padrão da chácara: A5 cortado (argolado A5)
+  FORMATO = a.marcFrente ? 'marcadores' : a.sencillo ? 'a5cortado' : a.booklet ? 'booklet' : a.carta ? 'carta' : a.tabloide ? 'tabloide' : (LIVRO.arquivos.length ? 'outro' : '');
+  if (FORMATO === 'outro' || ehFolheto(item)) FORMATO = 'folheto';
+  try { const salvo = localStorage.getItem('formato:' + id); if (salvo) FORMATO = salvo; } catch(e){}
+  abrirAba('imprimir');
+  desenharEscolhaLivro();
+}
+
+const RE_FOLHETO = /poster|p[oó]ster|afiche|cartaz|d[ií]ptico|tr[ií]ptico|folleto|folheto|volante|panfleto|flyer/i;
+function ehFolheto(item){
+  return RE_FOLHETO.test([item && item.titulo, item && item.secaoNome].concat((LIVRO && LIVRO.arquivos || []).map(x => x.nome)).join(' '));
+}
+// PDFs do poster/díptico: os "comuns" (frente antes do verso); senão o principal
+function origensFolheto(){
+  const arqs = (LIVRO && LIVRO.arquivos || []);
+  let l = arqs.filter(x => x.papel === 'outro');
+  if (!l.length){ const a = porPapel(); const x = a.carta || a.sencillo || a.tabloide || arqs[0]; l = x ? [x] : []; }
+  const peso = n => /verso|back|tr[aá]s|reverso/i.test(n) ? 2 : /frente|front|capa|portada/i.test(n) ? 0 : 1;
+  return l.slice().sort((x, y) => peso(x.nome) - peso(y.nome) || String(x.nome).localeCompare(String(y.nome), 'pt', {numeric: true})).slice(0, 6);
+}
+function porPapel(){
+  const m = {};
+  (LIVRO && LIVRO.arquivos || []).forEach(x => { if (!m[x.papel] || (m[x.papel].paginas || 0) < (x.paginas || 0)) m[x.papel] = x; });
+  // miolo escolhido à mão (quando o livro tem mais de um PDF que pode ser o miolo)
+  const esc1 = LIVRO && LIVRO.mioloEscolhido && LIVRO.arquivos.find(x => x.caminho === LIVRO.mioloEscolhido);
+  if (esc1) m.sencillo = esc1;
+  if (LIVRO && LIVRO.arquivos && LIVRO.arquivos.length) m.qualquer = LIVRO.arquivos[0];
+  // só tem o Booklet (2 páginas por folha, ordem de livreto): usa ele como miolo também
+  if (!m.sencillo && m.booklet && m.booklet.paisagem) m.sencillo = Object.assign({}, m.booklet, {papel:'sencillo', doBooklet: true});
+  // PDF com 2 páginas por folha deitada (ex.: mensagens "La Palabra Hablada"): separa em páginas soltas
+  if (m.sencillo && m.sencillo.paisagem && (A5.dividir || 'livreto') !== 'nao'){
+    const d = paginasSeparadas(m.sencillo);
+    if (d === 'carregando'){ m._dividindo = true; return m; } else if (d) m.sencillo = d;
+  }
+  // livro sem capa separada (ex.: estudos temáticos): a capa vem dentro do PDF — 1ª página = frente, última = trás
+  if (m.sencillo && !m.capaFrente && !m.capaVerso && !m.capaInteira && !m.capaTomo && A5.capaDentro !== false && (m.sencillo.paginas || 0) >= 6){
+    const inteiro = m.sencillo, miolo = mioloSemCapa(inteiro);
+    if (miolo === 'carregando'){ m._dividindo = true; return m; }
+    if (miolo){ m.capaFrente = Object.assign({}, inteiro, {papel:'capaFrente', embutida: true}); m.sencillo = miolo; m.capaEmbutida = true; }
+  }
+  return m;
+}
+// PDFs que podem servir de miolo: o "sencillo" e os PDFs comuns (sem papel definido)
+const DIV = {};
+function mioloSemCapa(arq){
+  const k = 'semcapa|' + arq.caminho;
+  if (DIV[k] === undefined){
+    DIV[k] = 'carregando';
+    api('preparar', {corpo:{pasta: LIVRO.pasta, tipo:'semcapa', modo:'livreto', margem:0, origens:[arq.caminho]}})
+      .then(r => { DIV[k] = Object.assign({}, arq, r, {papel:'sencillo', paisagem:false, semCapa:true, paginas: Math.max(1, (arq.paginas || 2) - 2)}); desenharRoteiro(); })
+      .catch(e => { DIV[k] = {erro: e.message}; aviso('Não consegui separar a capa do PDF: ' + e.message, true); desenharRoteiro(); });
+  }
+  const v = DIV[k];
+  return v && v.erro ? null : v;
+}
+function paginasSeparadas(arq){
+  const tipo = (A5.dividir || 'livreto') === 'seq' ? 'dividirseq' : 'dividir';
+  const k = tipo + '|' + arq.caminho;
+  if (DIV[k] === undefined){
+    DIV[k] = 'carregando';
+    api('preparar', {corpo:{pasta: LIVRO.pasta, tipo, modo:'livreto', margem:0, origens:[arq.caminho]}})
+      .then(r => { DIV[k] = Object.assign({}, arq, r, {papel: arq.papel, paisagem: false, separado: true}); desenharRoteiro(); })
+      .catch(e => { DIV[k] = {erro: e.message}; aviso('Não consegui separar as páginas: ' + e.message, true); desenharRoteiro(); });
+  }
+  const v = DIV[k];
+  return v && v.erro ? null : v;
+}
+function candidatosMiolo(){
+  return (LIVRO && LIVRO.arquivos || []).filter(x => x.papel === 'sencillo' || x.papel === 'outro');
+}
+
+const FORMATOS = [
+  {id:'a5cortado', ic:'✂️', nome:'A5 argolado (cortado)', desc:'O formato da chácara. Cada folha A4 leva 2 páginas A5 de cada lado. Depois de imprimir, corta o maço ao meio na guilhotina, junta as duas metades e passa a espiral A5. As páginas ficam na ordem normal, sem dobra.', precisa:['sencillo']},
+  {id:'a5livreto', ic:'📗', nome:'A5 livreto (dobrado e grampeado)', desc:'Cada folha A4 leva 2 páginas A5 de cada lado, já embaralhadas na ordem de livreto. Dobra o maço ao meio e grampeia na dobra. Só serve para livros finos (até umas 60–80 páginas).', precisa:['sencillo']},
+  {id:'argolado', ic:'🌀', nome:'A4 argolado (espiral)', desc:'Uma página por lado da folha, em tamanho grande. Capa e contracapa em papel fotográfico + miolo frente e verso. Fura e passa a espiral.', precisa:['sencillo']},
+  {id:'booklet',  ic:'📖', nome:'Booklet pronto da Imprenta', desc:'Usa o PDF Booklet que vem pronto do site (feito para papel Carta/Tabloide). Livros grossos ficam com folhas demais para dobrar: prefira o A5.', precisa:['booklet']},
+  {id:'tomo',     ic:'📕', nome:'Tomo (brochura)', desc:'Capa inteira com lombada em papel fotográfico + miolo frente e verso, colado na lombada.', precisa:['sencillo','capaTomo']},
+  {id:'carta',    ic:'📄', nome:'Versão Carta', desc:'Arquivo pronto em tamanho Carta (seção "Otros" da Imprenta).', precisa:['carta']},
+  {id:'marcadores', ic:'🔖', nome:'Kit de marcadores', desc:'Vários marcadores numa folha só, ocupando o papel inteiro: todos iguais ou de tipos diferentes. Frente e verso já alinhados para virar a folha; depois é só cortar nas marcas.', precisa:['marcFrente']},
+  {id:'folheto', ic:'🪧', nome:'Poster / díptico (A4 frente e verso)', desc:'No papel da capa (fotográfico), A4 deitado ou em pé. Díptico com 1 painel por página: o painel junta 2 painéis lado a lado, na ordem de dobrar. Senão, cada página numa folha A4 inteira. Frente e verso: imprime a frente, vira a folha e imprime o verso. No pé do verso vai uma linha pequena com o "Impresso por".', precisa:['qualquer']},
+  {id:'tabloide', ic:'🗞️', nome:'Versão Tabloide', desc:'Arquivo pronto em tamanho Tabloide (seção "Otros").', precisa:['tabloide']},
+];
+
+function desenharFormatos(){
+  const a = porPapel();
+  $('#formatos').innerHTML = FORMATOS.map(f => {
+    const falta = f.precisa.filter(p => !a[p]);
+    return '<button class="formato" data-formato="' + f.id + '" aria-pressed="' + (FORMATO === f.id) + '"' + (falta.length ? ' disabled title="Este livro não tem esse arquivo"' : '') + '>' +
+      '<span class="ic" aria-hidden="true">' + f.ic + '</span><b>' + f.nome + '</b><span>' + (falta.length ? 'Não disponível para este livro.' : f.desc) + '</span></button>';
+  }).join('');
+  desenharRoteiro();
+}
+
+function preencherAjustes(){
+  const opts = ['<option value="">Impressora padrão do Windows</option>'].concat(IMPRESSORAS.map(p => '<option value="' + esc(p.Name) + '">' + esc(p.Name) + (p.Default ? ' (padrão)' : '') + '</option>'));
+  $('#cfgImp').innerHTML = opts.join('');
+  $('#cfgImpCapa').innerHTML = ['<option value="">A mesma do miolo</option>'].concat(opts.slice(1)).join('');
+  $('#cfgImp').value = CFG.Impressora || '';
+  $('#cfgImpCapa').value = CFG.ImpressoraCapa || '';
+  $('#cfgPapelMiolo').value = CFG.PapelMiolo || 'A4';
+  $('#cfgPapelCapa').value = CFG.PapelCapa || 'A4';
+  // bandejas: capa na de cima (B1), miolo na de baixo (C1), se o driver tiver esses nomes
+  const bc = bandejasDe(CFG.ImpressoraCapa || CFG.Impressora), bm = bandejasDe(CFG.Impressora);
+  if (!CFG.BandejaCapa) CFG.BandejaCapa = bc.find(b => /b1|cima|superior/i.test(b)) || '';
+  if (!CFG.BandejaMiolo) CFG.BandejaMiolo = bm.find(b => /c1|baixo|inferior/i.test(b)) || '';
+  $('#cfgBandeja').innerHTML = opcoesBandeja(bc, CFG.BandejaCapa);
+  $('#cfgBandejaMiolo').innerHTML = opcoesBandeja(bm, CFG.BandejaMiolo);
+  $('#cfgCorMiolo').checked = COR_MIOLO;
+  $('#cfgPartes').value = String(CFG.PaginasPorParte != null ? CFG.PaginasPorParte : 100);
+  if (!$('#cfgPartes').value) $('#cfgPartes').value = '100';
+  $('#cfgDuplex').checked = CFG.FrenteVersoAuto !== false;
+}
+
+async function salvarAjustes(){
+  CFG = {
+    Impressora: $('#cfgImp').value, ImpressoraCapa: $('#cfgImpCapa').value,
+    PapelMiolo: $('#cfgPapelMiolo').value, PapelCapa: $('#cfgPapelCapa').value,
+    FrenteVersoAuto: $('#cfgDuplex').checked, BandejaCapa: $('#cfgBandeja').value, BandejaMiolo: $('#cfgBandejaMiolo').value,
+    PaginasPorParte: parseInt($('#cfgPartes').value, 10) || 0
+  };
+  if (salvarAjustes.antes !== CFG.Impressora + '|' + CFG.ImpressoraCapa){ salvarAjustes.antes = CFG.Impressora + '|' + CFG.ImpressoraCapa; preencherAjustes(); }
+  desenharRoteiro();
+  try { await api('impressao-config', {corpo: CFG}); } catch(e){ aviso('Não salvei os ajustes: ' + e.message, true); }
+}
+
+// ----- A5: opções e PDFs montados pelo painel -----
+let A5 = {margem:0, inverso:false, marcas:false, caber:true, aparar:0, seguro:3, auto:true}; // padrão: folha A4 inteira, sem aparar na guilhotina
+let REFORCO = 0.5;
+let COR_MIOLO = true;
+try { const c = localStorage.getItem('corMiolo'); if (c !== null) COR_MIOLO = c === '1'; } catch(e){}
+let CAPA = {preset:'Capa Argolado A5', semMargem:false, presetMiolo:'', real:true};
+try { CAPA = Object.assign(CAPA, JSON.parse(localStorage.getItem('capaopts') || '{}')); } catch(e){}
+try { const r = localStorage.getItem('reforco'); if (r !== null) REFORCO = parseFloat(r) || 0; } catch(e){}
+try { A5 = Object.assign(A5, JSON.parse(localStorage.getItem('a5opts2') || '{}')); } catch(e){}
+// uma vez só: liga "página inteira" para todo mundo (antes o padrão ampliava e cortava as bordas)
+// padrão atual: usar a folha A4 inteira, sem guilhotina para aparar (margem 0, preenche cada metade da folha)
+// v34: automático por página
+try { if (!localStorage.getItem('a5auto')){ Object.assign(A5, {caber:true, seguro:3, auto:true, aparar:0}); localStorage.setItem('a5opts2', JSON.stringify(A5)); localStorage.setItem('a5auto', '1'); localStorage.setItem('a5seguro', '1'); localStorage.setItem('a5folhaInteira', '1'); } } catch(e){ A5.auto = true; }
+// v33: nunca perder informação — página inteira dentro da área imprimível (3 mm da WF-C5890)
+try { if (!localStorage.getItem('a5seguro')){ Object.assign(A5, {margem:0, marcas:false, caber:true, aparar:0, seguro:3}); localStorage.setItem('a5opts2', JSON.stringify(A5)); localStorage.setItem('a5seguro', '1'); localStorage.setItem('a5folhaInteira', '1'); } } catch(e){ Object.assign(A5, {caber:true, seguro:3}); }
+try { if (!localStorage.getItem('a5folhaInteira')){ Object.assign(A5, {margem:0, marcas:false, caber:false, aparar:0}); localStorage.setItem('a5opts2', JSON.stringify(A5)); localStorage.setItem('a5folhaInteira', '1'); } } catch(e){ Object.assign(A5, {margem:0, marcas:false, caber:false}); }
+const PREP = {}; // chave -> arquivo montado | 'carregando' | {erro}
+function ehA5(){ return FORMATO === 'a5livreto' || FORMATO === 'a5cortado'; }
+function modoA5(){ return FORMATO === 'a5livreto' ? 'livreto' : 'cortar'; }
+function origensCapaA5(a){
+  if (a.capaFrente && a.capaVerso) return FORMATO === 'a5livreto' ? [a.capaVerso, a.capaFrente] : [a.capaFrente, a.capaVerso];
+  // português: a PORTADA 1 traz a frente na 1ª página e a de trás na última (o painel usa as duas)
+  if (a.capaFrente && (a.capaFrente.paginas || 1) >= 2) return [a.capaFrente];
+  if (a.capaTomo) return [a.capaTomo];
+  if (a.capaInteira) return [a.capaInteira];
+  if (a.capaFrente) return [a.capaFrente];
+  return [];
+}
+function pedidoA5(tipo){
+  const a = porPapel();
+  let origens = tipo === 'miolo' ? (a.sencillo ? [a.sencillo] : []) : origensCapaA5(a);
+  // frente/trás separadas: sempre na ordem [frente, verso]
+  if ((tipo === 'capafrente' || tipo === 'capatras') && a.capaFrente && a.capaVerso) origens = [a.capaFrente, a.capaVerso];
+  if (!origens.length) return null;
+  let conteudo;
+  if (tipo === 'miolo' && A5.auto && HOSPEDADO){
+    const md = medidas(origens[0]);
+    if (md === 'medindo') return 'medindo';
+    if (Array.isArray(md)) conteudo = md;
+  }
+  return {pasta: LIVRO.pasta, tipo, modo: modoA5(), ...(conteudo ? {conteudo} : {}), margem: (/^capa/.test(tipo) && CAPA.semMargem) ? 0 : A5.margem, inverso: tipo === 'miolo' && A5.inverso,
+    marcas: A5.marcas, caber: tipo === 'miolo' && A5.caber, aparar: tipo === 'miolo' ? (+A5.aparar || 0) : 0, seguro: tipo === 'miolo' ? (+A5.seguro || 0) : 0, reforco: (/^capa/.test(tipo) || COR_MIOLO) ? REFORCO : 0, ...(tipo === 'miolo' && linhasColofao() ? {colofao: linhasColofao(), colofaoBorda: !!COLOFAO.borda} : {}), origens: origens.map(o => o.caminho)};
+}
+// capa dos outros formatos com o reforço de cor (gera uma cópia; o original não muda)
+function capaReforcada(arq, tipo){
+  if (!arq || (!REFORCO && !arq.pagina && tipo !== 'capareal')) return arq;
+  const p = {pasta: LIVRO.pasta, tipo: tipo || 'capaorig', modo:'livreto', margem:0, reforco: REFORCO, origens:[arq.caminho]};
+  if (arq.pagina) p.pagina = arq.pagina;
+  const k = chaveA5(p), v = PREP[k];
+  if (v === undefined){
+    PREP[k] = 'carregando';
+    api('preparar', {corpo: p}).then(r => { PREP[k] = Object.assign({}, arq, r, {papel: arq.papel}); desenharRoteiro(); })
+      .catch(e => { PREP[k] = {erro: e.message}; desenharRoteiro(); });
+    return 'carregando';
+  }
+  return v && v.erro ? arq : v;
+}
+function chaveA5(p){ return JSON.stringify(p, (k, v) => k === 'conteudo' ? (v.length + ':' + JSON.stringify(v).length + ':' + JSON.stringify(v).slice(0, 200)) : v); }
+// ---------- automático por página: mede onde fica o conteúdo de cada página (pdf.js, no próprio PC) ----------
+const MEDIDAS = {}; let MEDINDO_TXT = '';
+function medidas(arq){
+  const k = arq.caminho + '|' + (arq.paginas || 0) + '|' + (arq.mb || 0);
+  if (MEDIDAS[k] !== undefined) return MEDIDAS[k];
+  try { const c = localStorage.getItem('medidas:' + k); if (c){ MEDIDAS[k] = JSON.parse(c); return MEDIDAS[k]; } } catch(e){}
+  MEDIDAS[k] = 'medindo';
+  medirConteudo(arq.caminho).then(r => { MEDIDAS[k] = r; try { localStorage.setItem('medidas:' + k, JSON.stringify(r)); } catch(e){} MEDINDO_TXT = ''; desenharRoteiro(); })
+    .catch(e => { MEDIDAS[k] = {erro: e.message}; MEDINDO_TXT = ''; aviso('Não consegui medir as páginas (' + e.message + '); usando a página inteira.', true); desenharRoteiro(); });
+  return 'medindo';
+}
+async function medirConteudo(caminho){
+  const pdfjs = await import('/pdfjs/pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc = '/pdfjs/pdf.worker.min.mjs';
+  const doc = await pdfjs.getDocument({url: '/api/pdf?t=' + encodeURIComponent(TOKEN) + '&caminho=' + encodeURIComponent(caminho), disableFontFace: false}).promise;
+  const out = [], cv = document.createElement('canvas'), cx = cv.getContext('2d', {willReadFrequently: true});
+  for (let i = 1; i <= doc.numPages; i++){
+    const pg = await doc.getPage(i), v1 = pg.getViewport({scale: 1}), sc = 160 / v1.width, vp = pg.getViewport({scale: sc});
+    cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+    cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+    await pg.render({canvasContext: cx, viewport: vp}).promise;
+    const d = cx.getImageData(0, 0, cv.width, cv.height).data, W = cv.width, H = cv.height;
+    let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ const o = (y * W + x) * 4; if (d[o] + d[o + 1] + d[o + 2] < 3 * 238){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+    out.push(x1 < 0 ? [] : [Math.max(0, (x0 - 1) / W), Math.max(0, (y0 - 1) / H), Math.min(1, (x1 + 2) / W), Math.min(1, (y1 + 2) / H)].map(n => Math.round(n * 1000) / 1000));
+    pg.cleanup();
+    if (i % 5 === 0 || i === doc.numPages){ MEDINDO_TXT = 'Medindo as páginas para o zoom automático… ' + i + ' de ' + doc.numPages; const el = document.querySelector('#roteiro .aviso'); if (el) el.textContent = '⏳ ' + MEDINDO_TXT; }
+  }
+  doc.destroy();
+  return out;
+}
+function arquivoA5(tipo){
+  const p = pedidoA5(tipo); if (!p) return null;
+  if (p === 'medindo') return 'carregando';
+  const k = chaveA5(p), v = PREP[k];
+  if (v === undefined){
+    PREP[k] = 'carregando';
+    api('preparar', {corpo: p}).then(r => { PREP[k] = r; desenharRoteiro(); })
+      .catch(e => { PREP[k] = {erro: e.message}; desenharRoteiro(); });
+    return 'carregando';
+  }
+  return v;
+}
+const COLOFAO_V1 = 'Impresso por:\nIgreja A Voz da Pedra Angular\nMin. José Candido\nPresidente Prudente · Rancharia/SP – Brasil';
+const LINHA_FOLHETO = 'Impresso por Igreja A Voz da Pedra Angular  ·  Presidente Prudente/SP  ·  Distribuição gratuita';
+const COLOFAO_PADRAO = {ativo: true, borda: true, linha: LINHA_FOLHETO, texto: 'Impresso por Igreja A Voz da Pedra Angular\nMin. José Candido\nPresidente Prudente/SP – Brasil\nContato: (18) 99771-8780\n\nDistribuição gratuita.'};
+const COLOFAO_V40 = 'Impresso por Igreja A Voz da Pedra Angular\nMin. José Candido\nPresidente Prudente/SP – Brasil\n\nDistribuição gratuita.';
+const COLOFAO_V39 = 'Impresso por Igreja A Voz da Pedra Angular\nMin. José Candido\nPresidente Prudente · Rancharia/SP – Brasil\n\nDistribuição gratuita.';
+let COLOFAO = Object.assign({}, COLOFAO_PADRAO);
+try { COLOFAO = Object.assign(COLOFAO, JSON.parse(localStorage.getItem('colofao') || '{}')); } catch(e){}
+try { if (!localStorage.getItem('colofaoBorda1')){ COLOFAO.borda = true; localStorage.setItem('colofaoBorda1', '1'); localStorage.setItem('colofao', JSON.stringify(COLOFAO)); } } catch(e){ COLOFAO.borda = true; }
+if (COLOFAO.texto === COLOFAO_V1 || COLOFAO.texto === COLOFAO_V39 || COLOFAO.texto === COLOFAO_V40) COLOFAO.texto = COLOFAO_PADRAO.texto; // texto antigo (v38) → novo estilo
+function linhasColofao(){
+  if (!COLOFAO.ativo) return null;
+  const l = String(COLOFAO.texto || '').split('\n').map(x => x.trim());
+  while (l.length && !l[0]) l.shift(); while (l.length && !l[l.length - 1]) l.pop();
+  return l.length ? l.slice(0, 12) : null;
+}
+function preencherA5(){
+  $('#colLinha').value = COLOFAO.linha == null ? LINHA_FOLHETO : COLOFAO.linha;
+  $('#colAtivo').checked = !!COLOFAO.ativo; $('#colBorda').checked = !!COLOFAO.borda; $('#colTexto').value = COLOFAO.texto || '';
+  $('#a5Margem').value = String(A5.margem); $('#a5Inverso').checked = !!A5.inverso;
+  $('#a5Marcas').checked = !!A5.marcas; $('#a5Dividir').value = A5.dividir || 'livreto'; $('#a5CapaDentro').checked = A5.capaDentro !== false; $('#a5Encaixe').value = !A5.caber ? 'encher' : A5.auto ? 'auto' : (A5.seguro > 0 ? 'seguro' : 'inteira'); $('#a5Aparar').value = String(A5.aparar || 0);
+}
+function salvarA5(){
+  A5 = {margem: parseFloat($('#a5Margem').value) || 0, inverso: $('#a5Inverso').checked, marcas: $('#a5Marcas').checked, caber: $('#a5Encaixe').value !== 'encher', seguro: ['seguro', 'auto'].includes($('#a5Encaixe').value) ? 3 : 0, auto: $('#a5Encaixe').value === 'auto', dividir: $('#a5Dividir').value, capaDentro: $('#a5CapaDentro').checked, aparar: parseFloat($('#a5Aparar').value) || 0};
+  try { localStorage.setItem('a5opts2', JSON.stringify(A5)); } catch(e){}
+  COLOFAO = {ativo: $('#colAtivo').checked, borda: $('#colBorda').checked, texto: $('#colTexto').value, linha: $('#colLinha').value};
+  try { localStorage.setItem('colofao', JSON.stringify(COLOFAO)); } catch(e){}
+  desenharRoteiro();
+}
+
+function montarA5Roteiro(a, copias){
+  const et = [], mat = [];
+  const miolo = arquivoA5('miolo'), capa = arquivoA5('capa');
+  const separadas = FORMATO === 'a5cortado' && capa && !capa.erro && capa !== 'carregando';
+  const capaF = separadas ? arquivoA5('capafrente') : null, capaT = separadas ? arquivoA5('capatras') : null;
+  if (miolo === 'carregando' || capa === 'carregando' || capaF === 'carregando' || capaT === 'carregando') return {carregando: true};
+  if (miolo && miolo.erro) return {erro: miolo.erro};
+  const m = A5.margem, livreto = FORMATO === 'a5livreto';
+  const pagOrig = a.sencillo.paginas || 0;
+  const folhasA4 = Math.ceil((miolo.paginas || 0) / 2);
+  const folhasA5 = Math.ceil((pagOrig + (linhasColofao() ? 1 : 0)) / 2);
+  const larg = Math.round((livreto ? 148.5 - m : 148.5 - 2 * m) * 10) / 10, alt = 210 - 2 * m;
+  const temCapa = capa && !capa.erro;
+  mat.push(['Sulfite 75g A4', folhasA4 * copias + ' folhas'], ['Papel fotográfico 230g A4', temCapa ? copias + ' folha' + (copias > 1 ? 's' : '') : '—'],
+    ['Tamanho final', larg + ' × ' + alt + ' mm'], livreto ? ['Acabamento', 'dobra + grampo de lombada + guilhotina'] : ['Espiral', espiral(folhasA5) || 'divida em 2 volumes']);
+  et.push({tipo:'troca', titulo:'Separar o material', passos:[
+    'Sulfite 75g A4: <b>' + folhasA4 * copias + ' folhas</b> (o livro tem ' + pagOrig + ' páginas; cabem 4 páginas A5 em cada folha A4).',
+    temCapa ? 'Papel fotográfico 230g A4: <b>' + copias + ' folha' + (copias > 1 ? 's' : '') + '</b> (capa da frente e de trás na mesma folha).' : 'Este livro não tem arquivo de capa.',
+    livreto ? 'Grampeador de lombada (braço longo), régua e guilhotina.' : 'Guilhotina (ou régua + estilete), furadeira de espiral e espiral de <b>' + (espiral(folhasA5) || '—') + '</b>.',
+    'O painel já montou os PDFs em A5 (pasta "Impressao A5" do livro): cada página foi <b>ampliada até preencher o A5</b>, centralizada, e o que sobra fica nos ' + m + ' mm que a guilhotina vai aparar. Por isso não fica borda branca.'
+  ]});
+  if (livreto && folhasA4 > 30) et[0].alerta = 'São ' + folhasA4 + ' folhas dobradas juntas: fica grosso demais para grampear. Para livros grandes, prefira "A5 cortado (argolado A5)".';
+  if (temCapa){
+    const c = passoCapa('Capa (frente e verso na mesma folha)', capa, copias);
+    c.passos.push(CAPA.semMargem ? (livreto ? 'Capa sem margem: depois de seca, só vinque no meio.' : 'Capa sem margem: depois de seca, corte a folha exatamente ao meio (148,5 mm). Se quiser a capa do mesmo tamanho do miolo, apare ' + m + ' mm em cada lado.') : (livreto ? 'Não corte a capa ainda: ela é aparada junto com o livro no final.' : 'Depois de seca, corte a folha da capa ao meio e apare os ' + m + ' mm de cada lado pelas marcas.'));
+    if (separadas && ((capaF && !capaF.erro) || (capaT && !capaT.erro))){
+      const okF = capaF && !capaF.erro, okT = capaT && !capaT.erro;
+      c.passos.push('<b>Capas separadas em folha A5:</b> se quiser, imprima a <b>capa da frente</b> e a <b>capa de trás</b> cada uma numa folha de papel fotográfico <b>A5</b> (148 × 210 mm), com os botões abaixo. Sai na mesma proporção e com a mesma qualidade da capa em A4, já no tamanho do livro. Coloque a folha A5 na bandeja com as guias encostadas e, na janela de impressão, escolha <b>Formato: A5 · Vertical</b>, <b>Tamanho real (100%)</b> e <b>Qualidade Alta</b>. Também serve para reimprimir só uma das capas.' + (!okT ? ' <i>Este livro só tem a capa da frente.</i>' : ''));
+      c.config.push(['Capas separadas (folha A5)', 'Formato A5 (148 × 210 mm) · Vertical · Tamanho real (100%)']);
+      if (okF) c.acoes.push({rot:'🖨️ Só a capa da FRENTE (folha A5)', cls:'foto', arq: capaF, dialogo:true, papel:'A5', dica:'Abre a janela de impressão com a capa da frente numa página A5'});
+      if (okT) c.acoes.push({rot:'🖨️ Só a capa de TRÁS (folha A5)', cls:'foto', arq: capaT, dialogo:true, papel:'A5', dica:'Abre a janela de impressão com a capa de trás numa página A5'});
+      if (okF) c.acoes.push({rot:'👁️ Ver frente A5', cls:'sec', arq: capaF, ver:true});
+      if (okT) c.acoes.push({rot:'👁️ Ver trás A5', cls:'sec', arq: capaT, ver:true});
+    }
+    et.push(c);
+    et.push(passoTroca());
+  } else if (capa && capa.erro) et.push({tipo:'capa', titulo:'Capa', passos:['Não consegui montar a capa: ' + esc(capa.erro)]});
+  const antes = {papel: CFG.PapelMiolo}; CFG.PapelMiolo = 'A4';
+  passosMiolo(miolo, copias, 'Miolo A5').forEach(x => {
+    if (A5.inverso) x.passos.push('<b>De trás para frente:</b> a última folha sai primeiro. Use isso quando a impressora solta as folhas com a parte impressa <b>para cima</b>: no fim, a folha 1 fica por cima da pilha.');
+    et.push(x);
+  });
+  CFG.PapelMiolo = antes.papel;
+  if (livreto){
+    et.push({tipo:'fim', titulo:'Dobrar, grampear e aparar', passos:[
+      'Confira a pilha: a folha com a <b>página 1</b> (e a última página do livro atrás) deve estar <b>por fora</b> de todas. Não troque nenhuma folha de lugar.',
+      'Dobre ao meio (se ficar grossa, dobre de 5 em 5 folhas e encaixe um grupo dentro do outro, na mesma ordem).',
+      temCapa ? 'Vinque a capa no meio com régua e coloque o miolo dentro (o verso da capa fica à esquerda, a frente à direita).' : '',
+      'Grampeie na dobra com o <b>grampeador de lombada</b> (2 ou 3 grampos).',
+      m > 0 ? 'Na guilhotina, apare <b>' + m + ' mm em cima, ' + m + ' mm embaixo e ' + m + ' mm na frente</b> (lado aberto), seguindo as marcas. Tamanho final: <b>' + larg + ' × ' + alt + ' mm</b>.' : 'Se quiser alinhar as folhas do meio, apare só a frente (lado aberto) na guilhotina.'
+    ].filter(Boolean)});
+  } else {
+    et.push({tipo:'fim', titulo:'Cortar na guilhotina e encadernar', passos:[
+      'Não mexa na ordem das folhas. Corte o maço <b>exatamente no meio</b> (148,5 mm da borda esquerda). Se a guilhotina não aguentar tudo, corte de 20 em 20 folhas, sempre guardando a parte da esquerda numa pilha e a da direita em outra.',
+      'Coloque a pilha da <b>ESQUERDA por cima</b> da pilha da <b>DIREITA</b>, sem virar nada. Confira: as páginas seguem 1, 2, 3, 4…',
+      m > 0 ? 'Apare <b>' + m + ' mm em cada um dos 4 lados</b>, seguindo as marcas de corte. Tamanho final: <b>' + larg + ' × ' + alt + ' mm</b>.' : 'Não precisa aparar (margem 0).',
+      'Monte: capa da frente → miolo → capa de trás. Fure e passe a espiral de <b>' + (espiral(folhasA5) || '—') + '</b>.'
+    ]});
+  }
+  return {etapas: et, material: mat};
+}
+
+// ----- cálculo do roteiro -----
+function folhas(pag, fv){ return fv ? Math.ceil(pag / 2) : pag; }
+function partes(total, porParte){
+  if (!porParte || porParte >= total) return [[1, total]];
+  const r = [];
+  for (let i = 1; i <= total; i += porParte) r.push([i, Math.min(i + porParte - 1, total)]);
+  return r;
+}
+// espirais cadastradas no Estoque (cada uma com até quantas folhas fecha): usa a menor que serve
+function espirais(){
+  const l = ((typeof EST !== 'undefined' && EST && EST.materiais) || []).filter(m => m.capacidade > 0).sort((a, b) => a.capacidade - b.capacidade);
+  return l.length ? l : [{nome:'Espiral 7 mm', capacidade:25}, {nome:'Espiral 12 mm', capacidade:70}, {nome:'Espiral 20 mm', capacidade:136}, {nome:'Espiral 25 mm', capacidade:160}, {nome:'Espiral 33 mm', capacidade:250}, {nome:'Espiral 40 mm', capacidade:350}, {nome:'Espiral 50 mm', capacidade:450}];
+}
+// margem: cada espiral aceita até a metade do caminho para a próxima (ex.: 20 mm = 120 folhas, 25 mm = 160 → a de 20 mm vai até 140)
+function limiteEspiral(l, i){ return l[i].capacidade + (l[i + 1] ? (l[i + 1].capacidade - l[i].capacidade) / 2 : 0); }
+function espiralMaterial(f){ const l = espirais(), i = l.findIndex((x, j) => f <= limiteEspiral(l, j)); return i >= 0 ? l[i].nome : null; }
+function espiral(f){ const n = espiralMaterial(f); return n ? n.replace(/^espiral\s*/i, '') : null; }
+function escala(arq, papel){ return arq.sumatra === papel ? 'noscale' : (arq.sumatra && tamanhoMaior(arq.sumatra, papel) ? 'shrink' : 'fit'); }
+const AREA = {A5:420*595, statement:396*612, A4:595*842, letter:612*792, legal:612*1008, tabloid:792*1224, A3:842*1191};
+function tamanhoMaior(a, b){ return (AREA[a] || 0) > (AREA[b] || 0); }
+function nomeEscala(e){ return e === 'noscale' ? 'Tamanho real (100%)' : e === 'shrink' ? 'Reduzir para caber' : 'Ajustar à página'; }
+
+function passoCapa(titulo, arq, copias){
+  const papel = CFG.PapelCapa || 'A4';
+  const esc_ = arq.sumatra === papel ? 'noscale' : 'shrink';
+  const maior = !arq.real && arq.larguraMM && (Math.max(arq.larguraMM, arq.alturaMM) > ({A4:297, letter:279, A3:420, tabloid:432}[papel] || 297) + 2);
+  const n = (arq.paginas || 1) * copias;
+  const limite = {A4:[210,297], letter:[216,279], A3:[297,420], tabloid:[279,432]}[papel] || [210,297];
+  const menor = arq.larguraMM && Math.max(arq.larguraMM, arq.alturaMM) < limite[1] - 15 && Math.min(arq.larguraMM, arq.alturaMM) < limite[0] - 15;
+  const nomeEsc = maior ? 'Reduzir para caber' : 'Tamanho real (100%)';
+  return {
+    tipo:'capa', titulo: titulo + ' — papel fotográfico 230g',
+    passos: [
+      'Pegue <b>' + n + ' folha' + (n > 1 ? 's' : '') + ' de papel fotográfico 230g (' + NOME_PAPEL[papel] + ')</b>.',
+      'Coloque na <b>' + esc(nomeBandeja(CFG.BandejaCapa)) + '</b>, com o <b>lado brilhante</b> virado para o lado que a impressora imprime (veja o desenho na bandeja). O botão já manda a impressora puxar dessa bandeja.',
+      impCarpa('capa') ? 'Clique em <b>"Imprimir (Carpa - Capa)"</b>. Vai direto para a impressora, com o que está salvo nas Preferências dela: não precisa escolher nada.' : CAPA.preset ? 'Clique em <b>"Abrir janela de impressão"</b> → <b>Preferências</b> → na lista "Predefinições" escolha <b>' + esc(CAPA.preset) + '</b>. Confira se ficou como no quadro abaixo e clique em <b>OK</b> e depois <b>Imprimir</b>.' : 'Clique em <b>"Abrir janela de impressão"</b>. Na janela, clique em <b>Preferências</b> (ou Propriedades) e ajuste como no quadro abaixo. Depois clique em <b>Imprimir</b>.',
+      CAPA.semMargem ? '<b>Sem margem:</b> nas Preferências marque <b>"Sem margens"</b> (fica ao lado do Formato) e, em <b>Expansão</b>, escolha <b>Mín.</b> A tinta vai até a borda do papel; a impressora amplia uns 2 a 3 mm para não sobrar fio branco, então um pouquinho da arte passa da borda.' : 'Sobra uma margem branca em volta: ela é a <b>margem de corte</b>. Apare nas marcas com a guilhotina. Para a tinta cobrir o papel inteiro, ligue "Capa sem margem" em Impressora e papel.',
+      '<b>Qualidade na mais alta (600 dpi)</b> é obrigatório na capa: em "Padrão/Normal" a impressora passa mais rápido e deixa <b>linhas/faixas claras</b> atravessando a arte.',
+      'Espere <b>5 minutos</b> para a tinta secar antes de empilhar ou dobrar.',
+      '<b>Cor:</b> o PDF da capa já vai com o <b>reforço de cor</b> escolhido em "Cor da capa" (' + (REFORCO ? 'ligado' : 'desligado') + '), que escurece e aviva os tons para ficar perto do livro da gráfica. Se ainda sair clara: confira o tipo de papel fotográfico (em papel comum a impressora economiza tinta) e suba para "Reforço forte". Se sair escura demais, use "leve".'
+    ],
+    config: [].concat(CAPA.preset ? [['Predefinição do driver', CAPA.preset]] : [], [
+      ['Sistema de alimentação', nomeBandeja(CFG.BandejaCapa)],
+      ['Formato', NOME_PAPEL[papel] + ' — orientação Vertical'],
+      ['Tipo de papel', 'Epson Ultra Glossy (ou o fotográfico brilhante da sua marca)'],
+      ['Qualidade', 'Alto (600 dpi) — nunca Padrão ou Normal'],
+      ['Cor', 'Cor · Gestão de cor: Ajuste de cor · Modo: EPSON Vívido'],
+      ['Sem margens', CAPA.semMargem ? 'Marcado — Expansão: Mín.' : 'Desmarcado (apare a margem na guilhotina)'],
+      ['Impressão dos 2 lados', 'Não'],
+      ['Escala', CAPA.semMargem ? 'Tamanho real (100%)' : nomeEsc],
+      ['Cópias', String(copias)]]),
+    alerta: maior ? 'A capa tem ' + arq.larguraMM + ' × ' + arq.alturaMM + ' mm, maior que o papel ' + NOME_PAPEL[papel] + '. Ela vai sair reduzida. Para sair no tamanho certo use papel fotográfico ' + (Math.max(arq.larguraMM, arq.alturaMM) > 432 ? 'maior' : 'A3 ou Tabloide') + ' (mude em "Tamanho do papel fotográfico").' : '',
+    dica: arq.real ? 'Capa no tamanho real: o painel já colocou a capa Carta (21,6 cm) numa página A4 a 100%. Os 3 mm que passam de cada lado ficam de fora e a arte não encolhe. Na janela da impressora deixe Formato A4 e Reduzir/Aumentar desmarcado.' : menor ? 'A capa tem ' + arq.larguraMM + ' × ' + arq.alturaMM + ' mm, menor que o papel ' + NOME_PAPEL[papel] + ': sai no tamanho real e sobra uma faixa de papel. Recorte com régua e estilete (ou guilhotina) rente à borda da arte.' : '',
+    acoes: [
+      {rot:'🖨️ Abrir janela de impressão', cls:'foto', arq, dialogo:true, tipoImp:'capa', escala: esc_},
+      {rot:'👁️ Ver o PDF', cls:'sec', arq, ver:true}
+    ]
+  };
+}
+
+// ---------------- POSTER / DÍPTICO (A4 frente e verso no papel da capa) ----------------
+function montarFolhetoRoteiro(copias){
+  const origens = origensFolheto();
+  if (!origens.length) return {erro: 'este material não tem PDF'};
+  const lin0 = COLOFAO.ativo ? String(COLOFAO.linha == null ? LINHA_FOLHETO : COLOFAO.linha).trim() : '';
+  const lin = lin0 ? [lin0] : null;
+  const p = {pasta: LIVRO.pasta, tipo:'folheto', modo:'livreto', margem:0, reforco: REFORCO, ...(lin ? {colofao: lin} : {}), origens: origens.map(o => o.caminho)};
+  const k = chaveA5(p);
+  if (PREP[k] === undefined){
+    PREP[k] = 'carregando';
+    api('preparar', {corpo: p}).then(r => { PREP[k] = Object.assign({}, origens[0], r, {papel:'folheto', sumatra:'A4'}); desenharRoteiro(); })
+      .catch(e => { PREP[k] = {erro: e.message}; desenharRoteiro(); });
+  }
+  const arq = PREP[k];
+  if (arq === 'carregando') return {carregando: true};
+  if (arq.erro) return {erro: arq.erro};
+  const P = arq.paginas || origens.reduce((t, o) => t + (o.paginas || 1), 0);
+  const F = Math.ceil(P / 2);
+  const base = passoCapa('Poster / díptico', arq, copias);
+  base.passos[0] = 'Pegue <b>' + F * copias + ' folha' + (F * copias > 1 ? 's' : '') + ' de papel fotográfico 230g (A4)</b>.';
+  base.dica = 'O painel já colocou cada página numa folha A4 inteira, sem cortar nada da arte. Em volta sobra uma margem branca, com marquinhas de corte nos cantos: depois de imprimir frente e verso, apare a margem na guilhotina seguindo as marcas e dobre ao meio.'; base.alerta = '';
+  const cfg = base.config.map(([a, b]) => a === 'Formato' ? [a, 'A4 — orientação Automática (o PDF já vem com cada folha em pé ou deitada)'] : a === 'Escala' ? [a, 'Tamanho real (100%) — o PDF já está em A4'] : [a, b]);
+  const et = [];
+  const mat = [['Papel fotográfico 230g A4', F * copias + ' folha' + (F * copias > 1 ? 's' : '')]];
+  if (lin) mat.push(['Pé do verso', 'linha pequena "Impresso por", dentro da arte (painel da direita, não cruza a dobra) — muda em Ajustes do A5, "Linha do poster / díptico"']);
+  const pagsTxt = (par) => { const l = []; for (let i = par; i <= P; i += 2) l.push(i); return l.join(', '); };
+  if (P === 1){
+    et.push(Object.assign({}, base, {titulo: 'Imprimir o poster — papel fotográfico 230g', config: cfg,
+      acoes: [{rot:'🖨️ Abrir janela de impressão', cls:'foto', arq, dialogo:true, tipoImp:'capa', escala:'noscale', copias}, {rot:'👁️ Ver o PDF', cls:'sec', arq, ver:true}]}));
+  } else {
+    et.push(Object.assign({}, base, {titulo: '1º FRENTE — páginas ' + pagsTxt(1) + ' (' + F * copias + ' folha' + (F * copias > 1 ? 's' : '') + ' de papel fotográfico)', config: cfg,
+      passos: base.passos.slice(0, 2).concat([
+        '<b>Na 1ª vez faça o teste</b> com 1 folha: imprima a frente, marque um "X" a lápis no canto de cima, recoloque e imprima o verso. Veja como a folha precisa entrar e anote.',
+        impCarpa('capa') ? 'Clique em <b>"Imprimir só a FRENTE"</b>. Vai direto para a "Carpa - Capa".' : 'Clique em <b>"Abrir janela de impressão"</b> e, em <b>Páginas</b>, escreva <b>' + pagsTxt(1) + '</b>.',
+        'Espere <b>5 minutos</b> a tinta secar antes de virar as folhas.'
+      ]),
+      acoes: [{rot:'🖨️ Imprimir a FRENTE', cls:'foto', arq, dialogo:true, tipoImp:'capa', escala:'noscale', paginas:'1-' + P, paridade:'odd', copias, pagsTxt: pagsTxt(1)}, {rot:'👁️ Ver o PDF', cls:'sec', arq, ver:true}]}));
+    et.push(Object.assign({}, base, {titulo: '2º VERSO — páginas ' + pagsTxt(2) + ' (as mesmas folhas, viradas)', config: cfg,
+      passos: [
+        'Pegue as folhas que saíram <b>sem mudar a ordem</b>, vire do jeito que o teste mostrou e coloque de volta na <b>' + esc(nomeBandeja(CFG.BandejaCapa)) + '</b>.',
+        impCarpa('capa') ? 'Clique em <b>"Imprimir o VERSO"</b>.' : 'Clique em <b>"Abrir janela de impressão"</b> e, em <b>Páginas</b>, escreva <b>' + pagsTxt(2) + '</b>.',
+        'Deixe secar 5 minutos. Depois <b>apare a margem branca</b> na guilhotina, seguindo as <b>marquinhas de corte</b> dos cantos (corte rente à arte).', 'Se for díptico, <b>dobre ao meio</b> (vinque com uma régua antes, para não rachar a tinta).'
+      ],
+      acoes: [{rot:'🖨️ Imprimir o VERSO', cls:'foto', arq, dialogo:true, tipoImp:'capa', escala:'noscale', paginas:'1-' + P, paridade:'even', copias, pagsTxt: pagsTxt(2)}, {rot:'👁️ Ver o PDF', cls:'sec', arq, ver:true}],
+      alerta: P > 2 && copias > 1 ? 'Com ' + copias + ' cópias e mais de uma folha, imprima uma cópia de cada vez (frente e depois verso), para as folhas não se misturarem.' : ''}));
+  }
+  return {etapas: et, material: mat};
+}
+
+function passoTroca(){
+  if (CFG.BandejaCapa && CFG.BandejaMiolo && CFG.BandejaCapa !== CFG.BandejaMiolo){
+    return {tipo:'troca', titulo:'Conferir as bandejas', passos:[
+      'Papel fotográfico 230g fica na <b>' + esc(nomeBandeja(CFG.BandejaCapa)) + '</b> (capa).',
+      'Sulfite 75g ' + NOME_PAPEL[CFG.PapelMiolo || 'A4'] + ' na <b>' + esc(nomeBandeja(CFG.BandejaMiolo)) + '</b> (miolo), bem alinhado, sem passar da marca de limite.',
+      'Não precisa trocar papel: cada botão já manda a impressora puxar da bandeja certa.'
+    ]};
+  }
+  return {tipo:'troca', titulo:'Trocar o papel', passos:[
+    '<b>Tire o papel fotográfico</b> que sobrou na bandeja (senão a impressora pode puxar ele no meio do miolo).',
+    'Coloque <b>papel sulfite 75g (' + NOME_PAPEL[CFG.PapelMiolo || 'A4'] + ')</b> na <b>' + esc(nomeBandeja(CFG.BandejaMiolo)) + '</b>, bem alinhado, sem passar da marca de limite.'
+  ]};
+}
+
+function passosMiolo(arq, copias, rotulo){
+  const papel = CFG.PapelMiolo || 'A4';
+  const borda = arq.paisagem ? 'short' : 'long';
+  const esc_ = escala(arq, papel);
+  const P = arq.paginas || 0;
+  const fv = CFG.FrenteVersoAuto !== false;
+  const lista = [];
+  const imp = CFG.Impressora;
+  const cfgTab = [].concat(CAPA.presetMiolo ? [['Predefinição do driver', CAPA.presetMiolo]] : [], [['Qualidade', 'Alto (600 dpi) — obrigatório, nunca Padrão ou Normal'], ['Ordem', 'Do começo para o fim — "Inverter Ordem" DESMARCADO no driver'], ['Reduzir/Aumentar Documento', 'Desmarcado (aba Mais opções)'], ['Sistema de alimentação', nomeBandeja(CFG.BandejaMiolo)], ['Cor', 'Cor · EPSON Vívido' + (COR_MIOLO && REFORCO ? ' · PDF já com reforço de cor' : '')]]).concat([ ['Papel', 'Sulfite 75g — ' + NOME_PAPEL[papel]], ['Frente e verso', 'Sim — virar na borda ' + (borda === 'long' ? 'LONGA' : 'CURTA')], ['Escala', nomeEscala(esc_) + (arq.tamanho ? ' (o PDF é ' + arq.tamanho + ')' : '')], ['Cópias', String(copias)]]);
+  const avisoTam = arq.sumatra && arq.sumatra !== papel ? 'O PDF é ' + arq.tamanho + ' e o papel é ' + NOME_PAPEL[papel] + ': o painel ' + (esc_ === 'fit' ? 'amplia' : 'ajusta') + ' a página para preencher a folha. Se preferir no tamanho original, use papel ' + arq.tamanho + '.' : '';
+  const ps = partes(P, CFG.PaginasPorParte);
+
+  if (fv){
+    lista.push({tipo:'miolo', titulo: rotulo + ' — ' + P + ' páginas = ' + folhas(P, true) * copias + ' folhas', passos:[
+      'Confira que tem <b>' + folhas(P, true) * copias + ' folhas</b> de sulfite (mais umas 5 de sobra).',
+      '<b>Qualidade Alto também no miolo</b>, Cor EPSON Vívido, <b>Inverter Ordem desmarcado</b> e Reduzir/Aumentar desmarcado (vale salvar isso numa predefinição "Miolo" no driver).',
+      impCarpa('miolo') ? 'Clique em <b>"Imprimir (Carpa - Miolo)"</b>. Vai direto, frente e verso, com o que está salvo nas Preferências dela.' : 'Clique em <b>"Abrir janela de impressão"</b> → <b>Preferências</b>' + (CAPA.presetMiolo ? ' → predefinição <b>' + esc(CAPA.presetMiolo) + '</b>' : '') + ' e confira o quadro abaixo (bandeja, frente e verso, qualidade). Depois clique em <b>Imprimir</b>.',
+      'Se o livro for grande, a impressora pode pedir para esvaziar a bandeja de saída no meio: tire as folhas <b>sem mudar a ordem</b>.',
+      'Não mude a ordem das folhas que saírem.'
+    ], config: cfgTab, dica: avisoTam,
+      acoes: [{rot:'🖨️ Abrir janela de impressão', cls:'', arq, dialogo:true, tipoImp:'miolo', escala: esc_}, {rot:'👁️ Ver o PDF', cls:'sec', arq, ver:true}]
+    });
+  } else {
+    lista.push({tipo:'miolo', titulo: rotulo + ' — frente e verso manual (' + P + ' páginas = ' + folhas(P, true) * copias + ' folhas)', passos:[
+      'Sua impressora não faz frente e verso sozinha, então cada parte é impressa em <b>2 passadas</b>: primeiro as páginas <b>ímpares</b> (frente), depois as <b>pares</b> (verso).',
+      '<b>Na 1ª vez faça o teste:</b> imprima as ímpares da parte 1 com só 2 folhas na bandeja, marque um "X" a lápis no canto de cima da folha, recoloque e imprima as pares. Veja como a folha precisa entrar e anote.',
+      'Depois de imprimir as <b>ímpares</b>, pegue o maço inteiro <b>sem mudar a ordem</b>, vire do jeito que o teste mostrou e coloque de volta na bandeja.',
+      'Aí clique em imprimir as <b>pares</b> da mesma parte.',
+      P % 2 === 1 ? 'Este PDF tem número ímpar de páginas: a última folha fica com o verso em branco. Tire ela antes de imprimir as pares da última parte.' : 'Imprima uma parte por vez, na ordem.'
+    ], config: [['Qualidade', 'Alto (600 dpi) — no padrão da impressora'], ['Ordem', 'Do começo para o fim (Inverter Ordem desmarcado)'], ['Papel', 'Sulfite 75g — ' + NOME_PAPEL[papel]], ['Frente e verso', 'Manual (ímpares, depois pares)'], ['Escala', nomeEscala(esc_)]], dica: avisoTam,
+      acoes: ps.flatMap(([a, b], k) => [
+        {rot:(ps.length > 1 ? 'Parte ' + (k + 1) + ' — ' : '') + '1º frente: ímpares ' + a + '–' + b, cls:'', arq, dialogo:false, impressora:imp, bandeja:CFG.BandejaMiolo, duplex:'simplex', escala:esc_, papel, paginas:a + '-' + b, paridade:'odd', copias:1, tipoImp:'miolo'},
+        {rot:(ps.length > 1 ? 'Parte ' + (k + 1) + ' — ' : '') + '2º verso: pares ' + a + '–' + b, cls:'sec', arq, dialogo:false, impressora:imp, bandeja:CFG.BandejaMiolo, duplex:'simplex', escala:esc_, papel, paginas:a + '-' + b, paridade:'even', copias:1, tipoImp:'miolo'}
+      ]).concat([{rot:'👁️ Ver o PDF', cls:'sec', arq, ver:true}]),
+      alerta: copias > 1 ? 'Frente e verso manual com ' + copias + ' cópias: repita o roteiro uma vez para cada cópia.' : ''
+    });
+  }
+  return lista;
+}
+
+// ---------------- KIT DE MARCADORES ----------------
+let KIT = null, KIT_RES = null, KIT_OCUPADO = false;
+const ehMarcador = i => /marcador|marca-?p[aá]gina|separador/i.test(i.titulo || '') || /marcador/i.test(i.url || '');
+function lerKit(){
+  if (!KIT){ try { KIT = JSON.parse(localStorage.getItem('kitMarcadores') || 'null'); } catch(e){} }
+  KIT = Object.assign({sel:{}, modo:'encher', folhas:1, papel: CFG.PapelCapa === 'letter' ? 'letter' : 'A4', espaco:3, margem:5, marcas:true}, KIT || {});
+  return KIT;
+}
+function gravarKit(){ try { localStorage.setItem('kitMarcadores', JSON.stringify(KIT)); } catch(e){} }
+function marcadoresBaixados(){ return CAT.itens.filter(i => i.estado === 'baixado' && ehMarcador(i)).sort((a, b) => a.titulo.localeCompare(b.titulo)); }
+function montarKitRoteiro(a){
+  const k = lerKit();
+  if (LIVRO && LIVRO.item && !Object.keys(k.sel).length) k.sel[LIVRO.item.id] = 1;
+  const lista = marcadoresBaixados();
+  if (LIVRO && LIVRO.item && !lista.some(i => i.id === LIVRO.item.id)) lista.unshift(LIVRO.item);
+  const encher = k.modo === 'encher';
+  const linhas = lista.map(i => { const on = k.sel[i.id] != null;
+    return '<tr><td><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-kit-sel="' + esc(i.id) + '"' + (on ? ' checked' : '') + '> ' + esc(i.titulo.replace(/^marcador:?\s*/i, '')) + '</label></td>' +
+      '<td style="width:120px"><input class="campo" type="number" min="1" step="1" data-kit-qtd="' + esc(i.id) + '" value="' + (on ? k.sel[i.id] : 1) + '"' + (on ? '' : ' disabled') + ' title="' + (encher ? 'Peso na divisão da folha (2 = o dobro dos outros)' : 'Quantos marcadores deste') + '"></td></tr>'; }).join('');
+  const html = '<div class="kit">' +
+    '<div class="kit-modo"><label><input type="radio" name="kitModo" value="encher"' + (encher ? ' checked' : '') + '> <b>Encher a folha</b> (divide as vagas entre os escolhidos)</label>' +
+    '<label><input type="radio" name="kitModo" value="qtd"' + (!encher ? ' checked' : '') + '> <b>Quantidade exata</b> de cada um</label></div>' +
+    '<table class="tab"><thead><tr><th>Marcadores baixados (' + lista.length + ')</th><th>' + (encher ? 'Peso' : 'Quantidade') + '</th></tr></thead><tbody>' + linhas + '</tbody></table>' +
+    '<div class="ajustes" style="margin-top:10px">' +
+      (encher ? '<label>Quantas folhas<input class="campo" type="number" min="1" max="200" id="kitFolhas" value="' + k.folhas + '"></label>' : '') +
+      '<label>Papel<select id="kitPapel"><option value="A4"' + (k.papel === 'A4' ? ' selected' : '') + '>A4</option><option value="letter"' + (k.papel === 'letter' ? ' selected' : '') + '>Carta</option></select></label>' +
+      '<label>Espaço entre eles (mm)<input class="campo" type="number" min="0" max="20" step="0.5" id="kitEspaco" value="' + k.espaco + '"></label>' +
+      '<label>Margem da folha (mm)<input class="campo" type="number" min="0" max="25" step="0.5" id="kitMargem" value="' + k.margem + '"></label>' +
+      '<label class="md-check" style="align-self:end"><input type="checkbox" id="kitMarcas"' + (k.marcas ? ' checked' : '') + '> Marcas de corte</label>' +
+    '</div><div class="acoes"><button class="btn ouro" type="button" id="btMontarKit"' + (KIT_OCUPADO ? ' disabled' : '') + '>' + (KIT_OCUPADO ? '⏳ Montando…' : '🧩 Montar o kit') + '</button></div></div>';
+  const et = [{tipo:'miolo', titulo:'Escolher os marcadores do kit', passos:[
+    'Marque os marcadores que vão na folha. Pode ser <b>um só</b> (a folha inteira dele) ou <b>vários tipos</b> misturados.',
+    encher ? 'No modo <b>Encher a folha</b> o painel calcula quantos cabem e divide as vagas entre os escolhidos. Use o <b>peso</b> para dar mais vagas a um deles.' : 'No modo <b>Quantidade exata</b> sai o número que você pedir de cada um; a última folha pode sobrar espaço.',
+    'Os de cada tipo ficam juntos na folha, para facilitar separar depois do corte.'], html}];
+  const mat = [];
+  if (KIT_RES){
+    const r = KIT_RES, arq = r.arquivo, papel = r.arquivo.sumatra || 'A4';
+    const nomes = Object.keys(k.sel).map(id => (CAT.itens.find(i => i.id === id) || {}).titulo || id);
+    if (linhasColofao() && r.temVerso) mat.push(['Verso', 'marcador sem verso leva o quadrinho "Impresso por" (texto em Ajustes do A5)']);
+    mat.push(['Marcador', r.larguraMM + ' × ' + r.alturaMM + ' mm'], ['Por folha', r.porFolha + ' (' + r.colunas + ' × ' + r.linhas + (r.girado ? ', deitados' : '') + ')'], ['Total', r.total + ' marcadores'], ['Papel', r.folhas + ' folha' + (r.folhas > 1 ? 's' : '') + ' ' + NOME_PAPEL[papel]]);
+    const pc = Object.assign({}, CAPA);
+    const p1 = {tipo:'capa', titulo:'Imprimir ' + (r.temVerso ? 'a frente' : 'o kit') + ' — papel fotográfico 230g ou cartão',
+      passos:['Pegue <b>' + r.folhas + ' folha' + (r.folhas > 1 ? 's' : '') + '</b> de papel fotográfico 230g (ou papel cartão) ' + NOME_PAPEL[papel] + ' e coloque na <b>' + esc(nomeBandeja(CFG.BandejaCapa)) + '</b>.',
+        'O kit tem: ' + r.contagem.map((q, i) => q ? '<b>' + q + '×</b> ' + esc((nomes[i] || '').replace(/^marcador:?\s*/i, '')) : '').filter(Boolean).join(' · ') + '.',
+        r.temVerso ? 'Clique em <b>1º Frente</b>. Imprime só as páginas da frente (ímpares).' : 'Clique em <b>Imprimir</b>.',
+        '<b>Qualidade Alta</b> e <b>Tamanho real (100%)</b>: não deixe a impressora ampliar ou reduzir, senão o verso não bate com a frente.'],
+      config:[['Sistema de alimentação', nomeBandeja(CFG.BandejaCapa)], ['Formato', NOME_PAPEL[papel] + ' — Vertical'], ['Qualidade', 'Alto'], ['Escala', 'Tamanho real (100%)'], ['Páginas', r.temVerso ? 'Ímpares (frente)' : 'Todas']],
+      acoes:[r.temVerso ? {rot:'🖨️ 1º Frente (ímpares)', cls:'foto', arq, dialogo:false, impressora: CFG.ImpressoraCapa || CFG.Impressora || '', bandeja: CFG.BandejaCapa, duplex:'simplex', escala:'noscale', papel, paridade:'odd', copias:1}
+        : {rot:'🖨️ Imprimir', cls:'foto', arq, dialogo:false, impressora: CFG.ImpressoraCapa || CFG.Impressora || '', bandeja: CFG.BandejaCapa, duplex:'simplex', escala:'noscale', papel, copias:1},
+        {rot:'🪟 Abrir janela de impressão', cls:'sec', arq, dialogo:true}, {rot:'👁️ Ver o PDF', cls:'sec', arq, ver:true}]};
+    et.push(p1);
+    if (r.temVerso) et.push({tipo:'miolo', titulo:'Virar e imprimir o verso',
+      passos:['Espere a tinta secar uns minutos.', 'Pegue as folhas <b>sem mudar a ordem</b>, <b>vire na borda longa</b> (como página de livro) e recoloque na bandeja do mesmo jeito que fez no teste do miolo.',
+        '<b>Na 1ª vez faça o teste com 1 folha</b> e confira contra a luz se o verso caiu atrás da frente certa.', 'Clique em <b>2º Verso</b>.'],
+      config:[['Páginas', 'Pares (verso)'], ['Virar', 'Borda longa'], ['Escala', 'Tamanho real (100%)']],
+      acoes:[{rot:'🖨️ 2º Verso (pares)', cls:'foto', arq, dialogo:false, impressora: CFG.ImpressoraCapa || CFG.Impressora || '', bandeja: CFG.BandejaCapa, duplex:'simplex', escala:'noscale', papel, paridade:'even', copias:1}]});
+    et.push({tipo:'fim', titulo:'Cortar', passos:['Corte na guilhotina seguindo as <b>marcas de corte</b> (traços cinza na borda da folha).',
+      'São ' + (r.colunas - 1) + ' corte' + (r.colunas === 2 ? '' : 's') + ' no sentido da altura e ' + (r.linhas - 1) + ' no da largura' + (k.espaco > 0 ? ', com <b>' + k.espaco + ' mm</b> de espaço entre eles: corte os dois lados de cada faixa' : '') + '.',
+      'Arredonde os cantos e plastifique, se quiser.']});
+  }
+  return {etapas: et, material: mat};
+}
+function desenharImp1Clique(){
+  const el = $('#imp1clique'); if (!el) return;
+  const tem = n => (IMPRESSORAS || []).some(p => p.Name === n), ok = tem('Carpa - Capa') && tem('Carpa - Miolo');
+  const base = (CFG.Impressora && !/^Carpa - /.test(CFG.Impressora) ? CFG.Impressora : '') || ((IMPRESSORAS || []).find(p => /epson|wf-c/i.test(p.Name) && !/^Carpa - /.test(p.Name)) || {}).Name || '';
+  el.innerHTML = '<h4>🖨️ Imprimir com 1 clique (sem escolher nada na janela)</h4>' +
+    (ok ? '<div>✅ As impressoras <b>Carpa - Capa</b> e <b>Carpa - Miolo</b> existem. Os botões de imprimir do roteiro mandam direto para elas, usando o que estiver salvo nas <b>Preferências</b> de cada uma.</div>'
+        : '<div>O Windows não deixa escolher a predefinição da Epson automaticamente. O jeito é criar <b>2 cópias da impressora</b> (mesma Epson, mesma tinta): uma já configurada para a <b>capa</b> e outra para o <b>miolo</b>. Depois disso, é só clicar em imprimir.</div>') +
+    '<table><tr><td><b>Carpa - Capa</b></td><td>Tipo de papel: <b>fotográfico</b> (Premium/Ultra Glossy) · Qualidade <b>Alto</b> · <b>Sem margens</b> (Expansão Mín.), se aparecer · Orientação Horizontal · 2 lados: <b>Não</b> · Correção de cor: <b>EPSON Vívido</b> · Reduzir/Aumentar desmarcado</td></tr>' +
+    '<tr><td><b>Carpa - Miolo</b></td><td>Papel normal · Qualidade <b>Alto</b> · Orientação Horizontal · <b>Impressão dos 2 lados: Automático</b> (borda indicada no roteiro) · Inverter Ordem <b>desmarcado</b> · EPSON Vívido · Reduzir/Aumentar desmarcado</td></tr></table>' +
+    '<div class="bts">' + (ok ? '' : '<button class="btn ouro peq" type="button" id="btCriarImps" data-base="' + esc(base) + '"' + (base ? '' : ' disabled title="Escolha a impressora Epson abaixo primeiro"') + '>➕ Criar Carpa - Capa e Carpa - Miolo</button>') +
+    (ok ? '<button class="btn peq" type="button" data-pref-imp="Carpa - Capa">⚙️ Configurar Carpa - Capa</button><button class="btn peq" type="button" data-pref-imp="Carpa - Miolo">⚙️ Configurar Carpa - Miolo</button>' : '') + '</div>' +
+    (ok ? '<div style="margin-top:6px;color:var(--suave)">Em cada uma: ajuste como na tabela e clique em <b>OK</b>. Isso fica salvo como padrão daquela impressora. Faça uma vez só.</div>' : '');
+}
+// ---------- imprimir só algumas páginas do livro ----------
+let FAIXA = '';
+function lerFaixa(txt, max){
+  const t = String(txt || '').replace(/\s+/g, '').replace(/[;.]/g, ',');
+  if (!t) return null;
+  if (!/^\d+(-\d+)?(,\d+(-\d+)?)*$/.test(t)) throw new Error('Escreva assim: 1-5, 8, 11-12');
+  const set = new Set();
+  t.split(',').forEach(p => { let [a, b] = p.split('-').map(Number); if (!b) b = a; if (a > b) [a, b] = [b, a]; for (let i = Math.max(1, a); i <= Math.min(b, max); i++) set.add(i); });
+  if (!set.size) throw new Error('Nenhuma dessas páginas existe neste livro (tem ' + max + ').');
+  return Array.from(set).sort((x, y) => x - y);
+}
+function emFaixas(l){ const r = []; l.forEach(n => { const u = r[r.length - 1]; if (u && n === u[1] + 1) u[1] = n; else r.push([n, n]); }); return r.map(([a, b]) => a === b ? String(a) : a + '-' + b).join(','); }
+function ordemA5(n, livreto){
+  const N = Math.ceil(n / 4) * 4, meio = N / 2, r = [];
+  for (let i = 0; i < N / 4; i++){
+    if (livreto) r.push([N - 2 * i, 2 * i + 1], [2 * i + 2, N - 2 * i - 1]);
+    else r.push([2 * i + 1, meio + 2 * i + 1], [meio + 2 * i + 2, 2 * i + 2]);
+  }
+  return r;
+}
+// páginas do PDF a imprimir para as páginas do livro pedidas (sempre a folha inteira: frente e verso)
+function paginasDaFaixa(){
+  const m = porPapel().sencillo; if (!FAIXA || !m) return null;
+  const n = m.paginas || 0, pedidas = lerFaixa(FAIXA, n); if (!pedidas) return null;
+  const quer = new Set(pedidas), folhasSet = new Set();
+  if (ehA5()){
+    let l = ordemA5(n + (linhasColofao() ? 1 : 0), FORMATO === 'a5livreto'); const S = l.length / 2;
+    l.forEach((lado, j) => { if (lado.some(p => quer.has(p))) folhasSet.add(Math.floor(j / 2)); });
+    const out = []; Array.from(folhasSet).map(f => A5.inverso ? S - 1 - f : f).sort((a, b) => a - b).forEach(f => out.push(2 * f + 1, 2 * f + 2));
+    return {pdf: emFaixas(out), folhas: folhasSet.size, livro: emFaixas(pedidas)};
+  }
+  pedidas.forEach(p => folhasSet.add(Math.ceil(p / 2)));
+  const out = []; Array.from(folhasSet).sort((a, b) => a - b).forEach(k => { out.push(2 * k - 1); if (2 * k <= n) out.push(2 * k); });
+  return {pdf: emFaixas(out), folhas: folhasSet.size, livro: emFaixas(pedidas)};
+}
+// impressoras "Carpa - Capa" / "Carpa - Miolo": cópias da Epson com as preferências já salvas → imprimir com 1 clique
+const NOME_IMP_CARPA = {capa:'Carpa - Capa', miolo:'Carpa - Miolo'};
+function impCarpa(tipo){
+  if (!tipo || !NOME_IMP_CARPA[tipo]) return '';
+  return (IMPRESSORAS || []).some(p => p.Name === NOME_IMP_CARPA[tipo]) ? NOME_IMP_CARPA[tipo] : '';
+}
+async function montarKit(){
+  const k = lerKit(), ids = Object.keys(k.sel);
+  if (!ids.length){ aviso('Marque pelo menos um marcador.', true); return; }
+  KIT_OCUPADO = true; KIT_RES = null; desenharRoteiro();
+  try {
+    const pecas = [];
+    for (const id of ids){
+      const it = CAT.itens.find(i => i.id === id) || (LIVRO && LIVRO.item && LIVRO.item.id === id ? LIVRO.item : null);
+      if (!it) continue;
+      const lv = (LIVRO && LIVRO.item && LIVRO.item.id === id) ? LIVRO : await api('livro', {q:{id, pasta: it.pasta || ''}});
+      const fr = (lv.arquivos || []).find(x => x.papel === 'marcFrente'), vs = (lv.arquivos || []).find(x => x.papel === 'marcVerso');
+      if (!fr) throw new Error('"' + it.titulo + '" não tem o PDF da frente');
+      pecas.push({frente: fr.caminho, verso: vs ? vs.caminho : '', qtd: Math.max(1, parseInt(k.sel[id], 10) || 1)});
+    }
+    KIT_RES = await api('kitMarcadores', {corpo:{pecas, papel: k.papel, margem: +k.margem, espaco: +k.espaco, marcas: !!k.marcas, preencher: k.modo === 'encher', folhas: Math.max(1, parseInt(k.folhas, 10) || 1), reforco: REFORCO || 0, ...(linhasColofao() ? {colofao: linhasColofao(), colofaoBorda: !!COLOFAO.borda} : {})}});
+    aviso('Kit montado: ' + KIT_RES.total + ' marcadores em ' + KIT_RES.folhas + (KIT_RES.folhas > 1 ? ' folhas' : ' folha') + ' ✔');
+  } catch(e){ aviso('Não montei o kit: ' + e.message, true); }
+  KIT_OCUPADO = false; desenharRoteiro();
+}
+function kitMudou(){ KIT_RES = null; gravarKit(); desenharRoteiro(); }
+
+function montarRoteiro(){
+  if (!LIVRO || !FORMATO) return null;
+  const a = porPapel();
+  const copias = Math.max(1, Math.min(50, parseInt($('#cfgCopias').value, 10) || 1));
+  $('#ajustesA5').hidden = !ehA5() && FORMATO !== 'folheto';
+  if (a._dividindo) return {carregando: true};
+  if (ehA5()) return montarA5Roteiro(a, copias);
+  if (FORMATO === 'marcadores') return montarKitRoteiro(a);
+  if (FORMATO === 'folheto') return montarFolhetoRoteiro(copias);
+  // capa de argola num PDF só (português: frente na pág. 1, trás na última): separa as duas
+  if (a.capaFrente && !a.capaVerso && (a.capaFrente.paginas || 1) >= 2){
+    const n = a.capaFrente.paginas;
+    a.capaVerso = Object.assign({}, a.capaFrente, {pagina: n, paginas: 1});
+    a.capaFrente = Object.assign({}, a.capaFrente, {pagina: 1, paginas: 1});
+  }
+  for (const k of ['capaFrente','capaVerso','capaTomo','sencillo','booklet','carta','tabloide']){
+    if (!a[k]) continue;
+    if (!/^capa/.test(k) && !COR_MIOLO) continue;
+    const real = /^capa(Frente|Verso)$/.test(k) && CAPA.real !== false && (CFG.PapelCapa || 'A4') === 'A4' && a[k].sumatra === 'letter';
+    const r = capaReforcada(a[k], real ? 'capareal' : /^capa/.test(k) ? 'capaorig' : 'cor');
+    if (r && r !== 'carregando' && real) r.real = true;
+    if (r === 'carregando') return {carregando: true};
+    a[k] = r;
+  }
+  const et = [];
+  const mat = [];
+  const papelM = NOME_PAPEL[CFG.PapelMiolo || 'A4'];
+  const fv = true; // folhas sempre contadas frente e verso (manual ou automático)
+  if (FORMATO === 'argolado'){
+    const m = a.sencillo, f = folhas(m.paginas || 0, fv);
+    const capas = (a.capaFrente ? (a.capaFrente.paginas || 1) : 0) + (a.capaVerso ? (a.capaVerso.paginas || 1) : 0);
+    mat.push(['Sulfite 75g ' + papelM, f * copias + ' folhas'], ['Papel fotográfico 230g', (capas * copias || '—') + (capas ? ' folhas' : '')], ['Espiral', espiral(f) ? espiral(f) + ' (para ' + f + ' folhas)' : 'mais de ' + espirais()[espirais().length - 1].capacidade + ' folhas: divida em 2 volumes']);
+    et.push({tipo:'troca', titulo:'Separar o material', passos:[
+      'Sulfite 75g: <b>' + f * copias + ' folhas</b> ' + papelM + '.',
+      capas ? 'Papel fotográfico 230g: <b>' + capas * copias + ' folhas</b> (capa da frente e capa de trás).' : 'Este livro não tem capa de argola: use uma capa plástica transparente + contracapa.',
+      'Espiral de <b>' + (espiral(f) || '—') + '</b>, capa plástica transparente (opcional, protege a capa).',
+      'A capa é impressa <b>primeiro</b>: assim ela seca enquanto o miolo imprime.'
+    ]});
+    if (a.capaFrente) et.push(passoCapa('Capa da frente', a.capaFrente, copias));
+    if (a.capaVerso) et.push(passoCapa('Capa de trás', a.capaVerso, copias));
+    if (capas) et.push(passoTroca());
+    passosMiolo(m, copias, 'Miolo').forEach(x => et.push(x));
+    et.push({tipo:'fim', titulo:'Montar o argolado', passos:[
+      'Monte na ordem: <b>capa plástica (se tiver) → capa da frente → miolo (página 1 em cima) → capa de trás → contracapa</b>.',
+      'Bata o maço na mesa para alinhar. Furar de ' + (f > 60 ? '<b>20 em 20 folhas</b>' : 'uma vez') + ' na encadernadora, sempre encostado na mesma guia.',
+      'Passe a espiral de <b>' + (espiral(f) || '—') + '</b> e dobre a ponta com o alicate para ela não sair.'
+    ]});
+  } else if (FORMATO === 'booklet'){
+    const m = a.booklet, f = folhas(m.paginas || 0, fv);
+    const capa = a.capaTomo;
+    mat.push(['Sulfite 75g ' + papelM, f * copias + ' folhas'], ['Papel fotográfico 230g', capa ? (capa.paginas || 1) * copias + ' folhas' : '—'], ['Acabamento', f > 25 ? 'grampeador de lombada ou costura' : 'grampeador de lombada (2 grampos)']);
+    et.push({tipo:'troca', titulo:'Separar o material', passos:[
+      'Sulfite 75g: <b>' + f * copias + ' folhas</b> ' + papelM + '.',
+      capa ? 'Papel fotográfico 230g: <b>' + (capa.paginas || 1) * copias + ' folha(s)</b> para a capa inteira (frente + lombada + trás).' : 'Este livro não tem capa de tomo: o livreto fica sem capa de papel fotográfico.',
+      'No booklet as páginas já vêm <b>embaralhadas de propósito</b>: cada folha tem 4 páginas e, dobrando tudo junto, a ordem fica certa. Não estranhe ao ver a página 1 ao lado da última.'
+    ]});
+    if (capa) { et.push(passoCapa('Capa inteira', capa, copias)); et.push(passoTroca()); }
+    passosMiolo(m, copias, 'Miolo do livreto').forEach(x => et.push(x));
+    et.push({tipo:'fim', titulo:'Dobrar e fechar o livreto', passos:[
+      '<b>Não separe nem reordene</b> as folhas: mantenha a pilha exatamente como saiu.',
+      'Dobre a pilha inteira ao meio (se ficar grossa demais, dobre de 5 em 5 folhas e encaixe uma dentro da outra, <b>na mesma ordem</b>).',
+      capa ? 'Vinque a capa no meio com uma régua e encaixe o miolo dobrado dentro.' : '',
+      'Grampeie na dobra com <b>grampeador de lombada</b> (2 grampos) ou costure.' + (f > 25 ? ' Com ' + f + ' folhas fica grosso: grampeador comum não fecha.' : ''),
+      'Se quiser, apare a borda da frente com guilhotina para alinhar as folhas do meio.'
+    ].filter(Boolean)});
+  } else if (FORMATO === 'tomo'){
+    const m = a.sencillo, f = folhas(m.paginas || 0, fv), capa = a.capaTomo;
+    const lombada = Math.round(f * 0.1 * 10) / 10;
+    mat.push(['Sulfite 75g ' + papelM, f * copias + ' folhas'], ['Papel fotográfico 230g', (capa.paginas || 1) * copias + ' folhas'], ['Lombada aprox.', lombada + ' mm']);
+    et.push({tipo:'troca', titulo:'Separar o material', passos:[
+      'Sulfite 75g: <b>' + f * copias + ' folhas</b> ' + papelM + '.',
+      'Papel fotográfico 230g: <b>' + (capa.paginas || 1) * copias + ' folha(s)</b> para a capa inteira.',
+      'Lombada do miolo: aproximadamente <b>' + lombada + ' mm</b> (0,1 mm por folha de 75g).'
+    ]});
+    et.push(passoCapa('Capa inteira (com lombada)', capa, copias));
+    et.push(passoTroca());
+    passosMiolo(m, copias, 'Miolo').forEach(x => et.push(x));
+    et.push({tipo:'fim', titulo:'Encadernar', passos:[
+      'Alinhe bem o miolo batendo a lombada na mesa.',
+      'Vinque a capa nas duas dobras da lombada (meça ' + lombada + ' mm) com régua.',
+      'Cole o miolo na capa com <b>encadernadora térmica / cola de brochura</b>, ou leve a uma gráfica ("encadernação brochura com capa pronta").',
+      'Deixe prensado (debaixo de livros pesados) até a cola secar.'
+    ]});
+  } else if (FORMATO === 'carta' || FORMATO === 'tabloide'){
+    const m = a[FORMATO], f = folhas(m.paginas || 0, fv);
+    const papel = FORMATO === 'carta' ? 'letter' : 'tabloid';
+    const antes = CFG.PapelMiolo; CFG.PapelMiolo = papel;
+    mat.push(['Papel ' + NOME_PAPEL[papel], f * copias + ' folhas']);
+    passosMiolo(m, copias, 'Versão ' + NOME_PAPEL[papel]).forEach(x => et.push(x));
+    CFG.PapelMiolo = antes;
+  }
+  return {etapas: et, material: mat};
+}
+
+function chaveProgresso(){ return 'feito:' + (LIVRO && LIVRO.id) + ':' + FORMATO + (ehA5() ? ':' + A5.margem + (A5.inverso ? 'i' : '') : ''); }
+function lerFeitos(){ try { return JSON.parse(localStorage.getItem(chaveProgresso()) || '{}'); } catch(e){ return {}; } }
+function gravarFeitos(o){ try { localStorage.setItem(chaveProgresso(), JSON.stringify(o)); } catch(e){} }
+
+let ACOES = [], BAIXAS = {};
+function desenharRoteiro(){
+  const r = montarRoteiro();
+  const alvo = $('#roteiro');
+  if (!r){ alvo.innerHTML = ''; return; }
+  if (r.carregando){ alvo.innerHTML = '<div class="aviso">⏳ ' + (MEDINDO_TXT || 'Preparando os PDFs (A5 sem borda / cor da capa)… Livros grandes levam até 1 minuto.') + '</div>'; return; }
+  if (r.erro){ alvo.innerHTML = '<div class="alerta">Não consegui montar o PDF em A5: ' + esc(r.erro) + '</div>'; return; }
+  const feitos = lerFeitos();
+  ACOES = [];
+  const copiasR = Math.max(1, Math.min(50, parseInt($('#cfgCopias').value, 10) || 1));
+  if (porPapel().capaEmbutida) r.material.push(['Capa', 'tirada de dentro do PDF (1ª e última página)']);
+  if (ehA5() && FORMATO !== 'marcadores' && linhasColofao()) r.material.push(['Última página', '"Impresso por" (muda em Ajustes do A5)']);
+  const cons = FORMATO === 'marcadores' ? null : consumoLivro(porPapel(), copiasR);
+  if (cons) r.material.push(['Custo estimado', brl(cons.porLivro) + ' por livro' + (copiasR > 1 ? ' (' + brl(cons.custo) + ' no total)' : '')]);
+  if (cons && cons.itens.length) r.etapas.push({tipo:'fim', titulo:'Registrar no estoque', baixa: {itens: cons.itens, copias: copiasR, custo: cons.porLivro}, passos:[
+    'Quando terminar, registre no estoque. Um clique faz as duas coisas:',
+    '<b>Livros prontos:</b> entram <b>' + copiasR + '</b> ' + (copiasR > 1 ? 'livros' : 'livro') + ' "' + esc(LIVRO.titulo) + '" (' + esc((FORMATOS.find(f => f.id === FORMATO) || {}).nome || FORMATO) + '). Quando entregar, registre a saída em Estoque → Livros prontos.',
+    '<b>Materiais que saem:</b> ' + cons.itens.map(i => '<b>' + num(i.qtd) + '</b> ' + esc(i.material)).join(' · '),
+    'A tinta é estimada (ajuste em Estoque → Editar preços e mínimos).']});
+  let faixaInfo = '', faixaErro = '';
+  try { const f = paginasDaFaixa(); if (f) faixaInfo = 'Vai imprimir só <b>' + f.folhas + (f.folhas > 1 ? ' folhas' : ' folha') + '</b> do miolo, com as páginas do livro <b>' + esc(f.livro) + '</b> (a folha sai inteira, frente e verso). A capa não muda.'; } catch(e){ faixaErro = e.message; }
+  let html = (porPapel().sencillo && FORMATO !== 'marcadores' && FORMATO !== 'folheto' ? '<div class="faixa-pag"><label>🎯 Imprimir só algumas páginas do livro<input class="campo" id="faixaPag" value="' + esc(FAIXA) + '" placeholder="ex.: 1-5, 8, 11-12 (vazio = livro inteiro)"></label>' +
+    (FAIXA ? '<button class="btn sec peq" type="button" id="faixaLimpar">Livro inteiro</button>' : '') +
+    (faixaErro ? '<div class="alerta" style="margin:6px 0 0">' + esc(faixaErro) + '</div>' : faixaInfo ? '<div class="dica" style="margin:6px 0 0">' + faixaInfo + '</div>' : '') + '</div>' : '') +
+    '<div class="material">' + r.material.map(m => '<div><small>' + esc(m[0]) + '</small><b>' + esc(m[1]) + '</b></div>').join('') + '</div>';
+  if (!TEM_SUMATRA) html += '<div class="alerta">O programa de impressão (SumatraPDF) não está na pasta do painel. Os botões vão só abrir o PDF: imprima com Ctrl+P usando as configurações de cada etapa. Reinstale o Painel Carpa para corrigir.</div>';
+  r.etapas.forEach((e, k) => {
+    const feito = !!feitos[k];
+    html += '<div class="etapa ' + e.tipo + (feito ? ' feita' : '') + '"><div class="etapa-cab"><div class="n">' + (k + 1) + '</div><h3>' +
+      (e.tipo === 'capa' ? '<span class="tag foto">230g</span> ' : '') + esc(e.titulo) + (e.opcional ? ' <span class="tag">opcional</span>' : '') + '</h3>' +
+      '<label><input type="checkbox" data-feito="' + k + '"' + (feito ? ' checked' : '') + '> Feito</label></div>' +
+      '<ol>' + e.passos.map(p => '<li>' + p + '</li>').join('') + '</ol>';
+    if (e.config) html += '<dl class="config">' + e.config.map(c => '<dt>' + esc(c[0]) + '</dt><dd>' + esc(c[1]) + '</dd>').join('') + '</dl>';
+    if (e.alerta) html += '<div class="alerta">⚠️ ' + esc(e.alerta) + '</div>';
+    if (e.dica) html += '<div class="dica">💡 ' + esc(e.dica) + '</div>';
+    if (e.html) html += e.html;
+    if (e.baixa) BAIXAS[k] = e.baixa;
+    if (e.baixa) html += '<div class="acoes"><button class="btn ouro" data-baixa="' + k + '">📦 Registrar no estoque (livros + materiais)</button></div>';
+    if (e.acoes && e.acoes.length){
+      html += '<div class="acoes">' + e.acoes.map(ac => { const ded = ac.dialogo && impCarpa(ac.tipoImp); if (ded && !ac.rotOrig){ ac.rotOrig = ac.rot; ac.rot = (ac.rot.includes('FRENTE') ? '🖨️ Imprimir só a FRENTE' : ac.rot.includes('TRÁS') ? '🖨️ Imprimir só a TRÁS' : ac.rot.includes('VERSO') ? '🖨️ Imprimir o VERSO' : '🖨️ Imprimir') + ' (' + ded + ')'; ac.dica = 'Imprime direto na impressora "' + ded + '", com as configurações que você deixou salvas nela.'; } ACOES.push(ac); return '<button class="btn ' + (ac.cls || '') + '" data-acao-imp="' + (ACOES.length - 1) + '"' + (ac.dica ? ' title="' + esc(ac.dica) + '"' : '') + '>' + esc(ac.rot) + '</button>'; }).join('') + '</div>';
+    }
+    html += '</div>';
+  });
+  html += '<div class="acoes" style="margin-top:16px"><button class="btn sec" data-acao="recomecar">↺ Desmarcar todas as etapas</button></div>';
+  alvo.innerHTML = html;
+}
+
+async function executarAcao(ac){
+  if (ac.ver || !TEM_SUMATRA){
+    try { await api('abrir', {q:{arquivo: ac.arq.caminho}}); aviso('Abrindo o PDF…'); } catch(e){ aviso('Não consegui abrir: ' + e.message, true); }
+    return;
+  }
+  let faixa = null;
+  if (ac.tipoImp === 'miolo' && FAIXA){ try { faixa = paginasDaFaixa(); } catch(e){ aviso(e.message, true); return; } }
+  if (faixa && ac.dialogo && !impCarpa('miolo')){ aviso('Na janela de impressão, em "Páginas", escreva: ' + faixa.pdf, false); }
+  const ded = ac.dialogo && impCarpa(ac.tipoImp);
+  if (ded){
+    try { await api('imprimir', {corpo:{arquivo: ac.arq.caminho, impressora: ded, dialogo:false, duplex:'padrao', escala: ac.escala || 'noscale', papel:'', bandeja:'', paginas: faixa ? faixa.pdf : (ac.paginas || ''), paridade: ac.paridade || '', copias: ac.copias || 1}}); aviso('Enviado para "' + ded + '"' + (faixa ? ' (só ' + faixa.folhas + (faixa.folhas > 1 ? ' folhas)' : ' folha)') : '') + ' ✔'); }
+    catch(e){ aviso('Não consegui imprimir: ' + e.message, true); }
+    return;
+  }
+  if (ac.dialogo && ac.pagsTxt) aviso('Na janela de impressão, em "Páginas", escreva: ' + ac.pagsTxt, false);
+  const corpo = {arquivo: ac.arq.caminho, impressora: ac.impressora || '', dialogo: !!ac.dialogo, duplex: ac.duplex || 'simplex',
+    escala: ac.escala || 'shrink', papel: ac.papel || '', bandeja: ac.bandeja || '', paginas: faixa ? faixa.pdf : (ac.paginas || ''), paridade: ac.paridade || '', copias: ac.copias || 1};
+  try {
+    await api('imprimir', {corpo});
+    aviso(ac.dialogo ? 'Abrindo a janela de impressão…' : 'Enviado para a impressora ✔');
+  } catch(e){ aviso('Não consegui imprimir: ' + e.message, true); }
+}
+
+
+// ---------------- ESTOQUE (entradas e saídas) ----------------
+let EST = null;
+const brl = v => 'R$ ' + (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');
+const num = v => (Math.round(v * 100) / 100).toLocaleString('pt-BR');
+function custoUn(nome){ const m = (EST && EST.materiais || []).find(x => x.nome === nome); return m && m.qtdPacote ? m.precoPacote / m.qtdPacote : 0; }
+function hojeISO(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function saldos(){
+  const s = {};
+  (EST.materiais || []).forEach(m => s[m.nome] = {ent:0, sai:0});
+  (EST.movimentos || []).forEach(mv => { if (!s[mv.material]) s[mv.material] = {ent:0, sai:0}; if (mv.tipo === 'Entrada') s[mv.material].ent += mv.qtd; else s[mv.material].sai += mv.qtd; });
+  return s;
+}
+async function carregarEstoque(silencioso){
+  try { EST = await api('estoque'); } catch(e){ if (!silencioso) aviso('Não consegui abrir o estoque: ' + e.message, true); return; }
+  desenharEstoque();
+}
+// ---------------- FINANCEIRO (gráficos) ----------------
+const FIN_SERIES = [
+  {k:'compras', nome:'Compras de material', cor:'var(--s1)'},
+  {k:'custo', nome:'Custo dos livros entregues', cor:'var(--s2)'},
+  {k:'ofertas', nome:'Ofertas recebidas', cor:'var(--s3)'}];
+const MESES_C = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const nomeMes = m => MESES_C[+m.slice(5, 7) - 1] + '/' + m.slice(2, 4);
+const brl0 = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+function dadosFinanceiro(){
+  const mes = {}; const M = k => mes[k] || (mes[k] = {compras: 0, custo: 0, ofertas: 0, consumo: 0, livros: 0, avulsas: 0});
+  (EST.ofertas || []).forEach(o => { const m = M(o.data.slice(0, 7)); m.ofertas += o.valor; m.avulsas += o.valor; });
+  (EST.movimentos || []).forEach(mv => { const v = mv.qtd * custoUn(mv.material); if (mv.tipo === 'Entrada') M(mv.data.slice(0, 7)).compras += v; else M(mv.data.slice(0, 7)).consumo += v; });
+  linhasSaidas().forEach(x => { const m = M(x.l.data.slice(0, 7)); m.custo += x.total; m.ofertas += x.l.oferta || 0; m.livros += x.l.qtd; });
+  // meses seguidos, do primeiro com dado até o mês atual
+  const chaves = Object.keys(mes).sort(), hoje = hojeISO().slice(0, 7);
+  if (!chaves.length) return {meses: [], mes};
+  const lista = []; let [a, b] = chaves[0].split('-').map(Number);
+  while (true){ const k = a + '-' + String(b).padStart(2, '0'); lista.push(k); M(k); if (k >= hoje && k >= chaves[chaves.length - 1]) break; b++; if (b > 12){ b = 1; a++; } if (lista.length > 120) break; }
+  return {meses: lista, mes};
+}
+function escalaBonita(max){
+  if (max <= 0) return {top: 10, passo: 2};
+  const bruto = max / 4, p10 = Math.pow(10, Math.floor(Math.log10(bruto))), f = bruto / p10;
+  const passo = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p10;
+  return {top: Math.ceil(max / passo) * passo, passo};
+}
+function desenharFinanceiro(){
+  if (!EST) return;
+  const per = +$('#finPeriodo').value, tabela = $('#finTabela').getAttribute('aria-pressed') === 'true';
+  const {meses, mes} = dadosFinanceiro();
+  const ms = per ? meses.slice(-per) : meses;
+  const soma = k => ms.reduce((t, m) => t + mes[m][k], 0);
+  const tC = soma('compras'), tCu = soma('custo'), tO = soma('ofertas'), tL = soma('livros'), tCons = soma('consumo'), tAv = soma('avulsas');
+  const sd = saldos(); let valorEst = 0;
+  EST.materiais.forEach(m => { const x = sd[m.nome] || {ent: 0, sai: 0}; valorEst += Math.max(x.ent - x.sai, 0) * custoUn(m.nome); });
+  const dif = tO - tCu;
+  const card = (r, v, d) => '<div class="fin-card"><div class="r">' + r + '</div><div class="v">' + v + '</div>' + (d ? '<div class="d">' + d + '</div>' : '') + '</div>';
+  let h = '<div class="fin-cards">' +
+    card('Ofertas recebidas', brl(tO), tAv ? brl(tO - tAv) + ' com livro · ' + brl(tAv) + ' sem livro' : num(tL) + (tL === 1 ? ' livro entregue' : ' livros entregues')) +
+    card('Custo dos livros entregues', brl(tCu), tL ? brl(tCu / tL) + ' por livro, em média' : '') +
+    card('Ofertas − custo', (dif < 0 ? '− ' : '') + brl(Math.abs(dif)), dif >= 0 ? 'as ofertas cobriram o custo' : 'faltou para cobrir o custo') +
+    card('Compras de material', brl(tC), 'material usado: ' + brl(tCons)) +
+    card('Material em estoque hoje', brl(valorEst), 'pelo preço cadastrado') + '</div>';
+  if (!ms.length){ $('#financeiro').innerHTML = h + '<div class="lista"><div class="vazio">Ainda não há lançamentos. Os gráficos aparecem quando você registrar compras, impressões e saídas de livros.</div></div>'; return; }
+
+  // gráfico 1: barras agrupadas por mês
+  const W = 1000, H = 240, mE = 58, mD = 8, mT = 10, mB = 26, pw = W - mE - mD, ph = H - mT - mB;
+  const maxV = Math.max(...ms.map(m => Math.max(mes[m].compras, mes[m].custo, mes[m].ofertas)));
+  const esc_ = escalaBonita(maxV), y = v => mT + ph - v / esc_.top * ph;
+  const gw = pw / ms.length, bw = Math.max(4, Math.min(22, (gw - 10) / 3 - 2));
+  let g = '';
+  for (let v = 0; v <= esc_.top + 1e-9; v += esc_.passo) g += '<line x1="' + mE + '" x2="' + (W - mD) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--grade)"/><text x="' + (mE - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + brl0(v) + '</text>';
+  const passoRot = Math.ceil(ms.length / 12);
+  ms.forEach((m, i) => {
+    const cx = mE + gw * i + gw / 2, x0 = cx - (bw * 3 + 4) / 2;
+    FIN_SERIES.forEach((se, j) => {
+      const v = mes[m][se.k]; if (v <= 0) return;
+      const x = x0 + j * (bw + 2), yy = y(v), hh = mT + ph - yy, r = Math.min(4, bw / 2, hh);
+      g += '<path d="M' + x + ',' + (mT + ph) + 'V' + (yy + r) + 'Q' + x + ',' + yy + ' ' + (x + r) + ',' + yy + 'H' + (x + bw - r) + 'Q' + (x + bw) + ',' + yy + ' ' + (x + bw) + ',' + (yy + r) + 'V' + (mT + ph) + 'Z" fill="' + se.cor + '"/>';
+    });
+    if (i % passoRot === 0) g += '<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle">' + nomeMes(m) + '</text>';
+    g += '<rect class="fin-alvo" data-fin-mes="' + m + '" x="' + (mE + gw * i) + '" y="' + mT + '" width="' + gw + '" height="' + ph + '" fill="transparent"/>';
+  });
+  g += '<line x1="' + mE + '" x2="' + (W - mD) + '" y1="' + (mT + ph) + '" y2="' + (mT + ph) + '" stroke="var(--eixo)"/>';
+  const leg = '<div class="fin-leg">' + FIN_SERIES.map(se => '<span><i style="background:' + se.cor + '"></i>' + se.nome + '</span>').join('') + '</div>';
+  const graf1 = '<div class="fin-graf"><h3>Dinheiro por mês</h3><p class="sub">Passe o mouse num mês para ver os valores. O valor das compras usa o preço cadastrado de cada material.</p>' + leg +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Compras de material, custo dos livros entregues e ofertas recebidas por mês">' + g + '</svg></div>';
+
+  // gráfico 2: material usado por tipo (barras deitadas)
+  const porMat = {};
+  (EST.movimentos || []).forEach(mv => { if (mv.tipo !== 'Saída' || !ms.includes(mv.data.slice(0, 7))) return; const n = /^espiral/i.test(mv.material) ? 'Espirais' : /^tinta/i.test(mv.material) ? 'Tinta' : mv.material; porMat[n] = (porMat[n] || 0) + mv.qtd * custoUn(mv.material); });
+  const mats = Object.entries(porMat).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 7);
+  let graf2 = '';
+  if (mats.length){
+    const W2 = 380, rH = 30, mE2 = 140, H2 = mats.length * rH + 6, mx = mats[0][1];
+    let g2 = '';
+    mats.forEach(([n, v], i) => {
+      const w = Math.max(3, v / mx * (W2 - mE2 - 70)), yy = 4 + i * rH, r = Math.min(4, w / 2);
+      g2 += '<text x="' + (mE2 - 8) + '" y="' + (yy + 16) + '" text-anchor="end">' + esc(n.length > 22 ? n.slice(0, 21) + '…' : n) + '</text>' +
+        '<path d="M' + mE2 + ',' + (yy + 4) + 'H' + (mE2 + w - r) + 'Q' + (mE2 + w) + ',' + (yy + 4) + ' ' + (mE2 + w) + ',' + (yy + 4 + r) + 'V' + (yy + 20 - r) + 'Q' + (mE2 + w) + ',' + (yy + 20) + ' ' + (mE2 + w - r) + ',' + (yy + 20) + 'H' + mE2 + 'Z" fill="var(--s1)"/>' +
+        '<text x="' + (mE2 + w + 6) + '" y="' + (yy + 16) + '" style="fill:var(--texto)">' + brl(v) + '</text>' +
+        '<rect class="fin-alvo" data-fin-mat="' + esc(n) + '" data-fin-val="' + v + '" x="0" y="' + yy + '" width="' + W2 + '" height="' + rH + '" fill="transparent"/>';
+    });
+    graf2 = '<div class="fin-graf"><h3>Onde vai o dinheiro do material</h3><p class="sub">Valor do material gasto nas impressões do período.</p><svg viewBox="0 0 ' + W2 + ' ' + H2 + '" role="img" aria-label="Valor gasto por material">' + g2 + '</svg></div>';
+  }
+  // gráfico 3: ofertas x custo por livro
+  const porLivro = {};
+  linhasSaidas().forEach(x => { if (!ms.includes(x.l.data.slice(0, 7))) return; const p = porLivro[x.l.livro] || (porLivro[x.l.livro] = {q: 0, c: 0, o: 0}); p.q += x.l.qtd; p.c += x.total; p.o += x.l.oferta || 0; });
+  const livs = Object.entries(porLivro).sort((a, b) => b[1].q - a[1].q).slice(0, 6);
+  let graf3 = '';
+  if (livs.length){
+    const W3 = 380, rH = 44, mE3 = 8, H3 = livs.length * rH + 4, mx = Math.max(...livs.map(e => Math.max(e[1].c, e[1].o)), 1), cw = W3 - 90;
+    let g3 = '';
+    livs.forEach(([n, p], i) => {
+      const yy = 2 + i * rH;
+      g3 += '<text x="' + mE3 + '" y="' + (yy + 11) + '" style="fill:var(--texto)">' + esc(n.length > 46 ? n.slice(0, 45) + '…' : n) + ' · ' + num(p.q) + (p.q > 1 ? ' livros' : ' livro') + '</text>';
+      [['c', 'var(--s2)', 16], ['o', 'var(--s3)', 28]].forEach(([k, cor, dy]) => {
+        const w = Math.max(p[k] > 0 ? 3 : 0, p[k] / mx * cw), r = Math.min(3, w / 2);
+        if (w > 0) g3 += '<path d="M' + mE3 + ',' + (yy + dy) + 'H' + (mE3 + w - r) + 'Q' + (mE3 + w) + ',' + (yy + dy) + ' ' + (mE3 + w) + ',' + (yy + dy + r) + 'V' + (yy + dy + 9 - r) + 'Q' + (mE3 + w) + ',' + (yy + dy + 9) + ' ' + (mE3 + w - r) + ',' + (yy + dy + 9) + 'H' + mE3 + 'Z" fill="' + cor + '"/>';
+        g3 += '<text x="' + (mE3 + w + 6) + '" y="' + (yy + dy + 8.5) + '">' + (p[k] > 0 ? brl(p[k]) : (k === 'o' ? 'sem oferta' : '—')) + '</text>';
+      });
+    });
+    graf3 = '<div class="fin-graf"><h3>Custo e ofertas por livro</h3><p class="sub">Os livros que mais saíram no período.</p><div class="fin-leg"><span><i style="background:var(--s2)"></i>Custo dos entregues</span><span><i style="background:var(--s3)"></i>Ofertas</span></div><svg viewBox="0 0 ' + W3 + ' ' + H3 + '" role="img" aria-label="Custo e ofertas por livro">' + g3 + '</svg></div>';
+  }
+  const tab = '<div class="fin-graf"><h3>Dinheiro por mês (tabela)</h3><table class="tab"><thead><tr><th>Mês</th><th>Compras de material</th><th>Material usado</th><th>Livros entregues</th><th>Custo dos entregues</th><th>Ofertas (sem livro)</th><th>Ofertas − custo</th></tr></thead><tbody>' +
+    ms.slice().reverse().map(m => { const x = mes[m], d = x.ofertas - x.custo; return '<tr><td>' + nomeMes(m) + '</td><td class="n">' + brl(x.compras) + '</td><td class="n">' + brl(x.consumo) + '</td><td class="n">' + num(x.livros) + '</td><td class="n">' + brl(x.custo) + '</td><td class="n">' + brl(x.ofertas) + (x.avulsas ? ' <span style="color:var(--fraco)">(' + brl(x.avulsas) + ')</span>' : '') + '</td><td class="n">' + (d < 0 ? '− ' : '') + brl(Math.abs(d)) + '</td></tr>'; }).join('') +
+    '</tbody><tfoot><tr><td><b>Total</b></td><td class="n"><b>' + brl(tC) + '</b></td><td class="n"><b>' + brl(tCons) + '</b></td><td class="n"><b>' + num(tL) + '</b></td><td class="n"><b>' + brl(tCu) + '</b></td><td class="n"><b>' + brl(tO) + '</b></td><td class="n"><b>' + (dif < 0 ? '− ' : '') + brl(Math.abs(dif)) + '</b></td></tr></tfoot></table></div>';
+  h += tabela ? tab : graf1 + ((graf2 || graf3) ? '<div class="fin-dois">' + graf2 + graf3 + '</div>' : '');
+  h += '<div class="fin-dica" id="finDica" hidden></div>';
+  $('#financeiro').innerHTML = h;
+  FIN_DADOS = mes;
+}
+let FIN_DADOS = {};
+function dicaFinanceiro(ev){
+  const t = ev.target.closest && ev.target.closest('[data-fin-mes],[data-fin-mat]'), d = $('#finDica');
+  if (!d) return;
+  if (!t){ d.hidden = true; return; }
+  let html;
+  if (t.dataset.finMes){
+    const x = FIN_DADOS[t.dataset.finMes] || {};
+    html = '<div class="t">' + nomeMes(t.dataset.finMes) + '</div>' + FIN_SERIES.map(se => '<div class="l"><span><i style="background:' + se.cor + '"></i>' + se.nome + '</span><b>' + brl(x[se.k] || 0) + '</b></div>').join('') +
+      (x.avulsas ? '<div class="l" style="color:var(--suave)"><span>· destas, sem livro</span><b>' + brl(x.avulsas) + '</b></div>' : '') +
+      '<div class="l" style="margin-top:4px;color:var(--suave)"><span>Livros entregues</span><b>' + num(x.livros || 0) + '</b></div>';
+  } else html = '<div class="t">' + esc(t.dataset.finMat) + '</div><div class="l"><span>Gasto no período</span><b>' + brl(+t.dataset.finVal) + '</b></div>';
+  d.innerHTML = html; d.hidden = false;
+  const box = $('#financeiro').getBoundingClientRect();
+  let x = ev.clientX - box.left + 14, yy = ev.clientY - box.top + 14;
+  if (x + d.offsetWidth > box.width) x = ev.clientX - box.left - d.offsetWidth - 14;
+  d.style.left = x + 'px'; d.style.top = yy + 'px';
+}
+document.addEventListener('mousemove', ev => { if (ev.target.closest && ev.target.closest('#financeiro')) dicaFinanceiro(ev); else { const d = $('#finDica'); if (d) d.hidden = true; } });
+
+function desenharEstoque(){
+  if (!EST) return;
+  desenharLivros();
+  desenharFinanceiro();
+  const sel = $('#movMaterial'), atual = sel.value;
+  sel.innerHTML = EST.materiais.map(m => '<option value="' + esc(m.nome) + '">' + esc(m.nome) + '</option>').join('');
+  if (atual) sel.value = atual;
+  if (!$('#movData').value) $('#movData').value = hojeISO();
+  const un = (EST.materiais.find(m => m.nome === sel.value) || {}).unidade;
+  $('#movUnidade').textContent = un ? '(' + un + ')' : '';
+  const s = saldos();
+  let alerta = 0, valor = 0;
+  let h = '<table class="tab"><thead><tr><th>Material</th><th>Entradas</th><th>Saídas</th><th>Saldo</th><th>Mínimo</th><th>Situação</th><th>Custo por unidade</th><th>Valor em estoque</th></tr></thead><tbody>';
+  EST.materiais.forEach(m => {
+    const x = s[m.nome] || {ent:0, sai:0}, saldo = x.ent - x.sai, cu = m.qtdPacote ? m.precoPacote / m.qtdPacote : 0;
+    const baixo = saldo <= m.minimo; if (baixo) alerta++;
+    valor += Math.max(saldo, 0) * cu;
+    h += '<tr><td>' + esc(m.nome) + '</td><td class="n">' + num(x.ent) + '</td><td class="n">' + num(x.sai) + '</td><td class="n"><b>' + num(saldo) + '</b> ' + esc(m.unidade) + '</td><td class="n">' + num(m.minimo) +
+      '</td><td>' + (baixo ? '<span class="tag ruim">Comprar</span>' : '<span class="tag ok">OK</span>') + '</td><td class="n">R$ ' + cu.toFixed(4).replace('.', ',') + '</td><td class="n">' + brl(Math.max(saldo, 0) * cu) + '</td></tr>';
+  });
+  h += '</tbody><tfoot><tr><td colspan="7"><b>Total em estoque</b></td><td class="n"><b>' + brl(valor) + '</b></td></tr></tfoot></table>';
+  $('#saldoEstoque').innerHTML = h;
+  $('#cEstoque').hidden = alerta === 0; $('#cEstoque').textContent = alerta;
+  const movs = EST.movimentos.slice().sort((a, b) => (b.data + b.criado).localeCompare(a.data + a.criado)).slice(0, 150);
+  $('#histEstoque').innerHTML = movs.length ? '<table class="tab"><thead><tr><th>Data</th><th>Material</th><th>Tipo</th><th>Qtd.</th><th>Livro / motivo</th><th></th></tr></thead><tbody>' +
+    movs.map(mv => '<tr><td>' + esc(mv.data.split('-').reverse().join('/')) + '</td><td>' + esc(mv.material) + '</td><td>' + (mv.tipo === 'Entrada' ? '<span class="tag ok">Entrada</span>' : '<span class="tag">Saída</span>') +
+      '</td><td class="n">' + num(mv.qtd) + '</td><td>' + esc(mv.motivo) + '</td><td><button class="btn sec peq" data-apagar-mov="' + esc(mv.id) + '" aria-label="Apagar este lançamento">🗑</button></td></tr>').join('') + '</tbody></table>'
+    : '<div class="lista"><div class="vazio">Nenhum lançamento ainda. Comece lançando como <b>Entrada</b> o que vocês têm hoje.</div></div>';
+}
+function desenharEditarMat(){
+  let h = '<table class="tab" style="margin-top:10px"><thead><tr><th>Material</th><th>Preço do pacote (R$)</th><th>Qtd. no pacote</th><th>Mínimo</th><th>Espiral: fecha até (folhas)</th><th></th></tr></thead><tbody>';
+  EST.materiais.forEach((m, i) => h += '<tr><td>' + esc(m.nome) + ' <span style="color:var(--fraco)">(' + esc(m.unidade) + ')</span></td><td><input type="number" step="0.01" min="0" data-mat="' + i + '" data-campo="precoPacote" value="' + m.precoPacote + '"></td><td><input type="number" step="any" min="1" data-mat="' + i + '" data-campo="qtdPacote" value="' + m.qtdPacote + '"></td><td><input type="number" step="any" min="0" data-mat="' + i + '" data-campo="minimo" value="' + m.minimo + '"></td><td><input type="number" step="1" min="0" data-mat="' + i + '" data-campo="capacidade" value="' + (m.capacidade || '') + '" placeholder="—"></td><td><button class="btn sec peq" type="button" data-remover-mat="' + i + '" aria-label="Remover ' + esc(m.nome) + '">🗑</button></td></tr>');
+  h += '</tbody></table>';
+  h += '<div class="passo-cab"><div class="n">+</div><h2>Adicionar material (ex.: espiral de outro tamanho)</h2></div><div class="ajustes">' +
+    '<label>Nome<input class="campo" id="novoNome" placeholder="ex.: Espiral 40 mm"></label>' +
+    '<label>Unidade<input class="campo" id="novoUn" value="unidades"></label>' +
+    '<label>Preço do pacote (R$)<input class="campo" id="novoPreco" type="number" step="0.01" min="0"></label>' +
+    '<label>Qtd. no pacote<input class="campo" id="novoQtd" type="number" step="any" min="1"></label>' +
+    '<label>Estoque mínimo<input class="campo" id="novoMin" type="number" step="any" min="0" value="10"></label>' +
+    '<label>Se for espiral: fecha até quantas folhas?<input class="campo" id="novoCap" type="number" step="1" min="0" placeholder="deixe vazio se não for espiral"></label>' +
+    '<label style="justify-content:flex-end"><button class="btn sec" type="button" id="btAddMat">Adicionar à lista</button></label></div>' +
+    '<p style="font-size:12.5px;color:var(--suave)">As espirais com "fecha até" preenchido entram no cálculo: o roteiro, o custo e a baixa no estoque usam a menor espiral que fecha o livro. Depois de adicionar ou mudar, clique em <b>Salvar</b>.</p>';
+  h += '<div class="ajustes" style="margin-top:10px"><label>Tinta por página de texto (ml)<input class="campo" type="number" step="0.005" id="estMlPag" value="' + EST.mlPorPagina + '"></label><label>Tinta por capa A4 colorida (ml, 4 cores)<input class="campo" type="number" step="0.1" id="estMlCapa" value="' + EST.mlPorCapa + '"></label><label style="justify-content:flex-end"><button class="btn ouro" type="button" id="btSalvarMat">Salvar</button></label></div>';
+  $('#editarMat').innerHTML = h;
+}
+function lerEdicaoMat(){
+  $$('#editarMat input[data-mat]').forEach(i => { const m = EST.materiais[+i.dataset.mat]; if (m) m[i.dataset.campo] = parseFloat(i.value) || 0; });
+}
+async function salvarMateriais(){
+  lerEdicaoMat();
+  const mats = EST.materiais.map(m => Object.assign({}, m));
+  try {
+    EST = await api('estoque', {corpo:{acao:'materiais', materiais: mats, mlPorPagina: parseFloat($('#estMlPag').value) || 0, mlPorCapa: parseFloat($('#estMlCapa').value) || 0}});
+    $('#editarMat').hidden = true; desenharEstoque(); desenharRoteiro(); aviso('Preços salvos ✔');
+  } catch(e){ aviso('Não salvei: ' + e.message, true); }
+}
+async function registrarMovs(movs, msg){
+  try { EST = await api('estoque', {corpo:{acao:'movimentos', movimentos: movs}}); desenharEstoque(); aviso(msg || 'Registrado ✔'); return true; }
+  catch(e){ aviso('Não registrei: ' + e.message, true); return false; }
+}
+function exportarCsv(){
+  const linhas = [['Data','Material','Tipo','Quantidade','Livro / motivo','Observação']].concat(EST.movimentos.map(m => [m.data.split('-').reverse().join('/'), m.material, m.tipo, String(m.qtd).replace('.', ','), m.motivo, m.obs || '']));
+  const csv = '﻿' + linhas.map(l => l.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); a.download = 'movimentos-estoque.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// ---------------- LIVROS PRONTOS (produzidos e saídas) ----------------
+const dataBR = d => String(d || '').split('-').reverse().join('/');
+function saldosLivros(){
+  const s = {};
+  (EST.livros || []).forEach(l => {
+    const k = l.livro + '\u0000' + (l.formato || '');
+    const x = s[k] || (s[k] = {livro: l.livro, formato: l.formato || '', prod: 0, sai: 0, res: 0, custoTot: 0, ultima: ''});
+    if (l.tipo === 'Produzido'){ x.prod += l.qtd; x.custoTot += (l.custo || 0) * l.qtd; } else if (l.pendente) x.res += l.qtd; else x.sai += l.qtd;
+    if (l.data > x.ultima) x.ultima = l.data;
+  });
+  return Object.values(s).sort((a, b) => b.ultima.localeCompare(a.ultima));
+}
+function desenharLivros(){
+  if (!EST) return;
+  const fs = $('#lvFormato'), atual = fs.value;
+  fs.innerHTML = FORMATOS.map(f => '<option>' + esc(f.nome) + '</option>').join('') + '<option>Outro</option>';
+  if (atual) fs.value = atual;
+  if (!$('#lvData').value) $('#lvData').value = hojeISO();
+  const nomes = new Set((EST.livros || []).map(l => l.livro));
+  ((CAT && CAT.itens) || []).filter(i => i.estado === 'baixado').forEach(i => nomes.add(i.titulo));
+  $('#lvLista').innerHTML = Array.from(nomes).sort().map(n => '<option value="' + esc(n) + '">').join('');
+  const lin = saldosLivros();
+  let tp = 0, ts = 0, tr = 0;
+  $('#saldoLivros').innerHTML = lin.length ? '<table class="tab"><thead><tr><th>Livro</th><th>Formato</th><th>Produzidos</th><th>Entregues</th><th>Em mãos</th><th>Separados</th><th>Livres</th><th>Custo médio</th><th>Último movimento</th><th></th></tr></thead><tbody>' +
+    lin.map((x, ix) => { tp += x.prod; ts += x.sai; tr += x.res; const m = x.prod - x.sai, lv = m - x.res;
+      return '<tr><td>' + esc(x.livro) + '</td><td>' + esc(x.formato) + '</td><td class="n">' + num(x.prod) + '</td><td class="n">' + num(x.sai) + '</td><td class="n"><b' + (m < 0 ? ' style="color:var(--ruim,#ff8a8a)"' : '') + '>' + num(m) + '</b></td><td class="n">' + (x.res ? '<span style="color:var(--ouro)">' + num(x.res) + '</span>' : '—') + '</td><td class="n"><b' + (lv < 0 ? ' style="color:var(--ruim,#ff8a8a)"' : '') + '>' + num(lv) + '</b></td><td class="n">' + (x.prod ? brl(x.custoTot / x.prod) : '—') + '</td><td>' + esc(dataBR(x.ultima)) + '</td><td><button class="btn ouro peq" type="button" data-saida-livro="' + ix + '" title="Registrar a saída: pergunta para qual irmão foi">📤 Dar saída</button></td></tr>'; }).join('') +
+    '</tbody><tfoot><tr><td colspan="2"><b>Total</b></td><td class="n"><b>' + num(tp) + '</b></td><td class="n"><b>' + num(ts) + '</b></td><td class="n"><b>' + num(tp - ts) + '</b></td><td class="n"><b>' + num(tr) + '</b></td><td class="n"><b>' + num(tp - ts - tr) + '</b></td><td colspan="3"></td></tr></tfoot></table>'
+    : '<div class="lista"><div class="vazio">Nenhum livro registrado ainda. Eles entram quando você termina um roteiro de impressão e clica em <b>Registrar no estoque</b>.</div></div>';
+  const hs = (EST.livros || []).slice().sort((a, b) => (b.data + b.criado).localeCompare(a.data + a.criado)).slice(0, 150);
+  $('#histLivros').innerHTML = hs.length ? '<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--suave)">Histórico dos livros (' + (EST.livros || []).length + ')</summary><table class="tab"><thead><tr><th>Data</th><th>Livro</th><th>Formato</th><th>Tipo</th><th>Qtd.</th><th>Irmão / obs.</th><th></th></tr></thead><tbody>' +
+    hs.map(l => '<tr><td>' + esc(dataBR(l.data)) + '</td><td>' + esc(l.livro) + '</td><td>' + esc(l.formato) + '</td><td>' + (l.tipo === 'Produzido' ? '<span class="tag ok">Produzido</span>' : l.pendente ? '<span class="tag fila">Separado</span>' : '<span class="tag">Saída</span>') + '</td><td class="n">' + num(l.qtd) + '</td><td>' + (l.irmao ? (l.dest === 'congregacao' ? '🏛️ ' : '🙋 ') : '') + esc([l.irmao, l.destino || l.obs].filter(Boolean).join(' — ')) + '</td><td><button class="btn sec peq" data-apagar-livro="' + esc(l.id) + '" aria-label="Apagar este lançamento">🗑</button></td></tr>').join('') +
+    '</tbody></table></details>' : '';
+  desenharAEntregar();
+  desenharSaidas();
+  desenharOfertas();
+}
+function desenharAEntregar(){
+  const pend = (EST.livros || []).filter(l => l.tipo === 'Saída' && l.pendente);
+  const congs = Array.from(new Set((EST.livros || []).filter(l => l.dest === 'congregacao' && l.irmao).map(l => l.irmao))).sort();
+  $('#lvCongs').innerHTML = congs.map(n => '<option value="' + esc(n) + '">').join('');
+  if (!pend.length){ $('#aEntregar').innerHTML = '<div class="lista"><div class="vazio">Nada separado para entregar. Quando você registrar uma impressão para irmãos ou congregações, os livros aparecem aqui até a entrega.</div></div>'; return; }
+  const porData = {}; pend.forEach(l => (porData[l.previsto || l.data] = porData[l.previsto || l.data] || []).push(l));
+  const hoje = hojeISO();
+  $('#aEntregar').innerHTML = Object.keys(porData).sort().map(d => { const ls = porData[d], tot = ls.reduce((a, l) => a + l.qtd, 0);
+    const dt = new Date(d + 'T12:00'), dia = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'][dt.getDay()];
+    return '<div class="entrega"><div class="entrega-cab"><b>' + (d < hoje ? '⚠️ Atrasado: ' : d === hoje ? '📍 Hoje: ' : '📅 ') + dia + ', ' + dataBR(d) + '</b><span>' + tot + (tot > 1 ? ' livros' : ' livro') + '</span>' +
+      '<button class="btn ouro peq" type="button" data-entregar="' + esc(ls.map(l => l.id).join(',')) + '">✔ Entreguei todos</button></div>' +
+      '<table class="tab"><tbody>' + ls.sort((a, b) => (a.dest + a.irmao).localeCompare(b.dest + b.irmao)).map(l => '<tr><td>' + (l.dest === 'congregacao' ? '🏛️' : '🙋') + ' <b>' + esc(l.irmao) + '</b></td><td>' + esc(l.livro) + ' <span style="color:var(--fraco)">(' + esc(l.formato) + ')</span></td><td class="n">' + num(l.qtd) + '</td><td class="n">' + (l.oferta ? '<span style="color:var(--verde)">' + brl(l.oferta) + '</span>' : '') + '</td><td style="white-space:nowrap;text-align:right"><button class="btn sec peq" type="button" data-entregar="' + esc(l.id) + '">✔ Entregue</button> <button class="btn sec peq" type="button" data-apagar-livro="' + esc(l.id) + '" aria-label="Cancelar esta separação">🗑</button></td></tr>').join('') + '</tbody></table></div>'; }).join('');
+}
+function desenharOfertas(){
+  if (!$('#ofData').value) $('#ofData').value = hojeISO();
+  const os = (EST.ofertas || []).slice().sort((a, b) => (b.data + b.criado).localeCompare(a.data + a.criado));
+  const tot = os.reduce((t, o) => t + o.valor, 0);
+  $('#listaOfertas').innerHTML = os.length ? '<table class="tab"><thead><tr><th>Data</th><th>Irmão</th><th>Valor</th><th>Obs.</th><th></th></tr></thead><tbody>' +
+    os.map(o => '<tr><td>' + esc(dataBR(o.data)) + '</td><td>' + esc(o.irmao) + '</td><td class="n"><b style="color:var(--verde)">' + brl(o.valor) + '</b></td><td>' + esc(o.obs || '') + '</td><td><button class="btn sec peq" data-apagar-oferta="' + esc(o.id) + '" aria-label="Apagar esta oferta">🗑</button></td></tr>').join('') +
+    '</tbody><tfoot><tr><td colspan="2"><b>Total</b></td><td class="n"><b>' + brl(tot) + '</b></td><td colspan="2"></td></tr></tfoot></table>'
+    : '<div class="lista"><div class="vazio">Nenhuma oferta sem livro registrada ainda.</div></div>';
+}
+// última data de produção e custo médio de um livro/formato
+function infoProducao(livro, formato, ate){
+  let feito = '', q = 0, c = 0;
+  (EST.livros || []).forEach(l => {
+    if (l.tipo !== 'Produzido' || l.livro !== livro || (formato && l.formato !== formato)) return;
+    if (!ate || l.data <= ate){ if (l.data > feito) feito = l.data; }
+    if (l.custo){ q += l.qtd; c += l.custo * l.qtd; }
+  });
+  return {feito, custo: q ? c / q : 0};
+}
+function preencherSaida(){
+  const livro = $('#lvLivro').value.trim(); if (!livro || !EST) return;
+  const ate = $('#lvData').value || hojeISO();
+  let i = infoProducao(livro, $('#lvFormato').value, ate);
+  if (!i.feito && !i.custo) i = infoProducao(livro, '', ate);
+  if (i.feito) $('#lvFeito').value = i.feito;
+  if (i.custo) $('#lvCusto').value = i.custo.toFixed(2);
+}
+function linhasSaidas(){
+  return (EST.livros || []).filter(l => l.tipo === 'Saída' && !l.pendente).map(l => {
+    const i = infoProducao(l.livro, l.formato, l.data);
+    const cu = l.custo || i.custo;
+    return {l, irmao: l.irmao || l.destino || '', feito: l.feito || i.feito, cu, total: cu * l.qtd, estimado: !l.custo && !!i.custo};
+  }).sort((a, b) => (b.l.data + b.l.criado).localeCompare(a.l.data + a.l.criado));
+}
+function desenharSaidas(){
+  if (!EST) return;
+  const todas = linhasSaidas();
+  const ps = $('#sdPeriodo'), pAtual = ps.value;
+  const meses = Array.from(new Set(todas.map(x => x.l.data.slice(0, 7)))).sort().reverse();
+  const NM = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  ps.innerHTML = '<option value="">Tudo</option>' + meses.map(m => '<option value="' + m + '">' + NM[+m.slice(5) - 1] + '/' + m.slice(0, 4) + '</option>').join('');
+  ps.value = meses.includes(pAtual) ? pAtual : '';
+  $('#lvIrmaos').innerHTML = Array.from(new Set(todas.map(x => x.l.irmao).concat((EST.ofertas || []).map(o => o.irmao)).filter(Boolean))).sort().map(n => '<option value="' + esc(n) + '">').join('');
+  const q = ($('#sdBusca').value || '').toLowerCase(), per = ps.value;
+  const lin = todas.filter(x => (!per || x.l.data.startsWith(per)) && (!q || (x.irmao + ' ' + x.l.livro).toLowerCase().includes(q)));
+  if (!todas.length){ $('#painelSaidas').innerHTML = '<div class="lista"><div class="vazio">Nenhuma saída registrada ainda. Use o formulário acima com o tipo <b>Saída</b>.</div></div>'; return; }
+  let tq = 0, tc = 0, to = 0; const porIrmao = {};
+  lin.forEach(x => { const of = x.l.oferta || 0; tq += x.l.qtd; tc += x.total; to += of; const k = x.irmao || '(sem nome)'; const p = porIrmao[k] || (porIrmao[k] = {q: 0, c: 0, o: 0}); p.q += x.l.qtd; p.c += x.total; p.o += of; });
+  const cards = '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px">' +
+    [['Livros entregues', num(tq)], ['Custo estimado', brl(tc)], ['Ofertas recebidas', brl(to)], ['Irmãos atendidos', num(Object.keys(porIrmao).length)]]
+      .map(c => '<div style="flex:1;min-width:130px;background:var(--cartao,rgba(255,255,255,.04));border:1px solid var(--borda,rgba(255,255,255,.1));border-radius:10px;padding:10px 12px"><div style="font-size:12px;color:var(--suave)">' + c[0] + '</div><div style="font-size:20px;font-weight:700">' + c[1] + '</div></div>').join('') + '</div>';
+  const tab = '<table class="tab"><thead><tr><th>Saída</th><th>Para (irmão ou congregação)</th><th>Oferta</th><th>Livro</th><th>Formato</th><th>Qtd.</th><th>Feito em</th><th>Custo/livro</th><th>Total</th><th></th></tr></thead><tbody>' +
+    lin.map(x => '<tr><td>' + esc(dataBR(x.l.data)) + '</td><td>' + (x.l.dest === 'congregacao' ? '🏛️ ' : '') + esc(x.irmao || '—') + '</td><td class="n">' + (x.l.oferta ? '<b style="color:var(--bom,#7ddc9a)">' + brl(x.l.oferta) + '</b>' : '<span style="color:var(--fraco)">—</span>') + '</td><td>' + esc(x.l.livro) + '</td><td>' + esc(x.l.formato) + '</td><td class="n">' + num(x.l.qtd) + '</td><td>' + esc(x.feito ? dataBR(x.feito) : '—') + '</td><td class="n">' + (x.cu ? brl(x.cu) + (x.estimado ? ' <span title="Custo médio das produções deste livro" style="color:var(--fraco)">≈</span>' : '') : '—') + '</td><td class="n">' + (x.cu ? brl(x.total) : '—') + '</td><td><button class="btn sec peq" data-apagar-livro="' + esc(x.l.id) + '" aria-label="Apagar esta saída">🗑</button></td></tr>').join('') +
+    '</tbody><tfoot><tr><td colspan="2"><b>Total</b></td><td class="n"><b>' + brl(to) + '</b></td><td colspan="2"></td><td class="n"><b>' + num(tq) + '</b></td><td colspan="2"></td><td class="n"><b>' + brl(tc) + '</b></td><td></td></tr></tfoot></table>';
+  const irm = Object.entries(porIrmao).sort((a, b) => b[1].q - a[1].q);
+  const tabIrm = '<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--suave)">Por irmão / congregação (' + irm.length + ')</summary><table class="tab"><thead><tr><th>Irmão</th><th>Livros</th><th>Custo estimado</th><th>Ofertou</th></tr></thead><tbody>' +
+    irm.map(([n, p]) => '<tr><td>' + esc(n) + '</td><td class="n">' + num(p.q) + '</td><td class="n">' + brl(p.c) + '</td><td class="n">' + (p.o ? brl(p.o) : '—') + '</td></tr>').join('') + '</tbody></table></details>';
+  $('#painelSaidas').innerHTML = cards + (lin.length ? tab : '<div class="lista"><div class="vazio">Nada encontrado com esse filtro.</div></div>') + tabIrm;
+}
+function exportarCsvSaidas(){
+  const linhas = [['Data da saída','Irmão que pediu','Oferta (R$)','Livro','Formato','Quantidade','Feito em','Custo por livro (R$)','Custo total (R$)','Obs.']].concat(linhasSaidas().map(x => [dataBR(x.l.data), x.irmao, x.l.oferta ? x.l.oferta.toFixed(2).replace('.', ',') : '', x.l.livro, x.l.formato, String(x.l.qtd), x.feito ? dataBR(x.feito) : '', x.cu ? x.cu.toFixed(2).replace('.', ',') : '', x.cu ? x.total.toFixed(2).replace('.', ',') : '', x.l.irmao ? (x.l.destino || '') : '']));
+  const csv = '\ufeff' + linhas.map(l => l.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); a.download = 'saidas-dos-livros.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+// janela da página que pergunta o irmão (obrigatório), a quantidade e a oferta
+function pedirSaida(o){
+  return new Promise(res => {
+    const md = $('#mdSaida');
+    $('#mdTitulo').textContent = o.titulo || '📤 Registrar saída do livro';
+    $('#mdLivro').textContent = o.livro;
+    $('#mdIrmao').value = o.irmao || ''; $('#mdOferta').value = ''; $('#mdQtd').value = String(o.qtd || 1);
+    $('#mdQtdRot').style.display = o.semQtd ? 'none' : '';
+    $('#mdNota').textContent = o.nota || '';
+    $('#mdOk').textContent = o.botao || 'Registrar saída';
+    $('#mdCancelar').textContent = o.cancelar || 'Cancelar';
+    let dest = 'irmao';
+    const pintar = () => { document.querySelectorAll('[data-mddest]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mddest === dest));
+      $('#mdNomeRot').innerHTML = (dest === 'irmao' ? 'Para qual irmão foi destinado este livro?' : 'Para qual congregação?') + ' <b style="color:var(--ouro,#ffd27a)">*</b>';
+      $('#mdIrmao').placeholder = dest === 'irmao' ? 'nome e sobrenome' : 'ex.: Presidente Prudente';
+      $('#mdIrmao').setAttribute('list', dest === 'irmao' ? 'lvIrmaos' : 'lvCongs');
+      $('#mdOfertaRot').style.display = dest === 'irmao' ? '' : 'none';
+      $('#mdErro').textContent = dest === 'irmao' ? 'Escreva o nome do irmão para registrar a saída.' : 'Escreva o nome da congregação.'; };
+    document.querySelectorAll('[data-mddest]').forEach(b => b.onclick = () => { dest = b.dataset.mddest; pintar(); $('#mdIrmao').focus(); });
+    pintar();
+    $('#mdErro').hidden = true; md.hidden = false; setTimeout(() => $('#mdIrmao').focus(), 30);
+    const fim = r => { md.hidden = true; $('#mdSaidaForm').onsubmit = null; $('#mdCancelar').onclick = null; $('#mdX').onclick = null; md.onclick = null; FECHAR_MD = null; res(r); };
+    $('#mdCancelar').onclick = () => fim(null);
+    $('#mdX').onclick = () => fim(null);
+    md.onclick = ev => { if (ev.target === md) fim(null); };
+    FECHAR_MD = () => fim(null);
+    $('#mdIrmao').oninput = () => { $('#mdErro').hidden = true; };
+    $('#mdSaidaForm').onsubmit = ev => {
+      ev.preventDefault();
+      const irmao = $('#mdIrmao').value.trim();
+      if (!irmao){ $('#mdErro').hidden = false; $('#mdIrmao').focus(); return; }
+      const qtd = parseInt($('#mdQtd').value, 10) || 1;
+      fim({irmao, dest, qtd, oferta: dest === 'irmao' ? Math.round(Math.max(0, parseFloat($('#mdOferta').value) || 0) * 100) / 100 : 0});
+    };
+  });
+}
+let FECHAR_MD = null;
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && FECHAR_MD) FECHAR_MD(); });
+function proximoDomingo(){ const d = new Date(); d.setDate(d.getDate() + ((7 - d.getDay()) % 7)); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+// janela do registro da impressão: materiais, quantidade e para quem vão os livros (vários irmãos e/ou congregações)
+function pedirDistribuicao(o){
+  return new Promise(res => {
+    const md = $('#mdDist');
+    $('#mdDistLivro').textContent = o.livro;
+    $('#mdDistQtd').value = String(o.copias || 1);
+    $('#mdDistCusto').value = o.custo ? brl(o.custo) : '—';
+    $('#mdDistBaixa').checked = true; $('#mdDistJa').checked = false;
+    $('#mdDistPrev').value = proximoDomingo();
+    $('#mdDistErro').hidden = true;
+    const dests = [];
+    const qtdTot = () => Math.max(1, parseInt($('#mdDistQtd').value, 10) || 1);
+    const pintarMat = () => { const f = qtdTot() / (o.copias || 1);
+      $('#mdDistMat').innerHTML = o.itens.length ? '<ul>' + o.itens.map(i => '<li><b>' + num(i.qtd * f) + '</b> ' + esc(i.material) + '</li>').join('') + '</ul>' : '<p class="vazio-dest">Nenhum material calculado para este formato.</p>'; };
+    const resumo = () => { const t = qtdTot(), d = dests.reduce((a, x) => a + (parseInt(x.qtd, 10) || 0), 0);
+      $('#mdDistResumo').innerHTML = '<b>' + t + '</b> ' + (t > 1 ? 'livros' : 'livro') + ': <b>' + d + '</b> para ' + dests.length + (dests.length === 1 ? ' destino' : ' destinos') + ' e <b>' + Math.max(0, t - d) + '</b> ' + (t - d === 1 ? 'fica livre' : 'ficam livres') + ' no estoque.' + (d > t ? ' <span style="color:var(--ruim,#ff8a8a)">Os destinos somam mais que o impresso.</span>' : ''); };
+    const pintar = () => {
+      $('#mdDistDests').innerHTML = dests.length ? dests.map((x, i) => '<div class="dest"><span class="tp" title="' + (x.dest === 'irmao' ? 'Irmão' : 'Congregação') + '">' + (x.dest === 'irmao' ? '🙋' : '🏛️') + '</span>' +
+        '<input class="campo" data-di="' + i + '" data-dk="nome" list="' + (x.dest === 'irmao' ? 'lvIrmaos' : 'lvCongs') + '" placeholder="' + (x.dest === 'irmao' ? 'nome e sobrenome do irmão' : 'congregação (ex.: Paraguaçu)') + '" value="' + esc(x.nome) + '">' +
+        '<input class="campo" data-di="' + i + '" data-dk="qtd" type="number" min="1" step="1" value="' + esc(x.qtd) + '" title="Quantidade de livros">' +
+        (x.dest === 'irmao' ? '<input class="campo" data-di="' + i + '" data-dk="oferta" type="number" min="0" step="0.01" placeholder="oferta R$" value="' + esc(x.oferta || '') + '">' : '<span style="font-size:12px;color:var(--fraco)">sem oferta</span>') +
+        '<button class="md-x" type="button" data-dx="' + i + '" aria-label="Tirar este destino">✕</button></div>').join('')
+        : '<div class="vazio-dest">Nenhum destino: os livros ficam todos guardados no estoque. Use os botões abaixo para separar para irmãos ou congregações.</div>';
+      resumo();
+    };
+    const add = dest => { const usados = dests.reduce((a, x) => a + (parseInt(x.qtd, 10) || 0), 0); dests.push({dest, nome: '', qtd: String(Math.max(1, dest === 'irmao' ? 1 : qtdTot() - usados)), oferta: ''}); pintar(); const l = document.querySelectorAll('#mdDistDests [data-dk="nome"]'); if (l.length) l[l.length - 1].focus(); };
+    $('#mdAddIrmao').onclick = () => add('irmao');
+    $('#mdAddCong').onclick = () => add('congregacao');
+    $('#mdDistDests').oninput = ev => { const t = ev.target; if (t.dataset.di == null) return; dests[+t.dataset.di][t.dataset.dk] = t.value; if (t.dataset.dk === 'qtd') resumo(); $('#mdDistErro').hidden = true; };
+    $('#mdDistDests').onclick = ev => { const t = ev.target.closest('[data-dx]'); if (t){ dests.splice(+t.dataset.dx, 1); pintar(); } };
+    $('#mdDistQtd').oninput = () => { pintarMat(); resumo(); };
+    pintarMat(); pintar();
+    md.hidden = false;
+    const fim = r => { md.hidden = true; md.onclick = null; $('#mdDistForm').onsubmit = null; FECHAR_MD = null; res(r); };
+    $('#mdDistX').onclick = () => fim(null); $('#mdDistCancelar').onclick = () => fim(null);
+    md.onclick = ev => { if (ev.target === md) fim(null); };
+    FECHAR_MD = () => fim(null);
+    $('#mdDistForm').onsubmit = ev => {
+      ev.preventDefault();
+      const erro = m => { $('#mdDistErro').textContent = m; $('#mdDistErro').hidden = false; };
+      const lista = dests.map(x => ({dest: x.dest, nome: x.nome.trim(), qtd: parseInt(x.qtd, 10) || 0, oferta: x.dest === 'irmao' ? Math.round(Math.max(0, parseFloat(x.oferta) || 0) * 100) / 100 : 0}));
+      if (lista.some(x => !x.nome)) return erro('Preencha o nome de cada irmão ou congregação (ou tire a linha no ✕).');
+      if (lista.some(x => x.qtd < 1)) return erro('Coloque a quantidade de livros de cada destino.');
+      const t = qtdTot(), d = lista.reduce((a, x) => a + x.qtd, 0);
+      if (d > t) return erro('Os destinos somam ' + d + ' livros, mas foram impressos ' + t + '. Ajuste a quantidade.');
+      fim({qtd: t, fator: t / (o.copias || 1), baixarMat: $('#mdDistBaixa').checked, dests: lista, previsto: $('#mdDistPrev').value || proximoDomingo(), jaEntregue: $('#mdDistJa').checked});
+    };
+  });
+}
+async function darSaida(livro, formato, max){
+  const r = await pedirSaida({livro: livro + (formato ? ' — ' + formato : ''), nota: max > 0 ? 'Em mãos pelo registro: ' + max + '. A data em que foi feito e o custo entram sozinhos.' : 'A data em que foi feito e o custo entram sozinhos.'});
+  if (!r) { aviso('Saída cancelada.'); return; }
+  const irmao = r.irmao, q = r.qtd;
+  if (q > max && !confirm('Pelo registro há ' + max + ' em mãos. Registrar a saída de ' + q + ' mesmo assim?')) return;
+  const oferta = r.oferta, hoje = hojeISO(), i = infoProducao(livro, formato, hoje);
+  await registrarLivros([{data: hoje, livro, formato, tipo: 'Saída', qtd: q, irmao, dest: r.dest, oferta, feito: i.feito, custo: Math.round(i.custo * 100) / 100}], 'Saída registrada para ' + irmao + ' ✔');
+}
+async function registrarLivros(lvs, msg){
+  try { EST = await api('estoque', {corpo:{acao:'livros', livros: lvs}}); desenharEstoque(); aviso(msg || 'Registrado ✔'); return true; }
+  catch(e){ aviso('Não registrei: ' + e.message, true); return false; }
+}
+function exportarCsvLivros(){
+  const linhas = [['Data','Livro','Formato','Tipo','Quantidade','Irmão que pediu','Feito em','Obs.','Custo por livro (R$)']].concat((EST.livros || []).map(l => [dataBR(l.data), l.livro, l.formato, l.tipo, String(l.qtd), l.irmao || '', l.feito ? dataBR(l.feito) : '', l.destino || '', l.custo ? l.custo.toFixed(2).replace('.', ',') : '']));
+  const csv = '\ufeff' + linhas.map(l => l.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); a.download = 'livros-produzidos-e-saidas.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// quanto cada livro gasta (para o custo e para dar baixa no estoque)
+function consumoLivro(a, copias){
+  if (!EST) return null;
+  const c = copias, itens = [];
+  const add = (nome, q) => { if (q > 0) itens.push({material: nome, qtd: Math.round(q * 100) / 100}); };
+  const P = (a.sencillo && a.sencillo.paginas) || 0;
+  const espiralNome = f => espiralMaterial(f) || espirais()[espirais().length - 1].nome;
+  let folhasA4 = 0, foto = 0, paginasTinta = P;
+  if (FORMATO === 'argolado'){ folhasA4 = Math.ceil(P / 2); foto = (a.capaFrente ? 1 : 0) + (a.capaVerso ? 1 : 0); add(espiralNome(Math.ceil(P / 2)), c); add('Acrílico (capa transparente A4)', 2 * c); }
+  else if (FORMATO === 'a5cortado'){ folhasA4 = Math.ceil(P / 4); foto = 1; add(espiralNome(Math.ceil(P / 2)), c); add('Acrílico (capa transparente A4)', c); }
+  else if (FORMATO === 'a5livreto'){ folhasA4 = Math.ceil(P / 4); foto = 1; add('Grampos 26/6', 3 * c); }
+  else if (FORMATO === 'booklet'){ const B = (a.booklet && a.booklet.paginas) || 0; folhasA4 = Math.ceil(B / 2); paginasTinta = B * 2; foto = a.capaTomo ? 1 : 0; add('Grampos 26/6', 3 * c); }
+  else if (FORMATO === 'tomo'){ folhasA4 = Math.ceil(P / 2); foto = 1; add(Math.ceil(P / 2) <= 220 ? 'Capa térmica até 220 folhas' : 'Capa térmica até 400 folhas', c); }
+  else if (FORMATO === 'folheto'){ const of = origensFolheto(), P2 = of.reduce((t, o) => t + (o.paginas || 1), 0); const paineis = P2 >= 4 && P2 % 4 === 0 && of.every(o => !o.paisagem); foto = paineis ? P2 / 4 : Math.ceil(P2 / 2); paginasTinta = 0; }
+  else { const x = a[FORMATO]; paginasTinta = (x && x.paginas) || 0; }
+  add('Sulfite 75 g A4', folhasA4 * c);
+  add('Papel fotográfico 230 g A4', foto * c);
+  add('Tinta preta', paginasTinta * EST.mlPorPagina * c + foto * EST.mlPorCapa / 4 * c);
+  ['Tinta ciano','Tinta magenta','Tinta amarela'].forEach(t => add(t, foto * EST.mlPorCapa / 4 * c));
+  const custo = itens.reduce((s, i) => s + i.qtd * custoUn(i.material), 0);
+  return {itens, custo, porLivro: custo / c};
+}
+
+// ---------------- abas ----------------
+function abrirAba(nome){
+  $$('nav [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.aba === nome)));
+  $$('.pagina').forEach(p => p.classList.toggle('ativa', p.id === 'pg-' + nome));
+  if (nome === 'imprimir') desenharEscolhaLivro();
+  if (nome === 'guia') carregarGuia();
+  if (nome === 'estoque') carregarEstoque();
+  atualizarRodape();
+  $('main').scrollTop = 0;
+}
+
+let guiaCarregado = false;
+async function carregarGuia(){
+  if (guiaCarregado) return;
+  try {
+    const html = HOSPEDADO ? await (await fetch('/guia-impressao.html?t=' + TOKEN)).text() : (window.GUIA_DEMO || '');
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const corpo = doc.querySelector('main') || doc.body;
+    corpo.querySelectorAll('script,style,iframe,object,embed').forEach(n => n.remove());
+    $('#guia').innerHTML = corpo.innerHTML;
+    guiaCarregado = true;
+  } catch(e){ $('#guia').textContent = 'Não consegui abrir o guia.'; }
+}
+
+// ---------------- eventos ----------------
+document.addEventListener('click', async ev => {
+  const t = ev.target.closest('button,[data-aba]');
+  if (!t) return;
+  if (t.dataset.aba && t.getAttribute('role') === 'tab'){ abrirAba(t.dataset.aba); return; }
+  if (t.dataset.imprimir){ escolherLivro(t.dataset.imprimir); return; }
+  if (t.dataset.pasta){
+    const i = CAT.itens.find(x => x.id === t.dataset.pasta);
+    if (i) api('abrir-pasta', {q:{caminho: i.pasta}}).catch(e => aviso(e.message, true));
+    return;
+  }
+  if (t.dataset.formato){ FORMATO = t.dataset.formato; try { localStorage.setItem('formato:' + LIVRO.id, FORMATO); } catch(e){} desenharFormatos(); return; }
+  if (t.dataset.marcar){
+    const [lang, secao] = t.dataset.marcar.split('|');
+    CAT.itens.filter(i => i.lang === lang && i.secao === secao && i.estado !== 'baixado' && !i.emFila && bate(i, filtroB) && (!filtroB.novos || ehNovo(i))).slice(0, limiteB).forEach(i => sel.add(i.id));
+    desenharParaBaixar(); return;
+  }
+  if (t.dataset.acaoImp != null){ executarAcao(ACOES[+t.dataset.acaoImp]); return; }
+  if (t.dataset.baixa != null){
+    const b = BAIXAS[t.dataset.baixa] || {itens: []};
+    const itens = b.itens || [];
+    const nomeFmt = (FORMATOS.find(f => f.id === FORMATO) || {}).nome || FORMATO;
+    const motivo = (LIVRO ? LIVRO.titulo : '') + ' — ' + nomeFmt;
+    const tituloL = LIVRO ? LIVRO.titulo : '', cLivro = Math.round((b.custo || 0) * 100) / 100;
+    const r = await pedirDistribuicao({livro: tituloL + ' — ' + nomeFmt, copias: b.copias, itens, custo: cLivro});
+    if (!r) { aviso('Nada foi registrado.'); return; }
+    const hoje = hojeISO();
+    const lvs = [{data: hoje, livro: tituloL, formato: nomeFmt, tipo: 'Produzido', qtd: r.qtd, custo: cLivro}];
+    r.dests.forEach(d => lvs.push({data: r.jaEntregue ? hoje : r.previsto, livro: tituloL, formato: nomeFmt, tipo: 'Saída', qtd: d.qtd, custo: cLivro, irmao: d.nome, dest: d.dest, oferta: d.oferta, feito: hoje, pendente: !r.jaEntregue, previsto: r.previsto}));
+    const msgL = r.dests.length ? (r.jaEntregue ? 'Livros registrados e entregues ✔' : r.dests.length + (r.dests.length > 1 ? ' destinos separados' : ' destino separado') + ' para ' + dataBR(r.previsto) + ' ✔') : 'Livros guardados no estoque ✔';
+    const okLivro = await registrarLivros(lvs, msgL);
+    if (okLivro && (!r.baixarMat || await registrarMovs(itens.map(i => ({data: hoje, material: i.material, tipo: 'Saída', qtd: Math.round(i.qtd * r.fator * 100) / 100, motivo})), msgL + ' Materiais baixados.'))){
+      const f = lerFeitos(); f[t.dataset.baixa] = true; gravarFeitos(f); desenharRoteiro();
+    }
+    return;
+  }
+  if (t.dataset.removerMat != null){
+    const m = EST.materiais[+t.dataset.removerMat];
+    if (m && confirm('Tirar "' + m.nome + '" da lista? Os lançamentos dele continuam no histórico.')) { lerEdicaoMat(); EST.materiais.splice(+t.dataset.removerMat, 1); desenharEditarMat(); aviso('Removido. Clique em Salvar para guardar.'); }
+    return;
+  }
+  if (t.dataset.saidaLivro != null){
+    const x = saldosLivros()[+t.dataset.saidaLivro];
+    if (x) await darSaida(x.livro, x.formato, x.prod - x.sai);
+    return;
+  }
+  if (t.dataset.entregar){
+    const ids = t.dataset.entregar.split(','), d = hojeISO();
+    try { EST = await api('estoque', {corpo:{acao:'entregar', ids, data: d}}); desenharEstoque(); aviso(ids.length > 1 ? ids.length + ' entregas confirmadas ✔' : 'Entrega confirmada ✔'); } catch(e){ aviso(e.message, true); }
+    return;
+  }
+  if (t.dataset.prefImp){
+    try { await api('preferenciasImpressora', {q:{nome: t.dataset.prefImp}}); aviso('Abrindo as Preferências de "' + t.dataset.prefImp + '"… ajuste e clique em OK.'); } catch(e){ aviso(e.message, true); }
+    return;
+  }
+  if (t.dataset.apagarOferta){
+    if (confirm('Apagar esta oferta?')) { try { EST = await api('estoque', {corpo:{acao:'apagarOferta', id: t.dataset.apagarOferta}}); desenharEstoque(); } catch(e){ aviso(e.message, true); } }
+    return;
+  }
+  if (t.dataset.apagarLivro){
+    if (confirm('Apagar este lançamento de livro?')) { try { EST = await api('estoque', {corpo:{acao:'apagarLivro', id: t.dataset.apagarLivro}}); desenharEstoque(); } catch(e){ aviso(e.message, true); } }
+    return;
+  }
+  if (t.dataset.apagarMov){
+    if (confirm('Apagar este lançamento do estoque?')) { try { EST = await api('estoque', {corpo:{acao:'apagar', id: t.dataset.apagarMov}}); desenharEstoque(); } catch(e){ aviso(e.message, true); } }
+    return;
+  }
+  switch (t.dataset.acao || t.id){
+    case 'btAtualizar': case 'atualizar':
+      try { await api('atualizar-catalogo'); aviso('Buscando a lista na Imprenta… (na 1ª vez leva alguns minutos)'); setTimeout(() => carregar(true), 2500); } catch(e){ aviso(e.message, true); }
+      break;
+    case 'btPasta': api('abrir-pasta').catch(e => aviso(e.message, true)); break;
+    case 'btLivro': {
+      const qtd = parseInt($('#lvQtd').value, 10), livro = $('#lvLivro').value.trim();
+      if (!livro) { aviso('Escreva o nome do livro.', true); break; }
+      if (!(qtd > 0)) { aviso('Coloque a quantidade.', true); break; }
+      const tipo = $('#lvTipo').value, formato = $('#lvFormato').value;
+      if (tipo === 'Saída'){
+        const x = saldosLivros().find(y => y.livro === livro && y.formato === formato);
+        const emMaos = x ? x.prod - x.sai : 0;
+        if (qtd > emMaos && !confirm('Pelo registro há ' + emMaos + ' em mãos deste livro neste formato. Registrar a saída de ' + qtd + ' mesmo assim?')) break;
+      }
+      let irmao = $('#lvIrmao').value.trim(); const custo = Math.round((parseFloat($('#lvCusto').value) || 0) * 100) / 100;
+      let ofertaF = Math.round((parseFloat($('#lvOferta').value) || 0) * 100) / 100;
+      if (tipo === 'Saída' && !irmao){
+        const r = await pedirSaida({livro: livro + ' — ' + formato + ' · ' + qtd + (qtd > 1 ? ' livros' : ' livro'), semQtd: true});
+        if (!r) { aviso('Saída cancelada.'); break; }
+        irmao = r.irmao; if (r.oferta) ofertaF = r.oferta;
+      }
+      if (await registrarLivros([{data: $('#lvData').value || hojeISO(), livro, formato, tipo, qtd, irmao, feito: tipo === 'Saída' ? $('#lvFeito').value : '', custo, oferta: tipo === 'Saída' ? ofertaF : 0, destino: $('#lvDestino').value.trim()}], tipo === 'Saída' ? 'Saída de livros registrada ✔' : 'Livros registrados ✔')){
+        $('#lvQtd').value = ''; $('#lvDestino').value = ''; $('#lvIrmao').value = ''; $('#lvFeito').value = ''; $('#lvCusto').value = ''; $('#lvOferta').value = '';
+      }
+      break;
+    }
+    case 'btCsvLivros': if (EST) exportarCsvLivros(); break;
+    case 'btCsvSaidas': if (EST) exportarCsvSaidas(); break;
+    case 'btMontarKit': montarKit(); break;
+    case 'faixaLimpar': FAIXA = ''; desenharRoteiro(); break;
+    case 'btCriarImps': {
+      const b = $('#btCriarImps'); b.disabled = true; b.textContent = '⏳ Criando… (se o Windows pedir permissão, clique em Sim)';
+      try { const r = await api('criarImpressoras', {q:{base: b.dataset.base}}); IMPRESSORAS = r.impressoras || IMPRESSORAS; preencherAjustes(); desenharImp1Clique(); desenharRoteiro(); aviso('Impressoras criadas ✔ Agora configure cada uma (botões ⚙️).'); }
+      catch(e){ aviso(e.message, true); desenharImp1Clique(); }
+      break;
+    }
+    case 'btOferta': {
+      const irmao = $('#ofIrmao').value.trim(), valor = Math.round((parseFloat($('#ofValor').value) || 0) * 100) / 100;
+      if (!irmao) { aviso('Escreva o nome do irmão.', true); $('#ofIrmao').focus(); break; }
+      if (!(valor > 0)) { aviso('Coloque o valor da oferta.', true); $('#ofValor').focus(); break; }
+      try {
+        EST = await api('estoque', {corpo:{acao:'oferta', data: $('#ofData').value || hojeISO(), irmao, valor, obs: $('#ofObs').value.trim()}});
+        desenharEstoque(); aviso('Oferta de ' + irmao + ' registrada ✔');
+        $('#ofIrmao').value = ''; $('#ofValor').value = ''; $('#ofObs').value = '';
+      } catch(e){ aviso('Não registrei: ' + e.message, true); }
+      break;
+    }
+    case 'finTabela': { const b = $('#finTabela'), on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.textContent = on ? '📊 Ver gráficos' : '📋 Ver em tabela'; desenharFinanceiro(); break; }
+    case 'btMov': {
+      const qtd = parseFloat($('#movQtd').value);
+      if (!(qtd > 0)) { aviso('Coloque a quantidade.', true); break; }
+      if (await registrarMovs([{data: $('#movData').value || hojeISO(), material: $('#movMaterial').value, tipo: $('#movTipo').value, qtd, motivo: $('#movMotivo').value}])) { $('#movQtd').value = ''; $('#movMotivo').value = ''; }
+      break;
+    }
+    case 'btEditarMat': $('#editarMat').hidden = !$('#editarMat').hidden; if (!$('#editarMat').hidden) desenharEditarMat(); break;
+    case 'btSalvarMat': salvarMateriais(); break;
+    case 'btAddMat': {
+      const nome = $('#novoNome').value.trim();
+      if (!nome) { aviso('Coloque o nome do material.', true); break; }
+      if (EST.materiais.some(m => m.nome.toLowerCase() === nome.toLowerCase())) { aviso('Já existe um material com esse nome.', true); break; }
+      lerEdicaoMat();
+      EST.materiais.push({nome, unidade: $('#novoUn').value.trim() || 'unidades', precoPacote: parseFloat($('#novoPreco').value) || 0,
+        qtdPacote: parseFloat($('#novoQtd').value) || 1, minimo: parseFloat($('#novoMin').value) || 0, capacidade: parseFloat($('#novoCap').value) || 0});
+      desenharEditarMat(); aviso('Adicionado. Clique em Salvar para guardar.');
+      break;
+    }
+    case 'btCsv': exportarCsv(); break;
+    case 'btLimparSel': sel.clear(); desenharParaBaixar(); break;
+    case 'btBaixarSel': baixarSelecionados(); break;
+    case 'baixar-fila': api('baixar-fila').then(() => { aviso('O download abriu numa janela.'); carregar(true); }).catch(e => aviso(e.message, true)); break;
+    case 'limpar-fila':
+      if (confirm('Tirar todos os estudos da fila de download?')) api('fila', {corpo:{acao:'limpar', itens:[]}}).then(() => carregar(true)).catch(e => aviso(e.message, true));
+      break;
+    case 'maisB': limiteB += 200; desenharParaBaixar(); break;
+    case 'maisD': limiteD += 200; desenharBaixados(); break;
+    case 'trocar-livro': LIVRO = null; desenharEscolhaLivro(); break;
+    case 'recomecar': gravarFeitos({}); desenharRoteiro(); break;
+  }
+});
+
+document.addEventListener('change', ev => {
+  const t = ev.target;
+  if (t.id === 'sdPeriodo'){ desenharSaidas(); return; }
+  if (t.id === 'faixaPag'){ FAIXA = t.value.trim(); desenharRoteiro(); return; }
+  if (t.dataset.kitSel != null){ const k = lerKit(); if (t.checked) k.sel[t.dataset.kitSel] = 1; else delete k.sel[t.dataset.kitSel]; kitMudou(); return; }
+  if (t.name === 'kitModo'){ lerKit().modo = t.value; kitMudou(); return; }
+  if (['kitFolhas', 'kitPapel', 'kitEspaco', 'kitMargem', 'kitMarcas', 'kitQtd'].includes(t.id) || t.dataset.kitQtd != null){
+    const k = lerKit();
+    if (t.dataset.kitQtd != null) k.sel[t.dataset.kitQtd] = Math.max(1, parseInt(t.value, 10) || 1);
+    else if (t.id === 'kitMarcas') k.marcas = t.checked;
+    else k[{kitFolhas:'folhas', kitPapel:'papel', kitEspaco:'espaco', kitMargem:'margem'}[t.id]] = t.id === 'kitPapel' ? t.value : +t.value;
+    kitMudou(); return;
+  }
+  if (t.id === 'finPeriodo'){ desenharFinanceiro(); return; }
+  if (t.id === 'lvLivro' || t.id === 'lvFormato' || (t.id === 'lvData' && $('#lvLivro').value)){ preencherSaida(); return; }
+  if (t.matches('#listaB input[data-id]')){ t.checked ? sel.add(t.dataset.id) : sel.delete(t.dataset.id); atualizarRodape(); return; }
+  if (t.matches('input[data-feito]')){
+    const f = lerFeitos(); f[t.dataset.feito] = t.checked; gravarFeitos(f);
+    t.closest('.etapa').classList.toggle('feita', t.checked); return;
+  }
+  if (t.id === 'modoTudo'){
+    const v = t.checked ? 'tudo' : 'escolher';
+    if (v === 'tudo' && !confirm('Baixar TUDO o que existe na Imprenta? São milhares de arquivos e muitos GB. Você pode desligar depois.')){ t.checked = false; return; }
+    api('modo', {q:{v}}).then(() => { CAT.modo = v; aviso(v === 'tudo' ? 'Ligado: o próximo "Baixar agora" do painel baixa tudo.' : 'Desligado: só baixa o que você escolher.'); }).catch(e => aviso(e.message, true));
+    return;
+  }
+  if (t.id === 'secaoB'){ filtroB.secao = t.value; limiteB = 120; desenharParaBaixar(); return; }
+  if (t.id === 'secaoD'){ filtroD.secao = t.value; limiteD = 120; desenharBaixados(); return; }
+  if (t.id === 'ordemD'){ limiteD = 120; desenharBaixados(); return; }
+  if (t.id === 'soNovos'){ filtroB.novos = t.checked; desenharParaBaixar(); return; }
+  if (t.id === 'cfgPreset' || t.id === 'cfgSemMargem' || t.id === 'cfgPresetMiolo'){
+    CAPA = {preset: $('#cfgPreset').value.trim(), semMargem: $('#cfgSemMargem').checked, presetMiolo: $('#cfgPresetMiolo').value.trim(), real: $('#cfgCapaReal').checked};
+    try { localStorage.setItem('capaopts', JSON.stringify(CAPA)); } catch(e){}
+    desenharRoteiro(); return;
+  }
+  if (t.id === 'movMaterial'){ desenharEstoque(); return; }
+  if (t.id === 'cfgCorMiolo'){ COR_MIOLO = t.checked; try { localStorage.setItem('corMiolo', COR_MIOLO ? '1' : '0'); } catch(e){} desenharRoteiro(); return; }
+  if (t.id === 'cfgReforco'){ REFORCO = parseFloat(t.value) || 0; try { localStorage.setItem('reforco', String(REFORCO)); } catch(e){} desenharRoteiro(); return; }
+  if (t.closest('#ajustesA5')){ salvarA5(); return; }
+  if (t.closest('#ajustes')){ salvarAjustes(); return; }
+});
+
+let tBusca;
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if (t.id === 'sdBusca'){ desenharSaidas(); return; }
+  if (t.id === 'buscaB' || t.id === 'buscaD'){
+    clearTimeout(tBusca);
+    tBusca = setTimeout(() => {
+      if (t.id === 'buscaB'){ filtroB.busca = t.value.trim(); limiteB = 120; desenharParaBaixar(); }
+      else { filtroD.busca = t.value.trim(); limiteD = 120; desenharBaixados(); }
+    }, 200);
+  }
+  if (t.id === 'cfgCopias') desenharRoteiro();
+});
+
+function ligarSeg(id, filtro, desenhar){
+  $(id).addEventListener('click', ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    $$(id + ' button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    filtro.lang = b.dataset.v; desenhar();
+  });
+}
+ligarSeg('#idiomaB', filtroB, () => { limiteB = 120; desenharParaBaixar(); });
+ligarSeg('#idiomaD', filtroD, () => { limiteD = 120; desenharBaixados(); });
+
+// ---------------- início ----------------
+(async function(){
+  await carregar();
+  try {
+    const r = await api('impressoras');
+    IMPRESSORAS = r.impressoras || []; TEM_SUMATRA = r.sumatra !== false; setTimeout(desenharImp1Clique, 0);
+  } catch(e){}
+  try { const c = await api('impressao-config'); if (c && typeof c === 'object') CFG = Object.assign(CFG, c); } catch(e){}
+  preencherAjustes();
+  preencherA5();
+  await carregarEstoque(true);
+  $('#cfgReforco').value = String(REFORCO);
+  $('#cfgPreset').value = CAPA.preset || ''; $('#cfgPresetMiolo').value = CAPA.presetMiolo || ''; $('#cfgSemMargem').checked = !!CAPA.semMargem; $('#cfgCapaReal').checked = CAPA.real !== false;
+  if (!$('#cfgReforco').value) $('#cfgReforco').value = '0.5';
+  const aba = (location.hash || '').slice(1);
+  if (['baixar','baixados','imprimir','estoque','guia'].includes(aba)) abrirAba(aba);
+  if (!CAT.itens.length && HOSPEDADO && !(CAT.progresso || {}).rodando) api('atualizar-catalogo').then(() => aviso('Buscando a lista na Imprenta pela 1ª vez… leva alguns minutos.')).catch(() => {});
+  // enquanto estiver baixando/atualizando, confere a cada 4 s; senão a cada 30 s
+  (function vigiar(){
+    setTimeout(async () => { await carregar(true); vigiar(); }, (CAT.progresso || {}).rodando ? 4000 : 30000);
+  })();
+})();
+
+// versão do painel no topo (clique = procurar atualização agora)
+async function mostrarVersao(agora){
+  if (!HOSPEDADO) return;
+  try {
+    const v = await api('versao', {q: agora ? {agora: '1'} : {}});
+    const b = $('#btVersao'); b.hidden = false;
+    const inst = /baixando|instalando/.test(v.resultado || '');
+    b.textContent = 'Painel v' + v.versao + (v.verificando ? ' 🔄' : inst ? ' ⬇' : ' ✓');
+    b.title = 'Painel Carpa v' + v.versao + (v.resultado ? ' · ' + v.resultado + (v.ultimaVerificacao ? ' (' + v.ultimaVerificacao + ')' : '') : '') + '\nClique para procurar atualização agora.';
+    if (v.verificando) setTimeout(() => mostrarVersao(false), 4000);
+    if (agora && !v.verificando) aviso(v.resultado ? 'Painel Carpa v' + v.versao + ': ' + v.resultado : 'Procurando atualização…');
+  } catch(e){}
+}
+document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('#btVersao')){ $('#btVersao').textContent = $('#btVersao').textContent.replace(/ .$/, '') + ' 🔄'; mostrarVersao(true); setTimeout(() => mostrarVersao(false), 6000); } });
+setTimeout(() => mostrarVersao(false), 1500);
+
+// ---------------- modo demonstração (prévia fora do PC) ----------------
+function demo(acao, o){
+  const D = window.DEMO || {itens:[]};
+  return new Promise(res => setTimeout(() => {
+    if (acao === 'catalogo') res(D.catalogo);
+    else if (acao === 'livro') res(D.livros[(o.q || {}).id] || D.livros._padrao);
+    else if (acao === 'impressoras') res({impressoras: D.impressoras, sumatra: true});
+    else if (acao === 'paginasLivros'){ const r = {}; o.corpo.itens.forEach((x, k) => r[x.id] = 8 + ((x.id.length * 37 + k * 53) % 300)); res(r); }
+    else if (acao === 'criarImpressoras'){ ['Carpa - Capa','Carpa - Miolo'].forEach(n => { if (!D.impressoras.some(p => p.Name === n)) D.impressoras.push({Name:n, Default:false, Bandejas:['Selecção Automática','Tabuleiro de papel']}); }); res({impressoras: D.impressoras}); }
+    else if (acao === 'preferenciasImpressora') res({ok:true});
+    else if (acao === 'kitMarcadores'){ const c = o.corpo, n = c.pecas.length, pf = 5, tot = c.preencher ? pf * c.folhas : c.pecas.reduce((t, p) => t + p.qtd, 0);
+      const pes = c.pecas.map(p => p.qtd), sp = pes.reduce((a, b) => a + b, 0); let cont = c.preencher ? pes.map(p => Math.floor(tot * p / sp)) : pes; let falta = tot - cont.reduce((a, b) => a + b, 0); for (let i = 0; falta > 0; i++, falta--) cont[i % n]++;
+      res({arquivo:{nome:'Kit de marcadores demo.pdf', caminho:'C:\\Imprenta\\Kits de marcadores\\Kit de marcadores demo.pdf', papel:'kit', paginas: Math.ceil(tot / pf) * 2, sumatra: c.papel, tamanho: c.papel}, colunas:1, linhas:5, porFolha:pf, folhas:Math.ceil(tot / pf), total:tot, girado:true, temVerso:true, larguraMM:50, alturaMM:180, contagem:cont}); }
+    else if (acao === 'estoque'){
+      const E = D.estoque;
+      const b = o && o.corpo;
+      if (b && b.acao === 'movimentos') b.movimentos.forEach((m, i) => E.movimentos.push(Object.assign({id: 'd' + Date.now() + i, criado: '2026-12-06 15:00'}, m)));
+      if (b && b.acao === 'apagar') E.movimentos = E.movimentos.filter(m => m.id !== b.id);
+      if (!E.livros) E.livros = [];
+      if (b && b.acao === 'livros') b.livros.forEach((m, i) => E.livros.push(Object.assign({id: 'l' + Date.now() + i, criado: '2026-12-08 15:00'}, m)));
+      if (b && b.acao === 'apagarLivro') E.livros = E.livros.filter(m => m.id !== b.id);
+      if (b && b.acao === 'entregar') E.livros.forEach(l => { if (b.ids.includes(l.id) && l.pendente){ l.pendente = false; l.data = b.data; } });
+      if (!E.ofertas) E.ofertas = [];
+      if (b && b.acao === 'oferta') E.ofertas.push({id: 'o' + Date.now(), data: b.data, irmao: b.irmao, valor: b.valor, obs: b.obs, criado: '2026-12-12 17:00'});
+      if (b && b.acao === 'apagarOferta') E.ofertas = E.ofertas.filter(m => m.id !== b.id);
+      if (b && b.acao === 'materiais'){ E.materiais = b.materiais; E.mlPorPagina = b.mlPorPagina || E.mlPorPagina; E.mlPorCapa = b.mlPorCapa || E.mlPorCapa; }
+      res(JSON.parse(JSON.stringify(E)));
+    }
+    else if (acao === 'preparar'){
+      const c = o.corpo, miolo = c.tipo === 'miolo';
+      if (c.tipo === 'capaorig' || c.tipo === 'cor') { res({nome:'Capa (cor reforçada).pdf', caminho:'C:\\Imprenta\\Impressao A5\\Capa.pdf'}); return; }
+      if (c.tipo === 'folheto') { res({nome:'Folheto A4.pdf', caminho:'C:\\Imprenta\\Impressao A5\\Folheto A4.pdf', paginas: 2, tamanho:'A4 deitada', sumatra:'A4', paisagem:true, larguraMM:297, alturaMM:210}); return; }
+      if (c.tipo === 'semcapa' || c.tipo === 'dividir' || c.tipo === 'dividirseq') { res({nome:c.tipo + '.pdf', caminho:'C:\\Imprenta\\Impressao A5\\' + c.tipo + '.pdf', paginas: 118, tamanho:'Carta', sumatra:'letter', paisagem:false}); return; }
+      res({papel:'a5' + c.tipo, nome:(miolo ? 'Miolo A5' : 'Capa A5') + '.pdf', caminho:'C:\\Imprenta\\Impressao A5\\' + (miolo ? 'Miolo A5' : 'Capa A5') + '.pdf',
+        paginas: miolo ? 242 : 1, tamanho:'A4 deitada', sumatra:'A4', paisagem:true, larguraMM:297, alturaMM:210});
+    }
+    else if (acao === 'impressao-config') res(o && o.corpo ? {ok:true} : D.cfg);
+    else if (acao === 'fila' && o && o.corpo){
+      const ids = new Set(o.corpo.itens.map(i => i.id));
+      D.catalogo.itens.forEach(i => { if (o.corpo.acao === 'limpar') i.emFila = false; else if (ids.has(i.id)) i.emFila = o.corpo.acao === 'adicionar'; });
+      res({ok:true});
+    }
+    else res({ok:true});
+  }, 60));
+}
+window.__central = {abrirAba, escolherLivro};
+})();
+</script>
+<div id="mdSaida" class="md-fundo" hidden>
+  <form class="md-caixa" id="mdSaidaForm" autocomplete="off">
+    <div class="md-cab"><h3 id="mdTitulo">📤 Registrar saída do livro</h3><button class="md-x" type="button" id="mdX" aria-label="Fechar">✕</button></div>
+    <p class="md-livro" id="mdLivro"></p>
+    <div class="seg-dest" role="radiogroup" aria-label="Para quem"><button type="button" data-mddest="irmao" aria-pressed="true">🙋 Irmão</button><button type="button" data-mddest="congregacao" aria-pressed="false">🏛️ Congregação</button></div>
+    <label><span id="mdNomeRot">Para qual irmão foi destinado este livro? <b style="color:var(--ouro,#ffd27a)">*</b></span>
+      <input class="campo" id="mdIrmao" list="lvIrmaos" placeholder="nome e sobrenome"></label>
+    <div class="md-linha">
+      <label id="mdQtdRot">Quantos livros?<input class="campo" id="mdQtd" type="number" min="1" step="1" value="1"></label>
+      <label id="mdOfertaRot">Oferta do irmão (R$)<input class="campo" id="mdOferta" type="number" min="0" step="0.01" placeholder="opcional"></label>
+    </div>
+    <p class="md-nota" id="mdNota"></p>
+    <p class="md-erro" id="mdErro" hidden>Escreva o nome do irmão para registrar a saída.</p>
+    <div class="md-botoes"><button class="btn sec" type="button" id="mdCancelar">Cancelar</button><button class="btn ouro" type="submit" id="mdOk">Registrar saída</button></div>
+  </form>
+</div>
+<div id="mdDist" class="md-fundo" hidden>
+  <form class="md-caixa larga" id="mdDistForm" autocomplete="off">
+    <div class="md-cab"><h3>📦 Registrar a impressão no estoque</h3><button class="md-x" type="button" id="mdDistX" aria-label="Fechar">✕</button></div>
+    <p class="md-livro" id="mdDistLivro"></p>
+    <div class="md-linha">
+      <label>Quantos livros foram impressos?<input class="campo" id="mdDistQtd" type="number" min="1" step="1"></label>
+      <label>Custo estimado por livro<input class="campo" id="mdDistCusto" disabled></label>
+    </div>
+    <details class="md-mat" open><summary>Materiais que vão sair do estoque</summary><div id="mdDistMat"></div>
+      <label class="md-check"><input type="checkbox" id="mdDistBaixa" checked> Dar baixa nesses materiais</label></details>
+    <div class="md-sub">Para quem são os livros?</div>
+    <div id="mdDistDests"></div>
+    <div class="md-add"><button class="btn sec peq" type="button" id="mdAddIrmao">＋ Irmão</button><button class="btn sec peq" type="button" id="mdAddCong">＋ Congregação</button></div>
+    <div class="md-linha">
+      <label>Entregar quando<input class="campo" id="mdDistPrev" type="date"></label>
+      <label class="md-check" style="align-self:end"><input type="checkbox" id="mdDistJa"> Já entreguei hoje</label>
+    </div>
+    <p class="md-nota" id="mdDistResumo"></p>
+    <p class="md-erro" id="mdDistErro" hidden></p>
+    <div class="md-botoes"><button class="btn sec" type="button" id="mdDistCancelar">Cancelar</button><button class="btn ouro" type="submit">Registrar</button></div>
+  </form>
+</div>
+<style>
+[hidden]{display:none!important}
+.faixa-pag{background:var(--card);border:1px solid rgba(255,210,122,.35);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.faixa-pag label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--suave);flex:1 1 320px}
+.faixa-pag .dica,.faixa-pag .alerta{flex-basis:100%}
+.imp1clique{grid-column:1/-1;background:rgba(255,210,122,.08);border:1px solid rgba(255,210,122,.35);border-radius:10px;padding:10px 12px;font-size:13px}
+.imp1clique h4{margin:0 0 6px;font-size:14px}.imp1clique .bts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.imp1clique table{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px}.imp1clique td{padding:3px 6px;border-top:1px solid rgba(255,255,255,.07);vertical-align:top}
+.kit{background:var(--card2,#0f1a29);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;margin-top:8px}
+.kit-modo{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:8px;font-size:13.5px}
+.kit-modo label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.entrega{background:var(--card);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.entrega-cab{display:flex;align-items:center;gap:10px;margin-bottom:8px}.entrega-cab span{color:var(--suave);flex:1}
+.entrega .tab{background:transparent}
+.md-cab{display:flex;align-items:center;gap:10px}.md-cab h3{flex:1}
+.md-x{width:34px;height:34px;border-radius:8px;border:0;background:#1c2c44;color:var(--texto);cursor:pointer;font-size:15px;flex:none}
+.md-x:hover{background:#25395a}
+.md-caixa.larga{width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto}
+.seg-dest{display:inline-flex;border:1px solid #2a3d57;border-radius:8px;overflow:hidden;align-self:flex-start}
+.seg-dest button{border:0;background:transparent;color:var(--suave);padding:7px 14px;cursor:pointer;font-weight:600}
+.seg-dest button[aria-pressed="true"]{background:var(--ouro);color:#1a1300}
+.md-mat{background:#0f1a29;border:1px solid var(--linha);border-radius:9px;padding:8px 12px;font-size:13px}
+.md-mat summary{cursor:pointer;color:var(--suave);font-weight:600}
+.md-mat ul{margin:6px 0;padding-left:18px;color:var(--texto)}
+.md-check{flex-direction:row!important;align-items:center;gap:8px!important;color:var(--texto)!important;font-size:13px!important}
+.md-sub{font-weight:700;font-size:14px;margin-top:2px}
+.dest{display:grid;grid-template-columns:auto 1fr 82px 110px 34px;gap:6px;align-items:center}
+.dest .tp{font-size:18px;width:28px;text-align:center}
+.dest .campo{min-height:36px}
+.md-add{display:flex;gap:8px}
+#mdDistDests{display:flex;flex-direction:column;gap:6px}
+.vazio-dest{font-size:12.5px;color:var(--fraco);padding:6px 0}
+.viz-root{--s1:#338ced;--s2:#e76624;--s3:#00a888;--grade:rgba(255,255,255,.08);--eixo:rgba(255,255,255,.22);position:relative}
+.fin-filtros{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin:0 0 10px}
+.fin-filtros label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--suave)}
+.fin-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.fin-card{background:var(--card);border:1px solid var(--linha);border-radius:10px;padding:10px 12px}
+.fin-card .r{font-size:12px;color:var(--suave)} .fin-card .v{font-size:21px;font-weight:700;margin-top:2px} .fin-card .d{font-size:11.5px;color:var(--fraco);margin-top:2px}
+.fin-graf{background:var(--card);border:1px solid var(--linha);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.fin-graf h3{margin:0 0 2px;font-size:14.5px} .fin-graf .sub{font-size:12px;color:var(--fraco);margin:0 0 8px}
+.fin-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--suave);margin:0 0 6px}
+.fin-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.fin-graf svg{display:block;width:100%;height:auto;overflow:visible}
+.fin-graf svg text{fill:var(--suave);font-size:11px;font-family:inherit}
+.fin-dois{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.fin-dica{position:absolute;pointer-events:none;background:#0b1626;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:8px 10px;font-size:12.5px;color:var(--texto);box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:5;min-width:170px}
+.fin-dica .t{font-weight:700;margin-bottom:4px} .fin-dica .l{display:flex;justify-content:space-between;gap:12px} .fin-dica i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.fin-alvo{cursor:default}
+.md-fundo{position:fixed;inset:0;background:rgba(3,8,18,.72);display:flex;align-items:center;justify-content:center;z-index:999;padding:16px}
+.md-fundo[hidden]{display:none}
+.md-caixa{background:var(--painel,#14233d);border:1px solid var(--borda,rgba(255,255,255,.14));border-radius:14px;padding:20px 22px;width:min(460px,100%);box-shadow:0 20px 60px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:12px}
+.md-caixa h3{margin:0;font-size:18px}
+.md-caixa label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--suave)}
+.md-livro{margin:0;font-weight:600}
+.md-linha{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.md-nota{margin:0;font-size:12.5px;color:var(--suave)}
+.md-erro{margin:0;font-size:13px;color:var(--ruim,#ff8a8a)}
+.md-botoes{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+</style>
+</body>
+</html>

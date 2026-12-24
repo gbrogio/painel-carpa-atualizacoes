@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Audiovisual — controle geral</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --fundo:#0a121e; --card:#13233a; --card2:#0f1a29; --linha:rgba(255,255,255,.09);
+    --texto:#f2f5f9; --suave:#b7c3d3; --fraco:#9fb0c6; --ouro:#ffd27a; --azul:#1f4e9c; --azul2:#2b63c2;
+    --verde:#7fdc9c; --ruim:#ff8b80; --aviso:#ffc069; --roxo:#c9a7ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--fundo);color:var(--texto);font-family:"Segoe UI",system-ui,sans-serif;font-size:14px}
+  body{display:flex;flex-direction:column;overflow:hidden}
+  button,input,select,textarea{font:inherit;color:inherit}
+  *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+  :focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+  header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#0b1420;border-bottom:1px solid var(--linha);flex-wrap:wrap}
+  header h1{margin:0;font-size:18px} header .sub{font-size:12px;color:var(--fraco)} header .esp{flex:1}
+  nav{display:flex;gap:2px;padding:0 12px;background:#0b1420;border-bottom:1px solid var(--linha);overflow-x:auto}
+  nav button{min-height:46px;padding:0 16px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--fraco);font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap}
+  nav button[aria-selected="true"]{color:#fff;border-bottom-color:var(--ouro)}
+  .cont{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#24354d;color:var(--suave);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+  .cont.al{background:var(--aviso);color:#2a1700}
+  main{flex:1;min-height:0;overflow:auto}
+  .pagina{display:none;padding:16px 18px 90px;max-width:1150px;margin:0 auto}
+  .pagina.ativa{display:block}
+  .btn{min-height:38px;border:0;border-radius:7px;background:var(--azul);color:#fff;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;white-space:nowrap}
+  .btn:hover{background:var(--azul2)} .btn.sec{background:#1c2c44} .btn.sec:hover{background:#25395a}
+  .btn.ouro{background:var(--ouro);color:#1a1300} .btn.ouro:hover{background:#ffe0a3}
+  .btn.verm{background:#5a1f26} .btn.verm:hover{background:#74262f}
+  .btn.peq{min-height:32px;padding:0 10px;font-size:13px}
+  .filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  .busca{flex:1 1 260px;min-height:40px;border-radius:7px;border:1px solid #2a3d57;background:#0f1a29;padding:0 12px}
+  select,.campo{min-height:40px;border-radius:7px;border:1px solid #2a3d57;background:#0f1a29;padding:0 10px;width:100%}
+  textarea.campo{padding:8px 10px;min-height:64px;resize:vertical}
+  .filtros select{width:auto}
+  h2{font-size:16px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .kpi{background:var(--card);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left}
+  .kpi:hover{border-color:rgba(255,210,122,.5)}
+  .kpi .r{font-size:12px;color:var(--suave)} .kpi .v{font-size:24px;font-weight:700} .kpi .d{font-size:11.5px;color:var(--fraco)}
+  .dois{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px}
+  .bloco{background:var(--card);border:1px solid var(--linha);border-radius:10px;padding:12px 14px}
+  .bloco h3{margin:0 0 8px;font-size:14px}
+  .linha-al{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--linha);cursor:pointer}
+  .linha-al:first-of-type{border-top:0}
+  .linha-al img,.linha-al .semfoto{width:44px;height:44px;border-radius:6px;object-fit:cover;flex:none;background:#0f1a29;display:flex;align-items:center;justify-content:center;font-size:18px}
+  .linha-al .t{font-weight:600} .linha-al .s{font-size:12.5px;color:var(--suave)}
+  .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
+  .item{background:var(--card);border:1px solid var(--linha);border-radius:10px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;padding:0}
+  .item:hover{border-color:rgba(255,210,122,.55)}
+  .item .ft{aspect-ratio:4/3;background:#0f1a29;display:flex;align-items:center;justify-content:center;font-size:34px;overflow:hidden;position:relative}
+  .item .ft img{width:100%;height:100%;object-fit:cover}
+  .item .cod{position:absolute;left:6px;top:6px;background:rgba(10,18,30,.85);border-radius:6px;padding:2px 7px;font-size:11.5px;font-weight:700}
+  .item .corpo{padding:8px 10px 10px;display:flex;flex-direction:column;gap:4px}
+  .item .nm{font-weight:600;line-height:1.25} .item .dt{font-size:12px;color:var(--suave)}
+  .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}
+  .tag{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:9px;background:#24354d;color:var(--suave);white-space:nowrap}
+  .tag.ok{background:var(--verde);color:#06210f} .tag.verificar{background:var(--aviso);color:#2a1700}
+  .tag.manutencao{background:var(--roxo);color:#1d0a3a} .tag.descartar{background:var(--ruim);color:#2a0603} .tag.fora{background:#8a98ab;color:#0b1420}
+  .tag.com{background:#8fb8ff;color:#06152e}
+  .grupo-cab{display:flex;align-items:baseline;gap:8px;margin:16px 0 8px} .grupo-cab h3{margin:0;font-size:15px} .grupo-cab span{color:var(--fraco);font-size:12.5px}
+  .caixas{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .caixa h3{display:flex;justify-content:space-between;gap:8px}
+  .mini{display:flex;flex-wrap:wrap;gap:6px}
+  .mini button{display:flex;align-items:center;gap:6px;background:#0f1a29;border:1px solid var(--linha);border-radius:8px;padding:4px 8px 4px 4px;cursor:pointer;font-size:12.5px;max-width:100%}
+  .mini img,.mini .semfoto{width:28px;height:28px;border-radius:5px;object-fit:cover;background:#1c2c44;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+  .mini span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tab{width:100%;border-collapse:collapse;background:var(--card);border-radius:9px;overflow:hidden;font-size:13px}
+  .tab th,.tab td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.06);text-align:left;vertical-align:top}
+  .tab th{color:var(--fraco);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;background:#0f1a29}
+  .vazio{padding:24px;text-align:center;color:var(--fraco);background:var(--card);border-radius:10px}
+  .barras .b{display:grid;grid-template-columns:150px 1fr 34px;gap:8px;align-items:center;font-size:12.5px;margin:5px 0;cursor:pointer}
+  .barras .trilho{height:10px;border-radius:5px;background:#0f1a29;overflow:hidden} .barras .trilho div{height:10px;border-radius:5px;background:#338ced}
+  .barras .b span:last-child{text-align:right;color:var(--suave)}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#e8eef6;color:#0b1420;padding:10px 18px;border-radius:8px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.4);display:none;z-index:30;max-width:90vw}
+  .toast.on{display:block} .toast.erro{background:#ffb4aa;color:#2a0603}
+  /* janela do item */
+  .md-fundo{position:fixed;inset:0;background:rgba(3,8,18,.72);display:flex;align-items:flex-start;justify-content:center;z-index:20;padding:24px 14px;overflow:auto}
+  .md-fundo[hidden]{display:none}
+  .md{background:#14233d;border:1px solid rgba(255,255,255,.14);border-radius:14px;width:min(820px,100%);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .md-top{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--linha)}
+  .md-top h3{margin:0;font-size:17px;flex:1}
+  .md-corpo{padding:14px 18px;display:grid;grid-template-columns:300px 1fr;gap:16px}
+  @media (max-width:720px){.md-corpo{grid-template-columns:1fr}}
+  .galeria .grande{aspect-ratio:4/3;border-radius:10px;background:#0f1a29;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:40px}
+  .galeria .grande img{width:100%;height:100%;object-fit:contain;background:#000}
+  .galeria .peqs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .galeria .peqs img{width:54px;height:54px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid transparent}
+  .galeria .peqs img.sel{border-color:var(--ouro)}
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+  .form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--suave)}
+  .form .inteiro{grid-column:1/-1}
+  .acoes{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--linha)}
+  .acoes .esp{flex:1}
+  .painel-acao{grid-column:1/-1;background:#0f1a29;border:1px solid var(--linha);border-radius:10px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+  .painel-acao h4{grid-column:1/-1;margin:0;font-size:14px}
+  .painel-acao label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--suave)}
+  .painel-acao .bt{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
+  .hist{grid-column:1/-1;font-size:12.5px}
+  .hist li{color:var(--suave);margin:3px 0}
+  .aviso-item{grid-column:1/-1;background:rgba(255,192,105,.12);border:1px solid rgba(255,192,105,.4);border-radius:8px;padding:8px 10px;font-size:13px}
+  .aviso-item.com{background:rgba(143,184,255,.12);border-color:rgba(143,184,255,.4)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🎛️ Audiovisual</h1><div class="sub" id="resumoTopo">carregando…</div></div>
+  <div class="esp"></div>
+  <button class="btn ouro" type="button" id="btNovo">＋ Novo item</button>
+  <button class="btn sec" type="button" id="btCsv">⬇️ Exportar (CSV)</button>
+</header>
+<nav role="tablist">
+  <button role="tab" aria-selected="true" data-aba="geral">📊 Visão geral</button>
+  <button role="tab" aria-selected="false" data-aba="inventario">📦 Inventário <span class="cont" id="cInv">0</span></button>
+  <button role="tab" aria-selected="false" data-aba="lugares">🗃️ Caixas e lugares</button>
+  <button role="tab" aria-selected="false" data-aba="movs">🔁 Movimentações <span class="cont" id="cCom" hidden>0</span></button>
+</nav>
+<main>
+  <section class="pagina ativa" id="pg-geral">
+    <div class="kpis" id="kpis"></div>
+    <div class="dois" style="margin-top:12px">
+      <div class="bloco"><h3>⚠️ Precisa de atenção</h3><div id="atencao"></div></div>
+      <div class="bloco"><h3>🙋 Com alguém agora</h3><div id="comAlguem"></div></div>
+    </div>
+    <div class="dois" style="margin-top:12px">
+      <div class="bloco"><h3>Por tipo</h3><div class="barras" id="porGrupo"></div></div>
+      <div class="bloco"><h3>Onde está</h3><div class="barras" id="porLugar"></div></div>
+    </div>
+  </section>
+
+  <section class="pagina" id="pg-inventario">
+    <div class="filtros">
+      <input class="busca" id="busca" placeholder="Buscar: nome, código, ponta, cor, comprimento… (ex.: xlr 18m)">
+      <select id="fGrupo"></select>
+      <select id="fLugar"></select>
+      <select id="fEstado">
+        <option value="">Qualquer situação</option><option value="ok">OK</option><option value="atencao">Com alerta</option>
+        <option value="com">Com alguém</option><option value="manutencao">Em manutenção</option><option value="descartar">Para descartar</option>
+      </select>
+    </div>
+    <div id="inventario"></div>
+  </section>
+
+  <section class="pagina" id="pg-lugares">
+    <p style="color:var(--suave);font-size:13px;margin:0 0 10px">O que tem em cada caixa e em cada lugar. Clique num item para ver, mudar de lugar ou registrar retirada.</p>
+    <div class="caixas" id="lugares"></div>
+  </section>
+
+  <section class="pagina" id="pg-movs">
+    <h2>🙋 Com alguém agora</h2>
+    <div id="movsCom"></div>
+    <h2>🔁 Histórico</h2>
+    <div class="filtros"><input class="busca" id="buscaMov" placeholder="Buscar no histórico: item, pessoa, motivo…"><select id="fTipoMov"><option value="">Todos os tipos</option><option>Retirada</option><option>Devolução</option><option>Mudança de lugar</option><option>Manutenção</option><option>Baixa</option><option>Cadastro</option></select></div>
+    <div id="movsHist"></div>
+  </section>
+</main>
+
+<div class="md-fundo" id="md" hidden>
+  <div class="md" role="dialog" aria-modal="true" aria-labelledby="mdTitulo">
+    <div class="md-top"><h3 id="mdTitulo">Item</h3><button class="btn sec peq" type="button" id="mdFechar" aria-label="Fechar">✕</button></div>
+    <div class="md-corpo">
+      <div class="galeria">
+        <div class="grande" id="mdFoto">📷</div>
+        <div class="peqs" id="mdFotos"></div>
+        <label class="btn sec peq" style="margin-top:8px;width:100%;cursor:pointer">📷 Adicionar foto<input type="file" id="mdArquivo" accept="image/*" hidden></label>
+        <button class="btn sec peq" type="button" id="mdTirarFoto" style="margin-top:6px;width:100%" hidden>🗑 Tirar esta foto</button>
+      </div>
+      <div class="form" id="mdForm"></div>
+    </div>
+    <div class="acoes" id="mdAcoes"></div>
+  </div>
+</div>
+<datalist id="dlLocais"></datalist><datalist id="dlPessoas"></datalist><datalist id="dlGrupos"></datalist><datalist id="dlSubs"></datalist>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+const TOKEN = params.get('t') || '';
+const HOSPEDADO = location.protocol === 'http:' && !!TOKEN;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hojeISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const dataBR = d => String(d || '').slice(0, 10).split('-').reverse().join('/');
+const dias = d => d ? Math.floor((new Date(hojeISO()) - new Date(String(d).slice(0, 10))) / 864e5) : 0;
+const ESTADOS = {ok:'OK', verificar:'Verificar', manutencao:'Em manutenção', descartar:'Descartar', fora:'Fora do AV'};
+const ICONE = {'Cabos':'🔌','Adaptadores':'🔀','Energia':'⚡','Ferragens':'🧰','Som e controles':'🎤','Equipamentos instalados':'🖥️'};
+let AV = {itens: [], movs: [], locais: []};
+
+async function api(corpo){
+  if (!HOSPEDADO) return demo(corpo);
+  const r = await fetch('/api/av?t=' + TOKEN, corpo ? {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(corpo)} : {});
+  if (!r.ok) throw new Error((await r.text()) || ('erro ' + r.status));
+  return r.json();
+}
+function urlFoto(f){ return HOSPEDADO ? '/av-fotos/' + encodeURIComponent(f) + '?t=' + TOKEN : (window.AV_FOTOS || 'fotos/') + f; }
+function aviso(msg, erro){ const t = $('#toast'); t.textContent = msg; t.className = 'toast on' + (erro ? ' erro' : ''); clearTimeout(aviso._t); aviso._t = setTimeout(() => t.className = 'toast', erro ? 6000 : 3000); }
+async function mexer(corpo, msg){ try { AV = await api(corpo); desenhar(); if (msg) aviso(msg); return true; } catch(e){ aviso('Não deu: ' + e.message, true); return false; } }
+
+// busca que tolera acento, maiúscula, "18m" x "18 m", e erros pequenos de digitação
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/(\d),(\d)/g, '$1.$2').replace(/(\d)\s+(m|mm)\b/g, '$1$2');
+function lev1(a, b){ // distância de edição até 1 (para palavras de 4+ letras)
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, d = 0;
+  while (i < a.length && j < b.length){ if (a[i] === b[j]){ i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+  return d + (a.length - i) + (b.length - j) <= 1;
+}
+function textoItem(it){ return norm([it.codigo, it.nome, it.grupo, it.sub, it.detalhes, it.marca, it.cor, it.comp, it.local, it.obs, it.alerta, it.comQuem, ESTADOS[it.estado]].join(' ')); }
+function bate(it, q){
+  if (!q) return true;
+  const txt = textoItem(it), pal = txt.split(/[^a-z0-9.]+/);
+  return norm(q).split(/\s+/).filter(Boolean).every(t => txt.includes(t) || (t.length >= 4 && pal.some(p => lev1(p, t))));
+}
+const temAlerta = it => it.estado !== 'ok' || !!it.alerta;
+function fotoMini(it, cls){ return it.fotos && it.fotos.length ? '<img src="' + esc(urlFoto(it.fotos[0])) + '" alt="" loading="lazy">' : '<div class="semfoto">' + (ICONE[it.grupo] || '📦') + '</div>'; }
+function tagsItem(it){
+  let t = '<span class="tag ' + it.estado + '">' + ESTADOS[it.estado] + '</span>';
+  if (it.comQuem) t += '<span class="tag com">com ' + esc(it.comQuem) + '</span>';
+  return t;
+}
+
+function desenhar(){
+  const I = AV.itens;
+  const com = I.filter(i => i.comQuem), al = I.filter(temAlerta);
+  const inst = I.filter(i => /^instalad/i.test(i.local)), guard = I.filter(i => !/^instalad/i.test(i.local) && !i.comQuem);
+  $('#resumoTopo').textContent = I.length + ' itens · ' + inst.length + ' instalados · ' + guard.length + ' guardados · ' + com.length + ' com alguém · ' + al.length + ' com alerta';
+  $('#cInv').textContent = I.length; $('#cCom').hidden = !com.length; $('#cCom').textContent = com.length; $('#cCom').className = 'cont' + (com.length ? ' al' : '');
+  // listas para completar
+  const locais = Array.from(new Set((AV.locais || []).concat(I.map(i => i.local)).filter(Boolean)));
+  $('#dlLocais').innerHTML = locais.map(l => '<option value="' + esc(l) + '">').join('');
+  $('#dlPessoas').innerHTML = Array.from(new Set(AV.movs.map(m => m.quem).filter(Boolean))).sort().map(l => '<option value="' + esc(l) + '">').join('');
+  $('#dlGrupos').innerHTML = Array.from(new Set(I.map(i => i.grupo).filter(Boolean))).sort().map(l => '<option value="' + esc(l) + '">').join('');
+  $('#dlSubs').innerHTML = Array.from(new Set(I.map(i => i.sub).filter(Boolean))).sort().map(l => '<option value="' + esc(l) + '">').join('');
+  desenharGeral(I, com, al, inst, guard, locais); desenharInventario(locais); desenharLugares(locais); desenharMovs();
+}
+function desenharGeral(I, com, al, inst, guard){
+  const cabos = I.filter(i => i.grupo === 'Cabos');
+  const kpi = (r, v, d, f) => '<button class="kpi" type="button" data-ir="' + f + '"><div class="r">' + r + '</div><div class="v">' + v + '</div><div class="d">' + d + '</div></button>';
+  $('#kpis').innerHTML = kpi('Itens cadastrados', I.length, 'equipamentos, cabos e acessórios', 'inventario|||') +
+    kpi('Instalados', inst.length, 'funcionando no balcão e no salão', 'inventario||instalado|') +
+    kpi('Guardados', guard.length, 'no estoque e nas caixas', 'lugares') +
+    kpi('Cabos', cabos.length, 'áudio, vídeo, rede e USB', 'inventario|Cabos||') +
+    kpi('Com alguém', com.length, com.length ? 'mais antigo: ' + Math.max(...com.map(i => dias(i.desde))) + ' dias' : 'tudo no lugar', 'movs') +
+    kpi('Com alerta', al.length, 'verificar, consertar ou descartar', 'inventario|||atencao');
+  const lista = (arr, sub) => arr.length ? arr.map(it => '<div class="linha-al" data-item="' + esc(it.id) + '">' + fotoMini(it) + '<div><div class="t">' + esc(it.codigo ? it.codigo + ' · ' : '') + esc(it.nome) + '</div><div class="s">' + sub(it) + '</div></div></div>').join('') : '<div class="s" style="color:var(--fraco)">Nada aqui. 👍</div>';
+  const ordemEst = {descartar:0, manutencao:1, verificar:2, fora:3, ok:4};
+  const atencao = I.filter(i => temAlerta(i) || (i.comQuem && dias(i.desde) > 7)).sort((a, b) => (ordemEst[a.estado] - ordemEst[b.estado]));
+  $('#atencao').innerHTML = lista(atencao.slice(0, 12), it => '<span class="tag ' + it.estado + '">' + ESTADOS[it.estado] + '</span> ' + esc(it.comQuem && dias(it.desde) > 7 ? 'com ' + it.comQuem + ' há ' + dias(it.desde) + ' dias. ' : '') + esc(it.alerta || it.obs || '')) +
+    (atencao.length > 12 ? '<div class="s" style="margin-top:6px"><button class="btn sec peq" data-ir="inventario|||atencao">Ver todos (' + atencao.length + ')</button></div>' : '');
+  $('#comAlguem').innerHTML = lista(com.sort((a, b) => dias(b.desde) - dias(a.desde)), it => 'com <b>' + esc(it.comQuem) + '</b> desde ' + dataBR(it.desde) + ' (' + dias(it.desde) + ' dias)' + (it.motivo ? ' · ' + esc(it.motivo) : ''));
+  const barras = (el, cont, f) => { const e = Object.entries(cont).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...e.map(x => x[1]));
+    $(el).innerHTML = e.map(([k, v]) => '<div class="b" data-ir="' + f(k) + '"><span>' + esc(k) + '</span><div class="trilho"><div style="width:' + (v / mx * 100) + '%"></div></div><span>' + v + '</span></div>').join(''); };
+  const cg = {}; I.forEach(i => cg[i.grupo || 'Outros'] = (cg[i.grupo || 'Outros'] || 0) + 1);
+  const cl = {}; I.forEach(i => { const k = i.comQuem ? 'Com alguém' : (i.local || '—'); cl[k] = (cl[k] || 0) + 1; });
+  barras('#porGrupo', cg, k => 'inventario|' + k + '||'); barras('#porLugar', cl, k => k === 'Com alguém' ? 'movs' : 'inventario||' + k + '|');
+}
+function desenharInventario(locais){
+  const fg = $('#fGrupo'), fl = $('#fLugar'), vg = fg.value, vl = fl.value;
+  const grupos = Array.from(new Set(AV.itens.map(i => i.grupo || 'Outros')));
+  fg.innerHTML = '<option value="">Todos os tipos</option>' + grupos.map(g => '<option>' + esc(g) + '</option>').join(''); fg.value = grupos.includes(vg) ? vg : '';
+  fl.innerHTML = '<option value="">Todos os lugares</option><option value="instalado">Instalados (qualquer)</option><option value="guardado">Guardados (estoque e caixas)</option>' + locais.map(l => '<option>' + esc(l) + '</option>').join('');
+  fl.value = vl && (['instalado', 'guardado'].includes(vl) || locais.includes(vl)) ? vl : '';
+  const q = $('#busca').value.trim(), fe = $('#fEstado').value;
+  const lst = AV.itens.filter(it => bate(it, q) && (!fg.value || (it.grupo || 'Outros') === fg.value) &&
+    (!fl.value || (fl.value === 'instalado' ? /^instalad/i.test(it.local) : fl.value === 'guardado' ? (!/^instalad/i.test(it.local) && !it.comQuem) : it.local === fl.value)) &&
+    (!fe || (fe === 'atencao' ? temAlerta(it) : fe === 'com' ? !!it.comQuem : it.estado === fe)));
+  if (!lst.length){ $('#inventario').innerHTML = '<div class="vazio">Nada encontrado. Tente outra palavra ou limpe os filtros.</div>'; return; }
+  const porG = {}; lst.forEach(it => { const g = it.grupo || 'Outros', s = it.sub || ''; ((porG[g] = porG[g] || {})[s] = porG[g][s] || []).push(it); });
+  const ordemG = ['Equipamentos instalados', 'Som e controles', 'Cabos', 'Adaptadores', 'Energia', 'Ferragens'];
+  $('#inventario').innerHTML = Object.keys(porG).sort((a, b) => (ordemG.indexOf(a) + 99) % 99 - (ordemG.indexOf(b) + 99) % 99 || a.localeCompare(b)).map(g =>
+    '<div class="grupo-cab"><h3>' + (ICONE[g] || '📦') + ' ' + esc(g) + '</h3><span>' + Object.values(porG[g]).flat().length + '</span></div>' +
+    Object.keys(porG[g]).sort().map(s => (s ? '<div style="font-size:12.5px;color:var(--fraco);margin:8px 0 6px;font-weight:700">' + esc(s) + '</div>' : '') +
+      '<div class="grade">' + porG[g][s].sort((a, b) => (a.codigo || '').localeCompare(b.codigo || '', 'pt', {numeric: true})).map(cardItem).join('') + '</div>').join('')).join('');
+}
+function cardItem(it){
+  return '<button class="item" type="button" data-item="' + esc(it.id) + '"><div class="ft">' + (it.fotos && it.fotos.length ? '<img src="' + esc(urlFoto(it.fotos[0])) + '" alt="" loading="lazy">' : (ICONE[it.grupo] || '📦')) +
+    (it.codigo ? '<span class="cod">' + esc(it.codigo) + '</span>' : '') + '</div><div class="corpo"><div class="nm">' + esc(it.nome) + (it.qtd > 1 ? ' <span style="color:var(--fraco)">×' + it.qtd + '</span>' : '') + '</div>' +
+    '<div class="dt">' + esc([it.comp, it.detalhes].filter(Boolean).join(' · ')) + '</div><div class="dt">📍 ' + esc(it.local || '—') + '</div><div class="tags">' + tagsItem(it) + '</div></div></button>';
+}
+function desenharLugares(locais){
+  const por = {}; AV.itens.forEach(it => { const k = it.comQuem ? '🙋 Com alguém' : (it.local || '—'); (por[k] = por[k] || []).push(it); });
+  const ordem = k => /^caixa/i.test(k) ? 0 : /^estoque/i.test(k) ? 1 : /^instalad/i.test(k) ? 2 : 3;
+  $('#lugares').innerHTML = Object.keys(por).sort((a, b) => ordem(a) - ordem(b) || a.localeCompare(b, 'pt', {numeric: true})).map(k =>
+    '<div class="bloco caixa"><h3><span>' + (/^caixa/i.test(k) ? '🗃️ ' : /^instalad/i.test(k) ? '🔧 ' : /^estoque/i.test(k) ? '📦 ' : '📍 ') + esc(k) + '</span><span style="color:var(--fraco);font-weight:600">' + por[k].length + '</span></h3><div class="mini">' +
+    por[k].sort((a, b) => (a.codigo || '').localeCompare(b.codigo || '', 'pt', {numeric: true})).map(it => '<button type="button" data-item="' + esc(it.id) + '" title="' + esc(it.nome) + '">' + fotoMini(it) + '<span>' + esc((it.codigo ? it.codigo + ' ' : '') + it.nome) + '</span>' + (temAlerta(it) ? ' ⚠️' : '') + '</button>').join('') + '</div></div>').join('');
+}
+function desenharMovs(){
+  const com = AV.itens.filter(i => i.comQuem).sort((a, b) => dias(b.desde) - dias(a.desde));
+  $('#movsCom').innerHTML = com.length ? '<table class="tab"><thead><tr><th>Item</th><th>Com quem</th><th>Desde</th><th>Motivo</th><th></th></tr></thead><tbody>' +
+    com.map(it => '<tr><td>' + esc((it.codigo ? it.codigo + ' · ' : '') + it.nome) + '</td><td><b>' + esc(it.comQuem) + '</b></td><td>' + dataBR(it.desde) + ' <span style="color:' + (dias(it.desde) > 7 ? 'var(--aviso)' : 'var(--fraco)') + '">(' + dias(it.desde) + ' dias)</span></td><td>' + esc(it.motivo || '') + '</td><td><button class="btn ouro peq" data-devolver="' + esc(it.id) + '">↩️ Devolver</button></td></tr>').join('') + '</tbody></table>'
+    : '<div class="vazio">Tudo no lugar. Nenhum item está com alguém.</div>';
+  const q = norm($('#buscaMov').value), ft = $('#fTipoMov').value;
+  const ms = AV.movs.filter(m => (!ft || m.tipo === ft) && (!q || norm([m.nome, m.quem, m.motivo, m.de, m.para, m.tipo].join(' ')).includes(q))).sort((a, b) => (b.data + b.criado).localeCompare(a.data + a.criado)).slice(0, 300);
+  const cor = {Retirada:'com', 'Devolução':'ok', 'Mudança de lugar':'', 'Manutenção':'manutencao', Baixa:'descartar', Cadastro:'', 'Edição':''};
+  $('#movsHist').innerHTML = ms.length ? '<table class="tab"><thead><tr><th>Data</th><th>Tipo</th><th>Item</th><th>Quem</th><th>De → para</th><th>Motivo</th><th></th></tr></thead><tbody>' +
+    ms.map(m => '<tr><td>' + dataBR(m.data) + '</td><td><span class="tag ' + (cor[m.tipo] || '') + '">' + esc(m.tipo) + '</span></td><td>' + esc(m.nome) + '</td><td>' + esc(m.quem || '') + '</td><td>' + esc([m.de, m.para].filter(Boolean).join(' → ')) + '</td><td>' + esc(m.motivo || '') + '</td><td><button class="btn sec peq" data-apagar-mov="' + esc(m.id) + '" aria-label="Apagar este registro">🗑</button></td></tr>').join('') + '</tbody></table>'
+    : '<div class="vazio">Nenhuma movimentação ainda. Elas aparecem quando alguém retira, devolve ou muda um item de lugar.</div>';
+}
+
+// ---------------- janela do item ----------------
+let ATUAL = null, FOTO_SEL = 0, ACAO = '';
+function abrirItem(id){
+  ATUAL = id ? JSON.parse(JSON.stringify(AV.itens.find(i => i.id === id) || null)) : {id:'', codigo:'', nome:'', grupo:'', sub:'', detalhes:'', marca:'', cor:'', comp:'', qtd:1, local:'Estoque (solto)', estado:'ok', alerta:'', obs:'', fotos:[]};
+  if (!ATUAL) return;
+  FOTO_SEL = 0; ACAO = ''; desenharItem(); $('#md').hidden = false;
+}
+function desenharItem(){
+  const it = ATUAL, novo = !it.id;
+  $('#mdTitulo').textContent = novo ? '＋ Novo item' : (it.codigo ? it.codigo + ' · ' : '') + it.nome;
+  const f = it.fotos || [];
+  $('#mdFoto').innerHTML = f.length ? '<img src="' + esc(urlFoto(f[FOTO_SEL] || f[0])) + '" alt="Foto do item">' : (ICONE[it.grupo] || '📷');
+  $('#mdFotos').innerHTML = f.length > 1 ? f.map((x, i) => '<img src="' + esc(urlFoto(x)) + '" data-foto-i="' + i + '" class="' + (i === FOTO_SEL ? 'sel' : '') + '" alt="">').join('') : '';
+  $('#mdArquivo').parentElement.hidden = novo; $('#mdTirarFoto').hidden = novo || !f.length;
+  const c = (k, rot, extra, cls) => '<label class="' + (cls || '') + '">' + rot + '<input class="campo" data-campo="' + k + '" value="' + esc(it[k] == null ? '' : it[k]) + '" ' + (extra || '') + '></label>';
+  let h = '';
+  if (it.comQuem) h += '<div class="aviso-item com">🙋 Está com <b>' + esc(it.comQuem) + '</b> desde ' + dataBR(it.desde) + ' (' + dias(it.desde) + ' dias)' + (it.motivo ? ' · ' + esc(it.motivo) : '') + '</div>';
+  if (it.alerta) h += '<div class="aviso-item">⚠️ ' + esc(it.alerta) + '</div>';
+  h += c('nome', 'Nome', 'placeholder="ex.: Cabo XLR macho-fêmea"', 'inteiro') + c('codigo', 'Código / etiqueta', 'placeholder="ex.: C42"') + c('qtd', 'Quantidade', 'type="number" min="1" step="1"') +
+    c('grupo', 'Tipo', 'list="dlGrupos" placeholder="ex.: Cabos"') + c('sub', 'Subtipo', 'list="dlSubs" placeholder="ex.: Áudio"') +
+    c('detalhes', 'Pontas / detalhes', 'placeholder="ex.: XLR macho ↔ XLR fêmea"', 'inteiro') + c('comp', 'Comprimento', 'placeholder="ex.: 5 m"') + c('cor', 'Cor') + c('marca', 'Marca / modelo', '', 'inteiro') +
+    c('local', 'Onde está', 'list="dlLocais" placeholder="ex.: Caixa 3 (maleta Vokal)"', 'inteiro') +
+    '<label>Situação<select class="campo" data-campo="estado">' + Object.entries(ESTADOS).map(([k, v]) => '<option value="' + k + '"' + (it.estado === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>' +
+    c('alerta', 'Alerta (o que precisa fazer)', 'placeholder="ex.: testar antes de usar"') +
+    '<label class="inteiro">Observações<textarea class="campo" data-campo="obs">' + esc(it.obs || '') + '</textarea></label>';
+  if (ACAO) h += painelAcao();
+  if (!novo){
+    const hs = AV.movs.filter(m => m.item === it.id).sort((a, b) => (b.data + b.criado).localeCompare(a.data + a.criado)).slice(0, 12);
+    if (hs.length) h += '<div class="hist"><b>Histórico deste item</b><ul style="margin:4px 0 0;padding-left:18px">' + hs.map(m => '<li>' + dataBR(m.data) + ' · <b>' + esc(m.tipo) + '</b>' + (m.quem ? ' · ' + esc(m.quem) : '') + (m.de || m.para ? ' · ' + esc([m.de, m.para].filter(Boolean).join(' → ')) : '') + (m.motivo ? ' · ' + esc(m.motivo) : '') + '</li>').join('') + '</ul></div>';
+  }
+  $('#mdForm').innerHTML = h;
+  $('#mdAcoes').innerHTML = novo ? '<span class="esp"></span><button class="btn sec" data-md="fechar">Cancelar</button><button class="btn ouro" data-md="salvar">Cadastrar</button>'
+    : (it.comQuem ? '<button class="btn ouro" data-md="acao:devolver">↩️ Devolver</button>' : '<button class="btn" data-md="acao:retirar">🙋 Retirar / emprestar</button>') +
+      '<button class="btn sec" data-md="acao:manutencao">🔧 Manutenção</button><button class="btn sec" data-md="acao:baixa">🗑️ Dar baixa</button>' +
+      '<span class="esp"></span><button class="btn verm peq" data-md="apagar">Apagar</button><button class="btn ouro" data-md="salvar">💾 Salvar</button>';
+}
+function painelAcao(){
+  const t = {retirar:['🙋 Retirar / emprestar', 'Quem levou? *', 'Para quê / para onde', 'Registrar retirada'],
+    devolver:['↩️ Devolver', '', 'Obs. (como voltou)', 'Registrar devolução'],
+    manutencao:['🔧 Mandar para manutenção', 'Com quem / onde', 'O que tem de errado', 'Registrar manutenção'],
+    baixa:['🗑️ Dar baixa (descartar)', 'Quem decidiu', 'Por quê', 'Dar baixa']}[ACAO];
+  return '<div class="painel-acao"><h4>' + t[0] + '</h4>' +
+    (ACAO === 'devolver' ? '<label>Guardar onde<input class="campo" id="acLocal" list="dlLocais" value="' + esc(ATUAL.local) + '"></label>' : '<label>' + t[1] + '<input class="campo" id="acQuem" list="dlPessoas" placeholder="nome e sobrenome"></label>') +
+    '<label>Data<input class="campo" id="acData" type="date" value="' + hojeISO() + '"></label><label style="grid-column:1/-1">' + t[2] + '<input class="campo" id="acMotivo"></label>' +
+    '<div class="bt"><button class="btn sec" data-md="acao:">Cancelar</button><button class="btn ouro" data-md="confirmar">' + t[3] + '</button></div></div>';
+}
+function lerForm(){ document.querySelectorAll('#mdForm [data-campo]').forEach(el => ATUAL[el.dataset.campo] = el.dataset.campo === 'qtd' ? (+el.value || 1) : el.value.trim()); }
+function fecharItem(){ $('#md').hidden = true; ATUAL = null; }
+async function acaoMd(a){
+  if (a === 'fechar') return fecharItem();
+  if (a.startsWith('acao:')){ lerForm(); ACAO = a.slice(5); desenharItem(); const q = $('#acQuem') || $('#acLocal'); if (q) q.focus(); return; }
+  if (a === 'salvar'){
+    lerForm(); if (!ATUAL.nome){ aviso('Escreva o nome do item.', true); return; }
+    const {fotos, comQuem, desde, motivo, criado, alterado, ...item} = ATUAL;
+    if (await mexer({acao:'salvar', item}, ATUAL.id ? 'Salvo ✔' : 'Item cadastrado ✔')){
+      if (!ATUAL.id){ const n = AV.itens[AV.itens.length - 1]; ATUAL = JSON.parse(JSON.stringify(n)); desenharItem(); aviso('Cadastrado ✔ Agora você pode adicionar a foto.'); } else fecharItem();
+    }
+    return;
+  }
+  if (a === 'confirmar'){
+    const quem = $('#acQuem') ? $('#acQuem').value.trim() : '';
+    if (ACAO === 'retirar' && !quem){ aviso('Escreva quem levou.', true); $('#acQuem').focus(); return; }
+    const corpo = {acao: ACAO === 'retirar' ? 'retirar' : ACAO === 'devolver' ? 'devolver' : ACAO, id: ATUAL.id, quem, data: $('#acData').value, motivo: $('#acMotivo').value.trim(), local: $('#acLocal') ? $('#acLocal').value.trim() : ''};
+    const msg = {retirar:'Retirada registrada ✔', devolver:'Devolução registrada ✔', manutencao:'Manutenção registrada ✔', baixa:'Baixa registrada ✔'}[ACAO];
+    if (await mexer(corpo, msg)) fecharItem();
+    return;
+  }
+  if (a === 'apagar'){ if (confirm('Apagar "' + ATUAL.nome + '" do cadastro? O histórico de movimentações continua.')) { if (await mexer({acao:'apagar', id: ATUAL.id}, 'Item apagado')) fecharItem(); } }
+}
+// foto: reduz no próprio navegador (até 1400 px) e manda em JPG
+function lerFoto(arq){
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(arq);
+    img.onload = () => { const s = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.85)); };
+    img.onerror = () => rej(new Error('não consegui abrir a imagem')); img.src = url;
+  });
+}
+$('#mdArquivo').addEventListener('change', async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f || !ATUAL || !ATUAL.id) return;
+  try { const dados = await lerFoto(f); if (await mexer({acao:'foto', id: ATUAL.id, dados}, 'Foto adicionada ✔')){ const n = AV.itens.find(i => i.id === ATUAL.id); ATUAL.fotos = n.fotos; FOTO_SEL = 0; desenharItem(); } }
+  catch(e){ aviso(e.message, true); }
+});
+
+// exportar
+function exportarCsv(){
+  const cols = [['codigo','Código'],['nome','Nome'],['grupo','Tipo'],['sub','Subtipo'],['detalhes','Pontas / detalhes'],['comp','Comprimento'],['cor','Cor'],['marca','Marca / modelo'],['qtd','Qtd.'],['local','Onde está'],['estado','Situação'],['comQuem','Com quem'],['desde','Desde'],['alerta','Alerta'],['obs','Obs.']];
+  const linhas = [cols.map(c => c[1])].concat(AV.itens.map(it => cols.map(([k]) => k === 'estado' ? ESTADOS[it.estado] : k === 'desde' ? dataBR(it.desde) : String(it[k] == null ? '' : it[k]))));
+  const csv = '﻿' + linhas.map(l => l.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); a.download = 'audiovisual-inventario.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// navegação
+function abrirAba(n){ document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.aba === n)); document.querySelectorAll('.pagina').forEach(p => p.classList.toggle('ativa', p.id === 'pg-' + n)); $('main').scrollTop = 0; }
+function irPara(f){
+  const [aba, g, l, e] = f.split('|'); abrirAba(aba);
+  if (aba === 'inventario'){ $('#busca').value = ''; desenharInventario(Array.from(new Set((AV.locais || []).concat(AV.itens.map(i => i.local)).filter(Boolean)))); $('#fGrupo').value = g || ''; $('#fLugar').value = l || ''; $('#fEstado').value = e || ''; desenharInventario(Array.from(new Set((AV.locais || []).concat(AV.itens.map(i => i.local)).filter(Boolean)))); }
+}
+document.addEventListener('click', async ev => {
+  const t = ev.target.closest('button,[data-item],[data-ir],[data-foto-i]'); if (!t) return;
+  if (t.dataset.aba){ abrirAba(t.dataset.aba); return; }
+  if (t.dataset.ir){ irPara(t.dataset.ir); return; }
+  if (t.dataset.item){ abrirItem(t.dataset.item); return; }
+  if (t.dataset.fotoI != null){ FOTO_SEL = +t.dataset.fotoI; desenharItem(); return; }
+  if (t.dataset.md){ acaoMd(t.dataset.md); return; }
+  if (t.dataset.devolver){ abrirItem(t.dataset.devolver); acaoMd('acao:devolver'); return; }
+  if (t.dataset.apagarMov){ if (confirm('Apagar este registro do histórico?')) mexer({acao:'apagarMov', id: t.dataset.apagarMov}, 'Registro apagado'); return; }
+  switch (t.id){
+    case 'btNovo': abrirItem(''); break;
+    case 'btCsv': exportarCsv(); break;
+    case 'mdFechar': fecharItem(); break;
+    case 'mdTirarFoto': { const f = ATUAL.fotos[FOTO_SEL]; if (f && confirm('Tirar esta foto do item?')){ if (await mexer({acao:'tirarFoto', id: ATUAL.id, foto: f}, 'Foto removida')){ ATUAL.fotos = AV.itens.find(i => i.id === ATUAL.id).fotos; FOTO_SEL = 0; desenharItem(); } } break; }
+  }
+});
+$('#md').addEventListener('click', ev => { if (ev.target.id === 'md') fecharItem(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#md').hidden) fecharItem(); });
+let tB; ['busca', 'buscaMov'].forEach(id => $('#' + id).addEventListener('input', () => { clearTimeout(tB); tB = setTimeout(() => id === 'busca' ? desenharInventario(Array.from(new Set((AV.locais || []).concat(AV.itens.map(i => i.local)).filter(Boolean)))) : desenharMovs(), 150); }));
+['fGrupo', 'fLugar', 'fEstado'].forEach(id => $('#' + id).addEventListener('change', () => desenharInventario(Array.from(new Set((AV.locais || []).concat(AV.itens.map(i => i.local)).filter(Boolean))))));
+$('#fTipoMov').addEventListener('change', desenharMovs);
+
+// prévia sem o painel: dados em memória
+function demo(corpo){
+  const D = window.DEMO_AV; if (!corpo) return Promise.resolve(JSON.parse(JSON.stringify(D)));
+  const agora = '2026-12-12 17:40', hoje = hojeISO(), achar = id => D.itens.find(i => i.id === id), novoId = () => 'n' + Date.now();
+  const reg = (it, tipo, quem, de, para, motivo, data) => D.movs.push({id: novoId() + Math.random(), data: data || hoje, item: it.id, nome: ((it.codigo || '') + ' ' + it.nome).trim(), tipo, quem: quem || '', de: de || '', para: para || '', motivo: motivo || '', criado: agora});
+  const c = corpo;
+  if (c.acao === 'salvar'){ const m = c.item; if (m.id){ const it = achar(m.id); if (it.local !== m.local) reg(m, 'Mudança de lugar', '', it.local, m.local); Object.assign(it, m, {alterado: agora}); } else { const it = Object.assign({}, m, {id: novoId(), fotos: [], comQuem:'', desde:'', motivo:'', criado: agora}); D.itens.push(it); reg(it, 'Cadastro', '', '', it.local); } }
+  else if (c.acao === 'retirar'){ const it = achar(c.id); it.comQuem = c.quem; it.desde = c.data || hoje; it.motivo = c.motivo; reg(it, 'Retirada', c.quem, it.local, c.quem, c.motivo, c.data); }
+  else if (c.acao === 'devolver'){ const it = achar(c.id); reg(it, 'Devolução', it.comQuem, it.comQuem, c.local || it.local, c.motivo, c.data); it.comQuem = ''; it.desde = ''; it.motivo = ''; it.local = c.local || it.local; }
+  else if (c.acao === 'manutencao'){ const it = achar(c.id); it.estado = 'manutencao'; reg(it, 'Manutenção', c.quem, it.local, c.quem, c.motivo, c.data); }
+  else if (c.acao === 'baixa'){ const it = achar(c.id); it.estado = 'descartar'; reg(it, 'Baixa', c.quem, it.local, '', c.motivo, c.data); }
+  else if (c.acao === 'apagar') D.itens = D.itens.filter(i => i.id !== c.id);
+  else if (c.acao === 'apagarMov') D.movs = D.movs.filter(m => m.id !== c.id);
+  else if (c.acao === 'foto'){ const it = achar(c.id); window.AV_FOTOS_DEMO = window.AV_FOTOS_DEMO || {}; const n = 'demo-' + Date.now() + '.jpg'; window.AV_FOTOS_DEMO[n] = c.dados; it.fotos.unshift(n); }
+  else if (c.acao === 'tirarFoto'){ const it = achar(c.id); it.fotos = it.fotos.filter(f => f !== c.foto); }
+  return Promise.resolve(JSON.parse(JSON.stringify(D)));
+}
+if (!HOSPEDADO){ const u = urlFoto; urlFoto = f => (window.AV_FOTOS_DEMO && window.AV_FOTOS_DEMO[f]) || u(f); }
+
+(async () => {
+  try { AV = await api(); desenhar(); const h = location.hash.slice(1); if (['geral', 'inventario', 'lugares', 'movs'].includes(h)) abrirAba(h); }
+  catch(e){ $('#resumoTopo').textContent = 'Não consegui carregar: ' + e.message; }
+})();
+</script>
+</body>
+</html>

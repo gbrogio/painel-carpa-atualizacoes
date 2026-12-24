@@ -1,0 +1,91 @@
+﻿PAINEL CARPA + SCRIPT DA IMPRENTA
+=================================
+
+COMO INSTALAR (uma vez só)
+Jeito mais fácil: dois cliques em  Instalar-Painel-Carpa.exe
+(ele instala em C:\Painel-Carpa). Se o Windows avisar
+"O Windows protegeu o computador": Mais informações > Executar assim mesmo.
+
+Pelo .zip: extraia para uma pasta fixa (ex.: C:\Painel-Carpa)
+e dê dois cliques em  Instalar.bat
+3. Escolha a pasta onde os estudos serão salvos (ex.: C:\Imprenta).
+4. Pronto: o painel abre no lado direito da tela.
+
+O QUE O INSTALADOR FAZ
+- Cria na área de trabalho os atalhos "Painel Carpa" e "Central de Estudos".
+- Faz o painel abrir sozinho quando o Windows liga.
+- Cria uma tarefa que atualiza os dados a cada 10 minutos, escondida.
+- Ativa os botões "Rodar script agora", "Site + Imprenta" e a engrenagem.
+  Na 1a vez que clicar neles, o Edge pergunta se pode abrir:
+  marque "Sempre permitir" e clique em Abrir.
+Não precisa ser administrador.
+
+O PAINEL
+- Funciona como gadget: sem barra de título e sem botões de fechar,
+  ocupa a altura inteira da tela, cantos arredondados, fora da barra de
+  tarefas e atrás das outras janelas, sobre a área de trabalho.
+  Mover: segure em qualquer lugar (fora de botões) e arraste para o lado.
+  Ele lembra a posição. Abrir de novo: atalho "Painel Carpa".
+- Aba Estudos: botão "Central de Estudos" (escolher, baixar, imprimir)
+  e Downloads (Aulas, Material de Apoyo, guias) com "Baixar agora".
+- Topo: hora de Brasília e de Cayey, e o que está no ar.
+- Abas: Ao vivo / Satélite / Estudos / Aulas / PC, e a engrenagem (Configurações).
+- Estudos: Imprenta, último estudo do carpa.com e busca no Material de Apoio
+  (Biblioteca Dr. JBP, mensagens e tomos em PDF).
+- Aulas: últimos materiais didáticos das Aulas das Escrituras (PT e ES),
+  com PDF, e atalhos para Cápsulas, Louvores e o YouTube das Aulas.
+- Embaixo: Site + Imprenta, YouTube oficial, YouTube PT-BR.
+- A programação e o último estudo do carpa.com são lidos pelo
+  Edge escondido; se a Carpa mudar o site, essas partes podem
+  parar de atualizar (o resto continua funcionando).
+
+CENTRAL DE ESTUDOS (atalho "Central de Estudos" ou botão amarelo
+na aba Estudos do painel)
+- Para baixar: a lista de tudo o que existe na Imprenta (PT e ES).
+  Marque os que quer e clique em "Baixar selecionados". O que já foi
+  baixado sai desta lista e vai para "Baixados". Filtros por idioma,
+  seção, "só novos" e busca. "Atualizar lista" busca os novos (o painel
+  também confere sozinho 1x por hora).
+- Chave "Baixar tudo automaticamente": volta ao jeito antigo (tudo).
+- Baixados: cada livro com os botões Imprimir e Abrir pasta.
+- Imprimir: escolha o livro e o formato (Argolado, Livreto/booklet,
+  Tomo, Carta, Tabloide). A Central monta o roteiro na ordem certa:
+  separar material > CAPA no papel fotográfico 230g (com as
+  configurações da impressora explicadas) > trocar o papel > teste de
+  frente e verso > MIOLO em partes > acabamento. Cada botão já manda
+  para a impressora com frente e verso, papel e escala certos.
+  Calcula folhas, papel fotográfico e o tamanho da espiral.
+- Guia de impressão: explicação completa (também no arquivo
+  guia-impressao.html) e solução de problemas.
+- A impressão usa o SumatraPDF (livre, GPLv3), que vem junto.
+
+O SCRIPT DE DOWNLOAD
+- Imprenta: baixa os estudos escolhidos na Central (ou tudo, se a chave
+  "Baixar tudo automaticamente" estiver ligada), em PT-BR e ES,
+  separados por pastas. Já baixados são pulados.
+- Aulas das Escrituras: todos os materiais didáticos das crianças
+  (PDF + capa), em PT-BR e ES, uma pasta por módulo.
+- Material de Apoyo (WMB): os livros (Tomos) e as mensagens da
+  Biblioteca Dr. JBP, com o PDF da Biblioteca e o da Publicación oficial.
+  São mais de 1.200 itens: a primeira vez demora e ocupa bastante espaço.
+- Centro do Reino de Paz e Justiça: os guias de emergência (apito,
+  terremotos, tsunamis, vulcões, inundações, emergência nuclear...),
+  módulos civis e institucionais, trípticos e stickers, em PT-BR e ES,
+  separados por categoria e tema.
+- Essas partes usam um Edge escondido para ler os sites.
+- Dá para ligar/desligar cada parte em Configurações > Geral.
+- Confere o espaço em disco antes de começar.
+- Pode rodar pelo atalho, pelo botão do painel ou pelo Baixar-Imprenta.bat.
+
+PARA REMOVER
+- Dois cliques em Desinstalar.bat (os estudos baixados não são apagados).
+
+CONFIGURAÇÕES (engrenagem no painel, ou configuracoes.ps1)
+- Geral: pasta dos estudos, idiomas (PT/ES), o que baixar
+  (estudos, livros, material, hinário, WMB, temáticos) e imagem de capa.
+- Painel: largura, de quantos em quantos minutos atualiza,
+  limite do aviso de disco cheio, abrir quando o Windows liga.
+- Links: site, Imprenta, YouTube oficial, YouTube PT-BR, rádio,
+  Aulas das Escrituras, YouTube das Aulas e Material de Apoio.
+- Satélite: frequência, SR, LNB, skew, azimute, elevação, local...
+Tudo fica salvo em config.json, nesta pasta.

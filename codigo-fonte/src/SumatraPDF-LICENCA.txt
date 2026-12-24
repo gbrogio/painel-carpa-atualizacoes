@@ -1,0 +1,13 @@
+﻿SumatraPDF 3.4.6 (SumatraPDF.exe)
+---------------------------------
+O Painel Carpa usa o SumatraPDF para mandar os PDFs para a impressora
+com as configurações certas (frente e verso, papel, escala, páginas).
+
+SumatraPDF é software livre, distribuído sob a licença GNU GPL v3.
+Site e código-fonte: https://www.sumatrapdfreader.org
+                     https://github.com/sumatrapdfreader/sumatrapdf
+Texto da licença:    https://www.gnu.org/licenses/gpl-3.0.html
+
+O executável incluído veio do pacote pdf-to-printer 5.8.1 (npm), que
+redistribui a versão portátil 32 bits do SumatraPDF 3.4.6.
+SHA-256: 0b359fe7df53dada3ab823d7735ca048232ec05f0d14120938c7b020cb051b16

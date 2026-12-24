@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel Carpa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --fundo:#0a121e; --card:#13233a; --card2:#0f1a29; --linha:rgba(255,255,255,.09);
+    --texto:#f2f5f9; --suave:#b7c3d3; --fraco:#9fb0c6; --ouro:#ffd27a; --azul:#1f4e9c; --verm:#c8102e;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;height:100%;background:var(--fundo);color:var(--texto);font-family:"Segoe UI",system-ui,sans-serif;font-size:13px;overflow:hidden}
+  a{color:inherit}
+  .app{display:flex;flex-direction:column;height:100vh}
+  /* gadget: borda suave e cantos */
+  body.hospedado .app{border-radius:14px;overflow:hidden;height:100vh;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+  body.hospedado{user-select:none;-webkit-user-select:none}
+  body.hospedado input{user-select:text;-webkit-user-select:text}
+  body.arrastando,body.arrastando *{cursor:grabbing !important}
+  .chave{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;font-size:12px}
+  .chave input{appearance:none;-webkit-appearance:none;width:36px;height:20px;border-radius:10px;background:#2a3d57;position:relative;cursor:pointer;flex:none;transition:background .15s}
+  .chave input::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:7px;background:#c9d4e2;transition:left .15s,background .15s}
+  .chave input:checked{background:var(--azul)}
+  .chave input:checked::after{left:19px;background:#fff}
+  .chave input:disabled{opacity:.6;cursor:default}
+  .chave input:focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){.chave input,.chave input::after{transition:none}}
+  /* barras de rolagem no tema */
+  *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+  ::-webkit-scrollbar-thumb:hover{background:rgba(255,210,122,.75);background-clip:padding-box;border:2px solid transparent}
+  ::-webkit-scrollbar-corner{background:transparent}
+  ::-webkit-scrollbar-button{display:none;height:0;width:0}
+  .relogios{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--linha)}
+  .relogio{background:var(--card2);padding:8px 12px;display:flex;align-items:center;gap:8px}
+  .relogio b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+  .relogio span{font-size:11px;color:var(--fraco)}
+  .noar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--linha)}
+  .ponto{width:8px;height:8px;border-radius:4px;background:#ff4d3d;flex:none}
+  .noar .t{flex:1;min-width:0;display:flex;flex-direction:column}
+  .noar .rot{font-size:10px;font-weight:700;letter-spacing:.4px;color:#ff9d92}
+  .noar .tit{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .noar .prox{font-size:11px;color:var(--ouro);font-weight:600;white-space:nowrap}
+  .abas{display:grid;grid-template-columns:repeat(5,1fr) 40px;background:#0b1420;border-bottom:1px solid var(--linha)}
+  .aba{min-height:44px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--fraco);font:600 11.5px "Segoe UI",sans-serif;padding:0 2px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+  .aba[aria-selected="true"]{color:#fff;border-bottom-color:var(--azul)}
+  .verpill{align-self:center;margin-left:6px;flex:none;border:1px solid var(--linha);background:rgba(255,255,255,.06);color:var(--fraco);border-radius:10px;padding:2px 8px;font:600 11px/1.4 inherit;cursor:pointer;white-space:nowrap}
+  .verpill:hover{color:#fff;border-color:rgba(255,255,255,.35)}
+  .verpill.nova{background:#ffd27a;color:#1a1300;border-color:#ffd27a}
+  .engr{min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--fraco);border-left:1px solid var(--linha);text-decoration:none}
+  .engr:hover{color:#fff}
+  .badge{min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--ouro);color:#1a1300;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+  .badge.verm{background:#ff6b5e;color:#2a0603}
+  .conteudo{flex:1;min-height:0;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+  .painel{display:none;flex-direction:column;gap:10px}
+  .painel.ativo{display:flex}
+  .card{background:var(--card);border-radius:8px;padding:10px}
+  .mini{font-size:10px;color:var(--fraco)}
+  .lbl{font-size:10px;color:var(--suave)}
+  .val{font-size:13px;font-weight:600}
+  h3{margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--fraco)}
+  .linha-prog{display:flex;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .linha-prog .h{width:38px;font-size:12px;font-weight:600;color:var(--ouro);font-variant-numeric:tabular-nums}
+  .linha-prog .x{flex:1;min-width:0;display:flex;flex-direction:column}
+  .aovivo{font-size:9px;font-weight:700;color:#fff;background:var(--verm);padding:2px 5px;border-radius:3px}
+  .grade2{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--linha);border-radius:8px;overflow:hidden}
+  .grade2>div{background:var(--card);padding:8px 10px}
+  .grade3{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--linha)}
+  .grade3>div{background:var(--card2);padding:6px 10px}
+  .btn{min-height:44px;border:0;border-radius:6px;background:var(--azul);color:#fff;font:600 13px "Segoe UI",sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;padding:0 10px}
+  .btn.yt{background:#e62117;font-size:11px}
+  .btn.off{background:transparent;border:1px dashed rgba(255,255,255,.25);color:var(--fraco);font-size:11px;flex-direction:column;gap:0;cursor:default}
+  .tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:9px;color:#1a1300;background:var(--ouro)}
+  .tag.ok{background:#7fdc9c;color:#06210f}
+  .tag.ruim{background:#ff6b5e;color:#2a0603}
+  .barra{height:10px;border-radius:5px;background:#24354d;overflow:hidden}
+  .barra>div{height:10px;border-radius:5px}
+  .solar{background:#2a1d08;border:1px solid #6b4a12;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+  .atalhos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 10px;border-top:1px solid rgba(255,255,255,.1);background:#0b1420}
+  .atalho{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:8px;background:#fff;color:#0d2440;text-decoration:none;font-size:10px;font-weight:700}
+  .yt-ico{position:relative;width:38px;height:26px}
+  .yt-ico .flag{position:absolute;right:0;bottom:0;border:1.5px solid #fff;border-radius:2px}
+  .aula{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .aula:last-child{border-bottom:0}
+  .aula .bts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+  .aula .btn{min-height:40px;font-size:12px}
+  .links4{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .links4 a{min-height:44px;border-radius:6px;background:var(--card2);border:1px solid var(--linha);display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:600;text-decoration:none;padding:0 6px}
+  .busca{display:flex;gap:6px}
+  .busca input{flex:1;min-height:44px;border-radius:6px;border:1px solid var(--linha);background:var(--card2);color:var(--texto);font:13px "Segoe UI",sans-serif;padding:0 10px}
+  .so-gadget{display:none}
+  body.hospedado .so-gadget{display:flex}
+  body.hospedado p.so-gadget{display:block}
+  .aviso{font-size:11px;line-height:1.35;color:#ffd0c8;margin:0}
+</style>
+</head>
+<body>
+<div class="app">
+
+
+  <div class="relogios">
+    <div class="relogio">
+      <svg width="16" height="11" viewBox="0 0 30 20" role="img" aria-label="Brasil"><rect width="30" height="20" fill="#009c3b"/><path d="M3 10L15 2L27 10L15 18z" fill="#ffdf00"/><circle cx="15" cy="10" r="5" fill="#002776"/></svg>
+      <b id="hBR">--:--</b><span>Brasília</span>
+    </div>
+    <div class="relogio">
+      <svg width="16" height="11" viewBox="0 0 30 20" role="img" aria-label="Porto Rico"><rect width="30" height="20" fill="#fff"/><rect width="30" height="4" fill="#ed0000"/><rect y="8" width="30" height="4" fill="#ed0000"/><rect y="16" width="30" height="4" fill="#ed0000"/><path d="M0 0L17 10L0 20z" fill="#0050f0"/></svg>
+      <b id="hPR">--:--</b><span>Cayey</span>
+    </div>
+  </div>
+
+  <div class="noar">
+    <span class="ponto"></span>
+    <div class="t"><span class="rot">NO AR</span><span class="tit" id="noarTit">—</span></div>
+    <span class="prox" id="noarProx"></span>
+    <button class="verpill" type="button" id="verPill" title="Versão do painel — clique para procurar atualização" hidden>v?</button>
+  </div>
+
+  <div class="abas" role="tablist">
+    <button class="aba" role="tab" data-aba="aovivo" aria-selected="true">Ao vivo</button>
+    <button class="aba" role="tab" data-aba="satelite" aria-selected="false">Satélite</button>
+    <button class="aba" role="tab" data-aba="estudos" aria-selected="false">Estudos <span class="badge" id="bEstudos" hidden></span></button>
+    <button class="aba" role="tab" data-aba="aulas" aria-selected="false">Aulas</button>
+    <button class="aba" role="tab" data-aba="pc" aria-selected="false">PC <span class="badge" id="bPC" hidden>!</span></button>
+    <a class="engr" href="carpaconfig:abrir" title="Configurações" aria-label="Configurações"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+  </div>
+
+  <div class="conteudo">
+
+    <!-- AO VIVO -->
+    <section class="painel ativo" id="p-aovivo">
+      <div class="card" id="semAgenda" hidden style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+        <span class="val">A programação ainda não chegou</span>
+        <span style="font-size:12px;color:var(--suave);line-height:1.45">O painel lê a programação do carpa.com a cada poucos minutos. Se acabou de instalar, espere 1 ou 2 minutos.</span>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%">
+          <button class="btn" type="button" data-api="atualizar" id="btBuscarAgenda">Buscar agora</button>
+          <a class="btn" href="https://carpa.com/pt/en-vivo" style="background:transparent;border:1px solid rgba(255,255,255,.25);font-size:12px">Ver no site</a>
+        </div>
+      </div>
+      <div class="card" id="cardAtual" style="display:flex;flex-direction:column;gap:4px">
+        <span class="mini" id="atualDesde">—</span>
+        <span style="font-size:15px;font-weight:600;line-height:1.3" id="atualTit">Programação ainda não carregada</span>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:6px;padding-top:8px;border-top:1px solid var(--linha)">
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:46px;height:40px;border-radius:6px;background:var(--card2)">
+            <span style="font-size:16px;font-weight:700;color:var(--ouro);line-height:1" id="cont">–</span><span style="font-size:9px;color:var(--fraco)">min</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:1px;min-width:0">
+            <span class="mini" id="proxInfo">A seguir</span>
+            <span style="font-size:12px;font-weight:600" id="proxTit">—</span>
+          </div>
+        </div>
+      </div>
+      <div id="blocoProg">
+        <h3>PROGRAMAÇÃO</h3>
+        <div id="lista"></div>
+        <p class="mini" style="margin:4px 0 0">Horário de Brasília · fonte: carpa.com › Ao vivo</p>
+      </div>
+      <a class="card" id="lnkRadio" href="https://carpa.com/pt/en-vivo" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;text-decoration:none">
+        <span style="width:44px;height:44px;flex:none;border-radius:22px;background:var(--azul);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="#fff"/></svg></span>
+        <span style="display:flex;flex-direction:column"><span class="val">Rádio em português</span><span style="font-size:11px;color:var(--suave)">Abre o link da rádio (Configurações › Links)</span></span>
+      </a>
+    </section>
+
+    <!-- SATÉLITE -->
+    <section class="painel" id="p-satelite">
+      <div class="grade2">
+        <div><div class="lbl">Satélite</div><div class="val" id="sNome">Amazonas 3 · 61° O</div></div>
+        <div><div class="lbl">Frequência (Banda C)</div><div class="val" id="sFreq">4140 MHz</div><div class="mini">original: <span id="sFreqO">4139,4 MHz</span></div></div>
+        <div><div class="lbl">Symbol Rate · FEC</div><div class="val" id="sSR">4543 · 3/4</div></div>
+        <div><div class="lbl">Polarização</div><div class="val" id="sPol">Horizontal (H)</div></div>
+      </div>
+      <div style="font-size:11px">Áudio PT: <strong style="color:var(--ouro)" id="sAudio">par estéreo 2, canal direito (R)</strong></div>
+      <div class="card" style="display:flex;gap:10px;align-items:center">
+        <svg width="64" height="64" viewBox="0 0 112 112" role="img" aria-label="LNB inclinado no ângulo de skew">
+          <circle cx="56" cy="56" r="48" fill="none" stroke="#3a4f6a" stroke-width="2"/>
+          <circle cx="56" cy="56" r="34" fill="#16263b" stroke="#6f86a6" stroke-width="2"/>
+          <g id="sLnb" transform="rotate(-22 56 56)"><path d="M56 18v76" stroke="#ffd27a" stroke-width="4" stroke-linecap="round"/><circle cx="56" cy="18" r="5" fill="#ffd27a"/></g>
+          <circle cx="56" cy="56" r="10" fill="#0f1a29" stroke="#c9d4e2" stroke-width="2"/>
+        </svg>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;flex:1">
+          <div><div class="lbl">Anel do LNB</div><div class="val" id="sAnel">38</div></div>
+          <div><div class="lbl">Skew</div><div class="val" id="sSkew">≈ 22°</div></div>
+          <div><div class="lbl">Azimute</div><div class="val" id="sAz">336°</div><div class="mini">bússola <span id="sBus">≈ 356°</span></div></div>
+          <div><div class="lbl">Elevação</div><div class="val" id="sEl">62°</div></div>
+        </div>
+      </div>
+      <div style="font-size:10px;color:#ffb4a8" id="sObs">Skew calculado; você lembrava 35° — conferir.</div>
+      <div class="mini" id="sLocal">Chácara Mãe Natureza (perto da Tsuru) · Pres. Prudente</div>
+      <div class="solar">
+        <div style="display:flex;align-items:center;gap:6px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <span style="font-size:12px;font-weight:600" id="solarTit">Interferência solar</span>
+        </div>
+        <div style="font-size:12px" id="solarProx"></div>
+        <div style="font-size:11px;color:#e8c88a" id="solarDepois"></div>
+      </div>
+    </section>
+
+    <!-- ESTUDOS -->
+    <section class="painel" id="p-estudos">
+      <button class="btn" type="button" data-api="central" style="background:#ffd27a;color:#1a1300;min-height:52px;font-size:13.5px;flex-direction:column;gap:0">
+        <span>📚 Central de Estudos</span><span style="font-size:10.5px;font-weight:600;opacity:.8">escolher o que baixar · baixados · imprimir</span>
+      </button>
+      <div class="card" style="display:flex;flex-direction:column;gap:2px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><span class="val">Downloads</span><span class="mini">o que baixar</span></div>
+        <label class="chave"><span>Imprenta LGCCC <span class="mini">(os escolhidos na Central)</span></span><input type="checkbox" checked disabled aria-label="Imprenta LGCCC, sempre ligado"></label>
+        <label class="chave"><span>Aulas das Escrituras <span class="mini">(crianças)</span></span><input type="checkbox" data-opcao="BaixarAulas" checked></label>
+        <label class="chave"><span>Material de Apoyo <span class="mini">(WMB · Dr. JBP)</span></span><input type="checkbox" data-opcao="BaixarMaterialApoio" checked></label>
+        <label class="chave"><span>Centro do Reino <span class="mini">(guias de emergência)</span></span><input type="checkbox" data-opcao="BaixarCRPJ" checked></label>
+        <label class="chave"><span>Imagens de capa</span><input type="checkbox" data-opcao="BaixarImagemCapa" checked></label>
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:6px;margin-top:6px">
+          <a class="btn" href="carpapainel:rodar">Baixar agora</a>
+          <button class="btn" type="button" data-api="pasta" style="background:transparent;border:1px solid rgba(255,255,255,.25);font-size:12px">Abrir pasta</button>
+        </div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px">
+          <span class="val">Imprenta LGCCC</span><span class="tag" id="tagImp">—</span>
+        </div>
+        <div style="padding:0 10px 8px;display:flex;flex-direction:column;gap:5px">
+          <div><div class="lbl">Mais recente · PT-BR</div><div style="font-size:12px;font-weight:600" id="impPT">—</div></div>
+          <div><div class="lbl">Mais recente · ES</div><div style="font-size:12px;font-weight:600" id="impES">—</div></div>
+        </div>
+        <div class="grade3">
+          <div><div class="lbl">Baixados</div><div style="font-size:14px;font-weight:600" id="dlB">–</div></div>
+          <div><div class="lbl">Já tinha</div><div style="font-size:14px;font-weight:600" id="dlP">–</div></div>
+          <div><div class="lbl">Falhas</div><div style="font-size:14px;font-weight:600" id="dlF">–</div></div>
+        </div>
+        <div class="mini" style="padding:6px 10px" id="dlQuando">Script ainda não rodou</div>
+        
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;align-items:center;justify-content:space-between"><span class="val">Último estudo · carpa.com</span></div>
+        <a style="font-size:12px;font-weight:600;line-height:1.3;text-decoration:none" id="ueTit" href="https://carpa.com/pt" target="_blank" rel="noopener">—</a>
+        <div class="mini" id="ueNum"></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px" id="ueBotoes"></div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between"><span class="val">Material de Apoio</span><span class="mini">Biblioteca Dr. JBP</span></div>
+        <span class="mini">Mensagens e tomos em PDF (mais de 1.200 itens).</span>
+        <form class="busca" id="maForm">
+          <input id="maBusca" type="search" placeholder="Título ou código (ex.: 63-0317)" aria-label="Buscar no Material de Apoio">
+          <a class="btn" id="maIr" href="https://carpa.com/pt/material-apoyo" target="_blank" rel="noopener" style="padding:0 12px">Buscar</a>
+        </form>
+      </div>
+    </section>
+
+    <!-- AULAS -->
+    <section class="painel" id="p-aulas">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><span class="val">Aulas das Escrituras</span><span class="mini">material didático</span></div>
+        <h3 style="margin-top:6px">PORTUGUÊS</h3>
+        <div id="aulasPT"><p class="mini" style="margin:0">Ainda não carregado.</p></div>
+        <h3 style="margin-top:10px">ESPAÑOL</h3>
+        <div id="aulasES"><p class="mini" style="margin:0">Ainda não carregado.</p></div>
+      </div>
+      <div class="links4">
+        <a id="lnkAulas" href="https://clasesdelasescrituras.com/pt" target="_blank" rel="noopener">Site das Aulas</a>
+        <a id="lnkYTAulas" href="https://www.youtube.com/@ClasesDeLasEscrituras" target="_blank" rel="noopener">YouTube das Aulas</a>
+        <a id="lnkCapsulas" href="https://clasesdelasescrituras.com/pt/capsulas" target="_blank" rel="noopener">Cápsulas</a>
+        <a id="lnkLouvores" href="https://clasesdelasescrituras.com/pt/louvores" target="_blank" rel="noopener">Louvores</a>
+      </div>
+    </section>
+
+    <!-- PC -->
+    <section class="painel" id="p-pc">
+      <button class="btn" type="button" data-api="audiovisual" style="background:#338ced;color:#fff;min-height:52px;font-size:13.5px;flex-direction:column;gap:0;width:100%;margin-bottom:8px">
+        <span>🎛️ Audiovisual</span><span style="font-size:10.5px;font-weight:600;opacity:.85">equipamentos · cabos · caixas · quem levou</span>
+      </button>
+      <div id="verInfo" style="font-size:11.5px;color:#b7c3d3;background:rgba(255,255,255,.05);border-radius:8px;padding:7px 9px;margin-bottom:8px;display:none">
+        <div><b id="verNum" style="color:#fff">Painel Carpa</b> <span id="verRes"></span></div>
+        <button type="button" id="verBt" style="margin-top:5px;border:0;border-radius:6px;background:#1c2c44;color:#f2f5f9;padding:4px 9px;font:inherit;cursor:pointer">🔄 Procurar atualização</button>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:7px">
+        <div style="display:flex;align-items:center;justify-content:space-between"><span class="val" id="dscNome">Disco</span><span class="tag" id="dscTag">—</span></div>
+        <div style="font-size:12px" id="dscLivre">—</div>
+        <div class="barra"><div id="dscBarra" style="width:0"></div></div>
+        <div style="display:flex;justify-content:space-between" class="mini"><span id="dscUso"></span><span>alerta a partir de <span id="dscLimite">90</span>%</span></div>
+        <p class="aviso" id="dscAviso" hidden>Pouco espaço: libere o disco antes de rodar o script, ou mova a pasta da Imprenta para outro disco.</p>
+      </div>
+      <div class="card" style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--suave)">Pasta Imprenta LGCCC</span><span style="font-weight:600" id="impGB">—</span></div>
+      <div class="mini" style="padding:0 2px">O Windows mostra um aviso quando o disco passa do limite, e o script confere o espaço antes de baixar.</div>
+      <a class="btn" href="carpaconfig:abrir" style="background:transparent;border:1px solid rgba(255,255,255,.25)">Configurações (pasta, links, satélite…)</a>
+      <div class="mini" style="padding:0 2px" id="atualizado"></div>
+
+    </section>
+  </div>
+
+  <div class="atalhos">
+    <a class="atalho" href="carpasites:abrir" title="Abre carpa.com e imprenta.carpa.com">
+      <svg width="30" height="22" viewBox="0 0 56 40" aria-hidden="true"><path d="M4 32 C 14 8, 32 4, 52 14" fill="none" stroke="#1f4e9c" stroke-width="6" stroke-linecap="round"/><path d="M12 34 C 22 16, 38 14, 52 22" fill="none" stroke="#c8102e" stroke-width="6" stroke-linecap="round"/></svg>
+      <span style="line-height:1.1">Site +<br>Imprenta</span>
+    </a>
+    <a class="atalho" id="lnkYTOf" href="https://www.youtube.com/user/grancarpacatedral" target="_blank" rel="noopener" aria-label="YouTube oficial">
+      <span class="yt-ico"><svg width="34" height="24" viewBox="0 0 52 36" aria-hidden="true"><rect width="52" height="36" rx="10" fill="#e62117"/><path d="M21 10l14 8-14 8z" fill="#fff"/></svg>
+      <svg class="flag" width="16" height="11" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect width="30" height="4" fill="#ed0000"/><rect y="8" width="30" height="4" fill="#ed0000"/><rect y="16" width="30" height="4" fill="#ed0000"/><path d="M0 0L17 10L0 20z" fill="#0050f0"/></svg></span>
+      Oficial
+    </a>
+    <a class="atalho" id="lnkYTPT" href="https://carpa.com/pt/en-vivo" target="_blank" rel="noopener" aria-label="YouTube em português">
+      <span class="yt-ico"><svg width="34" height="24" viewBox="0 0 52 36" aria-hidden="true"><rect width="52" height="36" rx="10" fill="#e62117"/><path d="M21 10l14 8-14 8z" fill="#fff"/></svg>
+      <svg class="flag" width="16" height="11" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#009c3b"/><path d="M3 10L15 2L27 10L15 18z" fill="#ffdf00"/><circle cx="15" cy="10" r="5" fill="#002776"/></svg></span>
+      PT-BR
+    </a>
+  </div>
+</div>
+
+<script>
+(function () {
+  var D = window.DADOS || null;
+  // Aberto pelo "Painel Carpa.exe"? Então usa a barra própria e os comandos locais
+  var T = null;
+  try { T = new URLSearchParams(location.search).get('t'); } catch (e) {}
+  var hospedado = !!T && /^https?:$/.test(location.protocol);
+  if (hospedado) document.body.classList.add('hospedado');
+  function api(acao, extra) {
+    if (!hospedado) return;
+    try { fetch('/api/' + acao + '?t=' + encodeURIComponent(T) + (extra || ''), { cache: 'no-store' }).catch(function () {}); } catch (e) {}
+  }
+  // versão instalada e atualização automática (aba PC)
+  function mostrarVersao(agora) {
+    if (!hospedado) return;
+    fetch('/api/versao?t=' + encodeURIComponent(T) + (agora ? '&agora=1' : ''), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
+      var box = document.getElementById('verInfo'); if (!box) return;
+      box.style.display = '';
+      document.getElementById('verNum').textContent = 'Painel Carpa v' + v.versao;
+      var t = !v.automatica ? '· atualização automática desligada' : v.verificando ? '· procurando atualização…' : v.resultado ? '· ' + v.resultado + (v.ultimaVerificacao ? ' (' + v.ultimaVerificacao + ')' : '') : '· atualização automática ligada';
+      document.getElementById('verRes').textContent = t;
+      var pill = document.getElementById('verPill');
+      if (pill) {
+        pill.hidden = false;
+        var instalando = /baixando|instalando/.test(v.resultado || '');
+        pill.textContent = 'v' + v.versao + (v.verificando ? ' 🔄' : instalando ? ' ⬇' : ' ✓');
+        pill.className = 'verpill' + (instalando ? ' nova' : '');
+        pill.title = 'Painel Carpa v' + v.versao + ' ' + t + '\nClique para procurar atualização agora.';
+      }
+      if (v.verificando) setTimeout(function () { mostrarVersao(false); }, 4000);
+    }).catch(function () {});
+  }
+  document.addEventListener('click', function (ev) { if (ev.target && (ev.target.id === 'verBt' || ev.target.id === 'verPill')) { var pl = document.getElementById('verPill'); if (pl) pl.textContent = pl.textContent.replace(/ .*$/, '') + ' 🔄'; document.getElementById('verRes').textContent = '· procurando atualização…'; mostrarVersao(true); setTimeout(function () { mostrarVersao(false); }, 5000); } });
+  mostrarVersao(false); setInterval(function () { mostrarVersao(false); }, 10 * 60 * 1000);
+  // Gadget: segure em qualquer lugar (fora de botões e links) e arraste para mover
+  var arr = null, rafPend = 0, dxPend = 0;
+  var INTERATIVO = 'a,button,input,select,textarea,label,[role=tab],summary';
+  document.addEventListener('pointerdown', function (ev) {
+    if (!hospedado || ev.button !== 0) return;
+    if (ev.target.closest && ev.target.closest(INTERATIVO)) return;
+    var sc = ev.target.closest && ev.target.closest('.conteudo');
+    if (sc && ev.clientX > sc.getBoundingClientRect().left + sc.clientWidth) return; // barra de rolagem
+    arr = { x: ev.screenX, ativo: false, id: ev.pointerId };
+  });
+  document.addEventListener('pointermove', function (ev) {
+    if (!arr) return;
+    var dx = ev.screenX - arr.x;
+    if (!arr.ativo) {
+      if (Math.abs(dx) < 5) return;
+      arr.ativo = true;
+      document.body.classList.add('arrastando');
+      try { document.documentElement.setPointerCapture(arr.id); } catch (e) {}
+      api('arrastar-inicio');
+    }
+    dxPend = Math.round(dx * (window.devicePixelRatio || 1));
+    if (!rafPend) rafPend = requestAnimationFrame(function () { rafPend = 0; api('mover', '&dx=' + dxPend); });
+  });
+  function soltar() {
+    if (arr && arr.ativo) { api('mover', '&dx=' + dxPend); api('arrastar-fim'); }
+    arr = null; document.body.classList.remove('arrastando');
+  }
+  document.addEventListener('pointerup', soltar);
+  document.addEventListener('pointercancel', soltar);
+  // Chaves de download (gravam em config.json)
+  document.querySelectorAll('input[data-opcao]').forEach(function (c) {
+    c.addEventListener('change', function () { api('opcao', '&k=' + c.getAttribute('data-opcao') + '&v=' + (c.checked ? '1' : '0')); });
+  });
+  var btAg = document.getElementById('btBuscarAgenda');
+  if (btAg) btAg.addEventListener('click', function () {
+    btAg.textContent = 'Buscando…'; btAg.disabled = true;
+    setTimeout(function () { btAg.textContent = 'Buscar agora'; btAg.disabled = false; }, 60000);
+  });
+  document.querySelectorAll('[data-api]').forEach(function (b) {
+    b.addEventListener('click', function () { api(b.getAttribute('data-api')); });
+  });
+  // Botões especiais: no .exe viram comandos locais (sem a pergunta do Edge)
+  var mapa = { 'carpapainel:rodar': 'rodar', 'carpasites:abrir': 'sites', 'carpaconfig:abrir': 'config' };
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href]');
+    if (!a || !hospedado) return;
+    var acao = mapa[a.getAttribute('href')];
+    if (acao) { ev.preventDefault(); api(acao); return; }
+    // links da internet abrem no navegador, não dentro do gadget
+    var href = a.href || '';
+    if (/^https?:/i.test(href) && a.origin !== location.origin) {
+      ev.preventDefault();
+      api('link', '&u=' + encodeURIComponent(href));
+    }
+  });
+  var $ = function (id) { return document.getElementById(id); };
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var hm = function (d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+  var esc = function (s) { var e = document.createElement('div'); e.textContent = s == null ? '' : String(s); return e.innerHTML; };
+
+  // Abas
+  var abas = document.querySelectorAll('.aba');
+  function abrirAba(nome) {
+    abas.forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-aba') === nome ? 'true' : 'false'); });
+    document.querySelectorAll('.painel').forEach(function (p) { p.classList.toggle('ativo', p.id === 'p-' + nome); });
+    try { localStorage.setItem('aba', nome); } catch (e) {}
+  }
+  abas.forEach(function (b) { b.addEventListener('click', function () { abrirAba(b.getAttribute('data-aba')); }); });
+  try { var salva = localStorage.getItem('aba'); if (salva) abrirAba(salva); } catch (e) {}
+
+  // Interferência solar (calculado para Presidente Prudente, Amazonas 3 a 61° O)
+  var janelas = [
+    { ini: new Date(2027, 2, 28), fim: new Date(2027, 3, 1), txt: '28 mar – 1 abr 2027', hora: '~13:10–13:20' },
+    { ini: new Date(2027, 8, 11), fim: new Date(2027, 8, 15), txt: '11–15 set 2027', hora: '~13:00–13:10' }
+  ];
+  function solar(agora) {
+    var hoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+    var futuras = janelas.filter(function (j) { return j.fim >= hoje; });
+    if (!futuras.length) { $('solarTit').textContent = 'Interferência solar'; $('solarProx').textContent = 'Datas de 2027 já passaram — recalcular.'; $('solarDepois').textContent = ''; return; }
+    var p = futuras[0];
+    var dias = Math.round((p.ini - hoje) / 86400000);
+    $('solarTit').textContent = dias > 0 ? 'Interferência solar · em ' + dias + ' dias' : 'Interferência solar · AGORA';
+    $('solarProx').innerHTML = '<strong>' + p.txt + '</strong> <span style="color:#e8c88a">· ' + p.hora + '</span>';
+    $('solarDepois').textContent = (futuras[1] ? 'Depois: ' + futuras[1].txt + ' · ' + futuras[1].hora + '. ' : '') + 'Sinal cai alguns minutos; não mexa na antena.';
+  }
+
+  // Relógios + programação (atualiza a cada 15 s)
+  function tick() {
+    var agora = new Date();
+    $('hBR').textContent = hm(agora);
+    try { $('hPR').textContent = agora.toLocaleTimeString('pt-BR', { timeZone: 'America/Puerto_Rico', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+    solar(agora);
+    var ag = (D && D.agenda) ? D.agenda.map(function (x) { return { d: new Date(x.inicio), t: x.titulo, k: x.tipo }; }) : [];
+    $('semAgenda').hidden = ag.length > 0;
+    $('cardAtual').hidden = $('blocoProg').hidden = !ag.length;
+    if (!ag.length) {
+      $('noarTit').textContent = 'Aguardando a programação…'; $('noarProx').textContent = '';
+      return;
+    }
+    var atual = -1;
+    for (var i = 0; i < ag.length; i++) { if (ag[i].d <= agora) atual = i; }
+    var prox = atual + 1 < ag.length ? ag[atual + 1] : null;
+    if (atual >= 0) {
+      $('noarTit').textContent = ag[atual].t;
+      $('atualTit').textContent = ag[atual].t;
+      $('atualDesde').textContent = 'Desde ' + hm(ag[atual].d) + ' · ' + ag[atual].k;
+    }
+    if (prox) {
+      var min = Math.max(0, Math.round((prox.d - agora) / 60000));
+      $('noarProx').textContent = 'próx. em ' + min + ' min';
+      $('cont').textContent = min;
+      $('proxInfo').textContent = 'A seguir · ' + hm(prox.d) + ' · ' + prox.k;
+      $('proxTit').textContent = prox.t;
+    } else { $('noarProx').textContent = ''; $('cont').textContent = '–'; $('proxTit').textContent = 'Fim da programação carregada'; }
+    var html = '';
+    for (var j = Math.max(0, atual); j < Math.min(ag.length, Math.max(0, atual) + 8); j++) {
+      html += '<div class="linha-prog"><span class="h">' + hm(ag[j].d) + '</span><div class="x"><span style="font-size:12px;line-height:1.3">' + esc(ag[j].t) + '</span><span class="mini">' + esc(ag[j].k) + '</span></div>' + (j === atual ? '<span class="aovivo">AO VIVO</span>' : '') + '</div>';
+    }
+    $('lista').innerHTML = html;
+  }
+
+  var baseMA = 'https://carpa.com/pt/material-apoyo';
+  function atualizarBusca() {
+    var q = ($('maBusca').value || '').trim();
+    $('maIr').href = q ? baseMA + '?title=' + encodeURIComponent(q) + '&view=table' : baseMA;
+  }
+  $('maBusca').addEventListener('input', atualizarBusca);
+  $('maForm').addEventListener('submit', function (ev) { ev.preventDefault(); atualizarBusca(); $('maIr').click(); });
+
+  function preencher() {
+    if (!D) return;
+    // Imprenta
+    var imp = D.imprenta || {};
+    var novos = ((imp.pt && imp.pt.novos) || 0) + ((imp.es && imp.es.novos) || 0);
+    $('impPT').textContent = imp.pt ? imp.pt.maisRecente : '—';
+    $('impES').textContent = imp.es ? imp.es.maisRecente : '—';
+    var tag = $('tagImp'), b = $('bEstudos');
+    if (novos > 0) { tag.className = 'tag'; tag.textContent = novos + (novos === 1 ? ' novo' : ' novos'); b.hidden = false; b.textContent = novos; }
+    else { tag.className = 'tag ok'; tag.textContent = 'Em dia'; b.hidden = true; }
+    if (D.download) {
+      $('dlB').textContent = D.download.baixados; $('dlP').textContent = D.download.pulados; $('dlF').textContent = D.download.falhas;
+      $('dlQuando').textContent = 'Último download: ' + D.download.ultimaExecucao;
+    }
+    // Último estudo carpa.com
+    var ue = D.ultimoEstudo;
+    if (ue && ue.titulo) {
+      $('ueTit').textContent = ue.titulo; $('ueTit').href = ue.url || 'https://carpa.com/pt';
+      $('ueNum').textContent = ue.numero ? 'Estudo #' + ue.numero : '';
+      var bt = function (url, rot, cls) { return url ? '<a class="btn ' + cls + '" href="' + esc(url) + '" target="_blank" rel="noopener">' + rot + '</a>' : '<span class="btn off">' + rot + '<span style="font-size:9px;font-weight:400">em breve</span></span>'; };
+      $('ueBotoes').innerHTML = bt(ue.youtube, 'YouTube', 'yt') + bt(ue.audio, 'Áudio', '') + bt(ue.epub, 'ePub', '');
+    }
+    // Configurações (links e anotações do satélite)
+    var C = D.config || {};
+    var L = C.Links || {}, S = C.Satelite || {};
+    var link = function (id, url) { if (url && /^https?:\/\/\S+$/.test(url)) $(id).href = url; };
+    link('lnkRadio', L.Radio); link('lnkYTOf', L.YouTubeOficial); link('lnkYTPT', L.YouTubePT);
+    var txt = function (id, v) { if (v != null && v !== '') $(id).textContent = v; };
+    txt('sNome', S.Nome); txt('sFreq', S.Frequencia); txt('sFreqO', S.FreqOriginal);
+    if (S.SymbolRate || S.FEC) $('sSR').textContent = [S.SymbolRate, S.FEC].filter(Boolean).join(' · ');
+    txt('sPol', S.Polarizacao); txt('sAudio', S.AudioPT); txt('sAnel', S.AnelLNB); txt('sSkew', S.Skew);
+    txt('sAz', S.Azimute); txt('sBus', S.Bussola); txt('sEl', S.Elevacao); txt('sLocal', S.Local);
+    if (S.Observacao != null) $('sObs').textContent = S.Observacao;
+    var sk = Number(S.SkewGraus); if (isFinite(sk)) $('sLnb').setAttribute('transform', 'rotate(' + (-sk) + ' 56 56)');
+    ['BaixarAulas', 'BaixarMaterialApoio', 'BaixarCRPJ', 'BaixarImagemCapa'].forEach(function (k) {
+      var el = document.querySelector('input[data-opcao="' + k + '"]');
+      if (el && typeof C[k] === 'boolean' && document.activeElement !== el) el.checked = C[k];
+    });
+    var limite = Number(C.AlertaDiscoPct) || 90;
+    $('dscLimite').textContent = limite;
+    // Links das Aulas / Material de Apoio
+    link('lnkAulas', L.Aulas); link('lnkYTAulas', L.YouTubeAulas);
+    if (L.Aulas && /^https?:\/\/\S+$/.test(L.Aulas)) {
+      var baseA = L.Aulas.replace(/\/+$/, '');
+      $('lnkCapsulas').href = baseA + '/capsulas'; $('lnkLouvores').href = baseA + (/\/es$/.test(baseA) ? '/alabanzas' : '/louvores');
+    }
+    if (L.MaterialApoio && /^https?:\/\/\S+$/.test(L.MaterialApoio)) baseMA = L.MaterialApoio;
+    atualizarBusca();
+    // Aulas das Escrituras
+    var lista = function (arr) {
+      if (arr && !Array.isArray(arr)) arr = [arr];
+      if (!arr || !arr.length) return '<p class="mini" style="margin:0">Sem dados no momento.</p>';
+      return arr.map(function (a) {
+        var info = [a.modulo ? 'Módulo ' + esc(a.modulo) : '', esc(a.data || '')].filter(Boolean).join(' · ');
+        var ok = function (u) { return u && /^https?:\/\/\S+$/.test(u); };
+        return '<div class="aula"><span style="font-size:12px;font-weight:600;line-height:1.3">' + esc(a.titulo) + '</span>' +
+          (info ? '<span class="mini">' + info + '</span>' : '') +
+          '<div class="bts">' + (ok(a.pdf) ? '<a class="btn" href="' + esc(a.pdf) + '" target="_blank" rel="noopener">Baixar PDF</a>' : '<span class="btn off">PDF<span style="font-size:9px;font-weight:400">indisponível</span></span>') +
+          (ok(a.url) ? '<a class="btn" style="background:transparent;border:1px solid rgba(255,255,255,.25)" href="' + esc(a.url) + '" target="_blank" rel="noopener">Ver aula</a>' : '') + '</div></div>';
+      }).join('');
+    };
+    if (D.aulas) { $('aulasPT').innerHTML = lista(D.aulas.pt); $('aulasES').innerHTML = lista(D.aulas.es); }
+    // Disco
+    var d = D.disco;
+    if (d) {
+      var cor = '#7fdc9c', cls = 'tag ok', st = 'OK';
+      if (d.usoPct >= limite) { cor = '#ff6b5e'; cls = 'tag ruim'; st = 'Quase cheio'; } else if (d.usoPct >= limite - 10) { cor = '#ffd27a'; cls = 'tag'; st = 'Atenção'; }
+      $('dscNome').textContent = 'Disco local (' + d.letra + ')';
+      $('dscTag').className = cls; $('dscTag').textContent = st;
+      $('dscLivre').innerHTML = '<strong>' + String(d.livreGB).replace('.', ',') + ' GB</strong> livres de ' + d.totalGB + ' GB';
+      $('dscBarra').style.width = d.usoPct + '%'; $('dscBarra').style.background = cor;
+      $('dscUso').textContent = d.usoPct + '% usado';
+      $('dscAviso').hidden = d.usoPct < limite;
+      var bp = $('bPC'); bp.hidden = d.usoPct < limite - 10; bp.className = d.usoPct >= limite ? 'badge verm' : 'badge';
+    }
+    $('impGB').textContent = D.imprentaGB != null ? String(D.imprentaGB).replace('.', ',') + ' GB' : '—';
+    if (D.geradoEm) { var g = new Date(D.geradoEm); $('atualizado').textContent = 'Dados atualizados às ' + hm(g) + ' (a cada ' + ((D.config && D.config.IntervaloMin) || 10) + ' min).'; }
+  }
+
+  // Recarrega dados.js a cada minuto (o atualizador roda a cada 10 min)
+  function recarregar() {
+    var s = document.createElement('script');
+    s.charset = 'utf-8';
+    s.src = 'dados.js?t=' + Date.now();
+    s.onload = function () { D = window.DADOS || D; preencher(); tick(); s.remove(); };
+    s.onerror = function () { s.remove(); };
+    document.body.appendChild(s);
+  }
+
+  preencher(); tick(); recarregar();
+  setInterval(tick, 15000);
+  setInterval(recarregar, 60000);
+})();
+</script>
+</body>
+</html>

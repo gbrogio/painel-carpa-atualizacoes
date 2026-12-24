@@ -179,6 +179,7 @@
   <button role="tab" aria-selected="false" data-aba="guia">📖 Guia de impressão</button>
 </nav>
 <main>
+  <div id="lembreteEst" class="lembrete-est" hidden></div>
   <!-- ===================== PARA BAIXAR ===================== -->
   <section class="pagina ativa" id="pg-baixar" role="tabpanel">
     <div class="aviso" id="avisoModo">
@@ -1160,6 +1161,18 @@ function montarKitRoteiro(a){
       'Primeiro corte as <b>fileiras</b> (marquinhas da esquerda e da direita), depois separe os marcadores de cada fileira (marquinhas de cima e de baixo)' + (k.espaco > 0 ? ', com <b>' + k.espaco + ' mm</b> de espaço entre eles: corte os dois lados de cada faixa' : '; eles ficam encostados, então é 1 corte só entre um e outro') + '.',
       'Arredonde os cantos e plastifique, se quiser.']});
   }
+  if (KIT_RES && EST){
+    const r = KIT_RES, lados = r.folhas * (r.temVerso ? 2 : 1), itens = [];
+    const add = (nome, q) => { if (q > 0) itens.push({material: nome, qtd: Math.round(q * 100) / 100}); };
+    add('Papel fotográfico 230 g A4', r.folhas);
+    ['Tinta preta','Tinta ciano','Tinta magenta','Tinta amarela'].forEach(t => add(t, lados * (EST.mlPorCapa || 0) / 4));
+    const ids = Object.keys(k.sel), nomes = ids.map(id => ((CAT.itens.find(i => i.id === id) || {}).titulo || id).replace(/^marcador:?\s*/i, ''));
+    const custo = itens.reduce((s, i) => s + i.qtd * custoUn(i.material), 0);
+    et.push({tipo:'fim', titulo:'Registrar no estoque', baixa: {kit: true, itens, custo, marcadores: nomes.map((n, i) => ({nome: n, qtd: r.contagem[i] || 0}))}, passos:[
+      'Quando terminar, registre no estoque. Um clique faz as duas coisas:',
+      '<b>Marcadores prontos:</b> ' + nomes.map((n, i) => (r.contagem[i] || 0) ? '<b>' + r.contagem[i] + '×</b> ' + esc(n) : '').filter(Boolean).join(' · ') + '.',
+      '<b>Materiais que saem:</b> ' + itens.map(i => '<b>' + num(i.qtd) + '</b> ' + esc(i.material)).join(' · ') + ' (a tinta é estimada).']});
+  }
   return {etapas: et, material: mat};
 }
 function desenharImp1Clique(){
@@ -1343,7 +1356,7 @@ function desenharRoteiro(){
   if (r.carregando){ alvo.innerHTML = '<div class="aviso">⏳ ' + (MEDINDO_TXT || 'Preparando os PDFs (A5 sem borda / cor da capa)… Livros grandes levam até 1 minuto.') + '</div>'; return; }
   if (r.erro){ alvo.innerHTML = '<div class="alerta">Não consegui montar o PDF em A5: ' + esc(r.erro) + '</div>'; return; }
   const feitos = lerFeitos();
-  ACOES = [];
+  ACOES = []; BAIXAS = {};
   const copiasR = Math.max(1, Math.min(50, parseInt($('#cfgCopias').value, 10) || 1));
   if (porPapel().capaEmbutida) r.material.push(['Capa', 'tirada de dentro do PDF (1ª e última página)']);
   if (ehA5() && FORMATO !== 'marcadores' && linhasColofao()) r.material.push(['Última página', '"Impresso por" (muda em Ajustes do A5)']);
@@ -1382,6 +1395,37 @@ function desenharRoteiro(){
   alvo.innerHTML = html;
 }
 
+// ---------- lembrete: imprimiu e ainda não registrou no estoque ----------
+function lerPend(){ try { return JSON.parse(localStorage.getItem('pendEstoque') || '{}'); } catch(e){ return {}; } }
+function gravarPend(p){ try { localStorage.setItem('pendEstoque', JSON.stringify(p)); } catch(e){} desenharLembrete(); }
+function chavePend(){ return LIVRO && FORMATO ? LIVRO.id + '|' + FORMATO : ''; }
+function marcarPendente(){
+  const k = chavePend(); if (!k || !Object.keys(BAIXAS).length) return;
+  const f = lerFeitos(); let mudou = false; Object.keys(BAIXAS).forEach(i => { if (f[i]){ delete f[i]; mudou = true; } }); if (mudou){ gravarFeitos(f); desenharRoteiro(); }
+  const p = lerPend(); if (p[k]) return;
+  p[k] = {id: LIVRO.id, formato: FORMATO, titulo: LIVRO.titulo || '', fmt: (FORMATOS.find(f => f.id === FORMATO) || {}).nome || FORMATO, quando: new Date().toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'})};
+  gravarPend(p);
+}
+function limparPendente(k){ const p = lerPend(); if (p[k || chavePend()]){ delete p[k || chavePend()]; gravarPend(p); } }
+function desenharLembrete(){
+  const el = $('#lembreteEst'); if (!el) return;
+  const p = lerPend(), ks = Object.keys(p);
+  el.hidden = !ks.length;
+  if (!ks.length){ el.innerHTML = ''; return; }
+  el.innerHTML = '<b>⚠️ Impressão sem registrar no estoque.</b> Registre para o papel, a tinta e os ' + (ks.some(k => p[k].formato === 'marcadores') ? 'livros/marcadores' : 'livros') + ' ficarem certos:' +
+    ks.map(k => '<div class="it"><span>📄 <b>' + esc(p[k].titulo) + '</b> — ' + esc(p[k].fmt) + ' · impresso em ' + esc(p[k].quando) + '</span>' +
+      '<button class="btn ouro peq" type="button" data-pend-abrir="' + esc(k) + '">📦 Registrar agora</button>' +
+      '<button class="btn sec peq" type="button" data-pend-tirar="' + esc(k) + '">Não precisa</button></div>').join('');
+}
+async function abrirPendente(k){
+  const x = lerPend()[k]; if (!x) return;
+  try { localStorage.setItem('formato:' + x.id, x.formato); } catch(e){}
+  await escolherLivro(x.id);
+  let n = 0; const ir = () => { const b = document.querySelector('[data-baixa]'); if (b){ b.scrollIntoView({behavior:'smooth', block:'center'}); b.classList.add('pisca'); setTimeout(() => b.classList.remove('pisca'), 2500); } else if (++n < 40) setTimeout(ir, 500); };
+  ir();
+}
+window.addEventListener('beforeunload', ev => { if (Object.keys(lerPend()).length){ ev.preventDefault(); ev.returnValue = 'Tem impressão sem registrar no estoque.'; return ev.returnValue; } });
+
 async function executarAcao(ac){
   if (ac.ver || !TEM_SUMATRA){
     try { await api('abrir', {q:{arquivo: ac.arq.caminho}}); aviso('Abrindo o PDF…'); } catch(e){ aviso('Não consegui abrir: ' + e.message, true); }
@@ -1392,7 +1436,7 @@ async function executarAcao(ac){
   if (faixa && ac.dialogo && !impCarpa('miolo')){ aviso('Na janela de impressão, em "Páginas", escreva: ' + faixa.pdf, false); }
   const ded = (ac.dialogo || ac.tipoImp === 'capa') && impCarpa(ac.tipoImp);
   if (ded){
-    try { await api('imprimir', {corpo:{arquivo: ac.arq.caminho, impressora: ded, dialogo:false, duplex:'padrao', escala: ac.escala || 'noscale', papel:'', bandeja:'', paginas: faixa ? faixa.pdf : (ac.paginas || ''), paridade: ac.paridade || '', copias: ac.copias || 1}}); aviso('Enviado para "' + ded + '"' + (faixa ? ' (só ' + faixa.folhas + (faixa.folhas > 1 ? ' folhas)' : ' folha)') : '') + ' ✔'); }
+    try { await api('imprimir', {corpo:{arquivo: ac.arq.caminho, impressora: ded, dialogo:false, duplex:'padrao', escala: ac.escala || 'noscale', papel:'', bandeja:'', paginas: faixa ? faixa.pdf : (ac.paginas || ''), paridade: ac.paridade || '', copias: ac.copias || 1}}); marcarPendente(); aviso('Enviado para "' + ded + '"' + (faixa ? ' (só ' + faixa.folhas + (faixa.folhas > 1 ? ' folhas)' : ' folha)') : '') + ' ✔'); }
     catch(e){ aviso('Não consegui imprimir: ' + e.message, true); }
     return;
   }
@@ -1401,7 +1445,8 @@ async function executarAcao(ac){
     escala: ac.escala || 'shrink', papel: ac.papel || '', bandeja: ac.bandeja || '', paginas: faixa ? faixa.pdf : (ac.paginas || ''), paridade: ac.paridade || '', copias: ac.copias || 1};
   try {
     await api('imprimir', {corpo});
-    aviso(ac.dialogo ? 'Abrindo a janela de impressão…' : 'Enviado para a impressora ✔');
+    marcarPendente();
+    aviso((ac.dialogo ? 'Abrindo a janela de impressão…' : 'Enviado para a impressora ✔') + (Object.keys(BAIXAS).length ? ' Quando terminar, clique em 📦 Registrar no estoque.' : ''));
   } catch(e){ aviso('Não consegui imprimir: ' + e.message, true); }
 }
 
@@ -1913,6 +1958,17 @@ document.addEventListener('click', async ev => {
   if (t.dataset.baixa != null){
     const b = BAIXAS[t.dataset.baixa] || {itens: []};
     const itens = b.itens || [];
+    if (b.kit){
+      const hojeK = hojeISO(), motivoK = 'Kit de marcadores';
+      const txt = 'Registrar no estoque?\n\nMarcadores prontos: ' + b.marcadores.filter(m => m.qtd).map(m => m.qtd + '× ' + m.nome).join(', ') + '\nMateriais que saem: ' + itens.map(i => num(i.qtd) + ' ' + i.material).join(', ');
+      if (!confirm(txt)) { aviso('Nada foi registrado.'); return; }
+      const cu = b.marcadores.reduce((s, m) => s + m.qtd, 0) ? Math.round(b.custo / b.marcadores.reduce((s, m) => s + m.qtd, 0) * 100) / 100 : 0;
+      const okK = await registrarLivros(b.marcadores.filter(m => m.qtd).map(m => ({data: hojeK, livro: 'Marcador: ' + m.nome, formato: 'Marcador', tipo: 'Produzido', qtd: m.qtd, custo: cu})), 'Marcadores guardados no estoque ✔');
+      if (okK && await registrarMovs(itens.map(i => ({data: hojeK, material: i.material, tipo: 'Saída', qtd: i.qtd, motivo: motivoK})), 'Marcadores e materiais registrados ✔')){
+        const f = lerFeitos(); f[t.dataset.baixa] = true; gravarFeitos(f); limparPendente(); desenharRoteiro();
+      }
+      return;
+    }
     const nomeFmt = (FORMATOS.find(f => f.id === FORMATO) || {}).nome || FORMATO;
     const motivo = (LIVRO ? LIVRO.titulo : '') + ' — ' + nomeFmt;
     const tituloL = LIVRO ? LIVRO.titulo : '', cLivro = Math.round((b.custo || 0) * 100) / 100;
@@ -1924,10 +1980,12 @@ document.addEventListener('click', async ev => {
     const msgL = r.dests.length ? (r.jaEntregue ? 'Livros registrados e entregues ✔' : r.dests.length + (r.dests.length > 1 ? ' destinos separados' : ' destino separado') + ' para ' + dataBR(r.previsto) + ' ✔') : 'Livros guardados no estoque ✔';
     const okLivro = await registrarLivros(lvs, msgL);
     if (okLivro && (!r.baixarMat || await registrarMovs(itens.map(i => ({data: hoje, material: i.material, tipo: 'Saída', qtd: Math.round(i.qtd * r.fator * 100) / 100, motivo})), msgL + ' Materiais baixados.'))){
-      const f = lerFeitos(); f[t.dataset.baixa] = true; gravarFeitos(f); desenharRoteiro();
+      const f = lerFeitos(); f[t.dataset.baixa] = true; gravarFeitos(f); limparPendente(); desenharRoteiro();
     }
     return;
   }
+  if (t.dataset.pendAbrir != null){ abrirPendente(t.dataset.pendAbrir); return; }
+  if (t.dataset.pendTirar != null){ if (confirm('Tirar este lembrete? (o estoque não muda)')) limparPendente(t.dataset.pendTirar); return; }
   if (t.dataset.removerMat != null){
     const m = EST.materiais[+t.dataset.removerMat];
     if (m && confirm('Tirar "' + m.nome + '" da lista? Os lançamentos dele continuam no histórico.')) { lerEdicaoMat(); EST.materiais.splice(+t.dataset.removerMat, 1); desenharEditarMat(); aviso('Removido. Clique em Salvar para guardar.'); }
@@ -2109,6 +2167,7 @@ ligarSeg('#idiomaD', filtroD, () => { limiteD = 120; desenharBaixados(); });
 // ---------------- início ----------------
 (async function(){
   await carregar();
+  desenharLembrete();
   try {
     const r = await api('impressoras');
     IMPRESSORAS = r.impressoras || []; TEM_SUMATRA = r.sumatra !== false; setTimeout(desenharImp1Clique, 0);
@@ -2233,6 +2292,9 @@ window.__central = {abrirAba, escolherLivro};
 </div>
 <style>
 [hidden]{display:none!important}
+.lembrete-est{position:sticky;top:0;z-index:8;background:#3a2a05;border:1px solid #ffd27a;border-radius:10px;padding:10px 12px;margin-bottom:12px;color:#ffe7ad;font-size:13.5px}
+.lembrete-est .it{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}.lembrete-est .it span{flex:1 1 260px}
+.pisca{animation:pisca .5s 4}@keyframes pisca{50%{box-shadow:0 0 0 6px #ffd27a}}
 .faixa-pag{background:var(--card);border:1px solid rgba(255,210,122,.35);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
 .faixa-pag label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--suave);flex:1 1 320px}
 .faixa-pag .dica,.faixa-pag .alerta{flex-basis:100%}

@@ -1,6 +1,6 @@
 {
-  "versao": 49,
-  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v49.exe",
-  "sha256": "e2b5464ca5c5bbb09aab3e342a49e615ba5f15e12f9aac3cf7e8eb9785e50ee8",
-  "notas": "Kit de marcadores: botão Registrar no estoque (marcadores prontos + papel e tinta). Lembrete fixo no topo da Central quando imprime e não registra no estoque."
+  "versao": 50,
+  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v50.exe",
+  "sha256": "d3e6e19e437256cd5c7f8ed2ab9c7ae881c5d54f883df2a9a7e313ce29563b43",
+  "notas": "Kit de marcadores: verso girado 180° (como a Epson puxa a folha virada), com opção para desligar."
 }

@@ -1104,7 +1104,7 @@ let KIT = null, KIT_RES = null, KIT_OCUPADO = false;
 const ehMarcador = i => /marcador|marca-?p[aá]gina|separador/i.test(i.titulo || '') || /marcador/i.test(i.url || '');
 function lerKit(){
   if (!KIT){ try { KIT = JSON.parse(localStorage.getItem('kitMarcadores') || 'null'); } catch(e){} }
-  KIT = Object.assign({sel:{}, modo:'encher', folhas:1, papel: CFG.PapelCapa === 'letter' ? 'letter' : 'A4', espaco:0, margem:5, marcas:true}, KIT || {});
+  KIT = Object.assign({sel:{}, modo:'encher', folhas:1, papel: CFG.PapelCapa === 'letter' ? 'letter' : 'A4', espaco:0, margem:5, marcas:true, girar180:true}, KIT || {});
   // v47: marcadores colados um no outro (1 corte só entre eles) para aproveitar o papel
   try { if (!localStorage.getItem('kitEspaco0')){ KIT.espaco = 0; if (KIT.margem > 5) KIT.margem = 5; localStorage.setItem('kitEspaco0', '1'); gravarKit(); } } catch(e){}
   return KIT;
@@ -1130,6 +1130,7 @@ function montarKitRoteiro(a){
       '<label>Espaço entre eles (mm)<input class="campo" type="number" min="0" max="20" step="0.5" id="kitEspaco" value="' + k.espaco + '"></label>' +
       '<label>Margem da folha (mm)<input class="campo" type="number" min="0" max="25" step="0.5" id="kitMargem" value="' + k.margem + '"></label>' +
       '<label class="md-check" style="align-self:end"><input type="checkbox" id="kitMarcas"' + (k.marcas ? ' checked' : '') + '> Marcas de corte</label>' +
+      '<label class="md-check" style="align-self:end" title="Na Epson, ao virar a folha na bandeja o verso sai de cabeça para baixo. Deixe marcado. Desmarque só se o teste sair com o verso invertido."><input type="checkbox" id="kitGirar"' + (k.girar180 !== false ? ' checked' : '') + '> Verso girado 180° (Epson)</label>' +
     '</div><div class="acoes"><button class="btn ouro" type="button" id="btMontarKit"' + (KIT_OCUPADO ? ' disabled' : '') + '>' + (KIT_OCUPADO ? '⏳ Montando…' : '🧩 Montar o kit') + '</button></div></div>';
   const et = [{tipo:'miolo', titulo:'Escolher os marcadores do kit', passos:[
     'Marque os marcadores que vão na folha. Pode ser <b>um só</b> (a folha inteira dele) ou <b>vários tipos</b> misturados.',
@@ -1153,9 +1154,10 @@ function montarKitRoteiro(a){
         {rot:'🪟 Abrir janela de impressão', cls:'sec', arq, dialogo:true}, {rot:'👁️ Ver o PDF', cls:'sec', arq, ver:true}]};
     et.push(p1);
     if (r.temVerso) et.push({tipo:'miolo', titulo:'Virar e imprimir o verso',
-      passos:['Espere a tinta secar uns minutos.', 'Pegue as folhas <b>sem mudar a ordem</b>, <b>vire na borda longa</b> (como página de livro) e recoloque na bandeja do mesmo jeito que fez no teste do miolo.',
+      passos:['Espere a tinta secar uns minutos.', 'Pegue as folhas <b>sem mudar a ordem</b>, vire o lado impresso e recoloque na bandeja <b>do mesmo jeito que fez no teste</b>.',
+        (k.girar180 !== false ? 'O verso já sai girado 180° (é assim que a Epson puxa a folha virada).' : 'O verso sai sem girar.') + ' Se no teste o verso cair de cabeça para baixo ou atrás do marcador errado, troque a opção <b>Verso girado 180°</b> lá em cima e monte de novo.',
         '<b>Na 1ª vez faça o teste com 1 folha</b> e confira contra a luz se o verso caiu atrás da frente certa.', 'Clique em <b>2º Verso</b>.'],
-      config:[['Páginas', 'Pares (verso)'], ['Virar', 'Borda longa'], ['Escala', 'Tamanho real (100%)']],
+      config:[['Páginas', 'Pares (verso)'], ['Verso', k.girar180 !== false ? 'Girado 180°' : 'Sem girar'], ['Escala', 'Tamanho real (100%)']],
       acoes:[{rot:'🖨️ 2º Verso (pares)', cls:'foto', arq, dialogo:false, tipoImp:'capa', impressora: CFG.ImpressoraCapa || CFG.Impressora || '', bandeja: CFG.BandejaCapa, duplex:'simplex', escala:'noscale', papel, paridade:'even', copias:1}]});
     et.push({tipo:'fim', titulo:'Cortar', passos:['Corte na guilhotina seguindo as <b>marcas de corte</b> (traços cinza na borda da folha).',
       'Primeiro corte as <b>fileiras</b> (marquinhas da esquerda e da direita), depois separe os marcadores de cada fileira (marquinhas de cima e de baixo)' + (k.espaco > 0 ? ', com <b>' + k.espaco + ' mm</b> de espaço entre eles: corte os dois lados de cada faixa' : '; eles ficam encostados, então é 1 corte só entre um e outro') + '.',
@@ -1243,7 +1245,7 @@ async function montarKit(){
       if (!fr) throw new Error('"' + it.titulo + '" não tem o PDF da frente');
       pecas.push({frente: fr.caminho, verso: vs ? vs.caminho : '', qtd: Math.max(1, parseInt(k.sel[id], 10) || 1)});
     }
-    KIT_RES = await api('kitMarcadores', {corpo:{pecas, papel: k.papel, margem: +k.margem, espaco: +k.espaco, marcas: !!k.marcas, preencher: k.modo === 'encher', folhas: Math.max(1, parseInt(k.folhas, 10) || 1), reforco: REFORCO || 0, ...(linhasColofao() ? {colofao: linhasColofao(), colofaoBorda: !!COLOFAO.borda} : {})}});
+    KIT_RES = await api('kitMarcadores', {corpo:{pecas, girar180: k.girar180 !== false, papel: k.papel, margem: +k.margem, espaco: +k.espaco, marcas: !!k.marcas, preencher: k.modo === 'encher', folhas: Math.max(1, parseInt(k.folhas, 10) || 1), reforco: REFORCO || 0, ...(linhasColofao() ? {colofao: linhasColofao(), colofaoBorda: !!COLOFAO.borda} : {})}});
     aviso('Kit montado: ' + KIT_RES.total + ' marcadores em ' + KIT_RES.folhas + (KIT_RES.folhas > 1 ? ' folhas' : ' folha') + ' ✔');
   } catch(e){ aviso('Não montei o kit: ' + e.message, true); }
   KIT_OCUPADO = false; desenharRoteiro();
@@ -2104,10 +2106,11 @@ document.addEventListener('change', ev => {
   if (t.id === 'faixaPag'){ FAIXA = t.value.trim(); desenharRoteiro(); return; }
   if (t.dataset.kitSel != null){ const k = lerKit(); if (t.checked) k.sel[t.dataset.kitSel] = 1; else delete k.sel[t.dataset.kitSel]; kitMudou(); return; }
   if (t.name === 'kitModo'){ lerKit().modo = t.value; kitMudou(); return; }
-  if (['kitFolhas', 'kitPapel', 'kitEspaco', 'kitMargem', 'kitMarcas', 'kitQtd'].includes(t.id) || t.dataset.kitQtd != null){
+  if (['kitFolhas', 'kitPapel', 'kitEspaco', 'kitMargem', 'kitMarcas', 'kitGirar', 'kitQtd'].includes(t.id) || t.dataset.kitQtd != null){
     const k = lerKit();
     if (t.dataset.kitQtd != null) k.sel[t.dataset.kitQtd] = Math.max(1, parseInt(t.value, 10) || 1);
     else if (t.id === 'kitMarcas') k.marcas = t.checked;
+    else if (t.id === 'kitGirar') k.girar180 = t.checked;
     else k[{kitFolhas:'folhas', kitPapel:'papel', kitEspaco:'espaco', kitMargem:'margem'}[t.id]] = t.id === 'kitPapel' ? t.value : +t.value;
     kitMudou(); return;
   }

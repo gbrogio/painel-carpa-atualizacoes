@@ -1103,7 +1103,9 @@ let KIT = null, KIT_RES = null, KIT_OCUPADO = false;
 const ehMarcador = i => /marcador|marca-?p[aá]gina|separador/i.test(i.titulo || '') || /marcador/i.test(i.url || '');
 function lerKit(){
   if (!KIT){ try { KIT = JSON.parse(localStorage.getItem('kitMarcadores') || 'null'); } catch(e){} }
-  KIT = Object.assign({sel:{}, modo:'encher', folhas:1, papel: CFG.PapelCapa === 'letter' ? 'letter' : 'A4', espaco:3, margem:5, marcas:true}, KIT || {});
+  KIT = Object.assign({sel:{}, modo:'encher', folhas:1, papel: CFG.PapelCapa === 'letter' ? 'letter' : 'A4', espaco:0, margem:5, marcas:true}, KIT || {});
+  // v47: marcadores colados um no outro (1 corte só entre eles) para aproveitar o papel
+  try { if (!localStorage.getItem('kitEspaco0')){ KIT.espaco = 0; if (KIT.margem > 5) KIT.margem = 5; localStorage.setItem('kitEspaco0', '1'); gravarKit(); } } catch(e){}
   return KIT;
 }
 function gravarKit(){ try { localStorage.setItem('kitMarcadores', JSON.stringify(KIT)); } catch(e){} }
@@ -1155,7 +1157,7 @@ function montarKitRoteiro(a){
       config:[['Páginas', 'Pares (verso)'], ['Virar', 'Borda longa'], ['Escala', 'Tamanho real (100%)']],
       acoes:[{rot:'🖨️ 2º Verso (pares)', cls:'foto', arq, dialogo:false, impressora: CFG.ImpressoraCapa || CFG.Impressora || '', bandeja: CFG.BandejaCapa, duplex:'simplex', escala:'noscale', papel, paridade:'even', copias:1}]});
     et.push({tipo:'fim', titulo:'Cortar', passos:['Corte na guilhotina seguindo as <b>marcas de corte</b> (traços cinza na borda da folha).',
-      'São ' + (r.colunas - 1) + ' corte' + (r.colunas === 2 ? '' : 's') + ' no sentido da altura e ' + (r.linhas - 1) + ' no da largura' + (k.espaco > 0 ? ', com <b>' + k.espaco + ' mm</b> de espaço entre eles: corte os dois lados de cada faixa' : '') + '.',
+      'Primeiro corte as <b>fileiras</b> (marquinhas da esquerda e da direita), depois separe os marcadores de cada fileira (marquinhas de cima e de baixo)' + (k.espaco > 0 ? ', com <b>' + k.espaco + ' mm</b> de espaço entre eles: corte os dois lados de cada faixa' : '; eles ficam encostados, então é 1 corte só entre um e outro') + '.',
       'Arredonde os cantos e plastifique, se quiser.']});
   }
   return {etapas: et, material: mat};

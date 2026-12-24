@@ -75,6 +75,53 @@ func dividirVagas(total int, pesos []int) []int {
 	return c
 }
 
+// vaga de um marcador na folha (x, y = canto de baixo à esquerda, em pontos)
+type vagaKit struct {
+	peca       int
+	x, y, w, h float64
+	girado     bool
+}
+
+// arruma os marcadores em fileiras (cada tipo no seu tamanho), de cima para baixo;
+// devolve as folhas com as vagas. Fileira só mistura tipos de mesma altura.
+func arrumarKit(ordem []int, tam [][2]float64, gir []bool, uw, uh, e float64) [][]vagaKit {
+	var folhas [][]vagaKit
+	var atual []vagaKit
+	x, yTopo, alt := 0.0, 0.0, 0.0
+	ultimo := -1
+	for _, pc := range ordem {
+		w, h := tam[pc][0], tam[pc][1]
+		if gir[pc] {
+			w, h = h, w
+		}
+		novaFila := ultimo < 0 || x+w > uw+0.01 || (pc != ultimo && math.Abs(h-alt) > 0.6)
+		if novaFila && ultimo >= 0 {
+			yTopo += alt + e
+			x, alt = 0, 0
+		}
+		if yTopo+h > uh+0.01 {
+			if len(atual) > 0 {
+				folhas = append(folhas, atual)
+			}
+			atual = nil
+			x, yTopo, alt = 0, 0, 0
+			if w > uw+0.01 || h > uh+0.01 {
+				return nil // não cabe nem sozinho
+			}
+		}
+		atual = append(atual, vagaKit{peca: pc, x: x, y: yTopo, w: w, h: h, girado: gir[pc]})
+		x += w + e
+		if h > alt {
+			alt = h
+		}
+		ultimo = pc
+	}
+	if len(atual) > 0 {
+		folhas = append(folhas, atual)
+	}
+	return folhas
+}
+
 func montarKitMarcadores(p pedidoKit, saida string) (resultadoKit, error) {
 	var res resultadoKit
 	if len(p.Pecas) == 0 {
@@ -93,7 +140,6 @@ func montarKitMarcadores(p pedidoKit, saida string) (resultadoKit, error) {
 		arquivos = append(arquivos, pc.Frente)
 		idxFrente[i] = pag
 		pag += max(1, paginasDe(pc.Frente))
-		idxVerso[i] = 0
 		if pc.Verso != "" {
 			arquivos = append(arquivos, pc.Verso)
 			idxVerso[i] = pag
@@ -114,15 +160,6 @@ func montarKitMarcadores(p pedidoKit, saida string) (resultadoKit, error) {
 		return res, err
 	}
 	mt := novoMontador(ctx)
-	// tamanho do marcador: o maior entre os escolhidos
-	mw, mh := 0.0, 0.0
-	for _, f := range idxFrente {
-		_, cx, err := mt.forma(f)
-		if err != nil {
-			return res, err
-		}
-		mw, mh = math.Max(mw, cx.Width()), math.Max(mh, cx.Height())
-	}
 	m := p.Margem * ptPMM
 	e := p.Espaco * ptPMM
 	uw, uh := pw-2*m, ph-2*m
@@ -131,41 +168,81 @@ func montarKitMarcadores(p pedidoKit, saida string) (resultadoKit, error) {
 		l := int(math.Floor((uh + e) / (h + e)))
 		return max(0, c), max(0, l)
 	}
-	c1, l1 := cabe(mw, mh)
-	c2, l2 := cabe(mh, mw)
-	girado := c2*l2 > c1*l1
-	cols, lins := c1, l1
-	cw, ch := mw, mh
-	if girado {
-		cols, lins, cw, ch = c2, l2, mh, mw
-	}
-	porFolha := cols * lins
-	if porFolha == 0 {
-		return res, fmt.Errorf("o marcador (%.0f × %.0f mm) não cabe na folha com essa margem", mw/ptPMM, mh/ptPMM)
+	// tamanho de cada marcador e se vai deitado (o que couber mais numa folha)
+	tam := make([][2]float64, len(p.Pecas))
+	gir := make([]bool, len(p.Pecas))
+	grade := make([][3]int, len(p.Pecas)) // colunas, linhas, por folha
+	for i, f := range idxFrente {
+		_, cx, err := mt.forma(f)
+		if err != nil {
+			return res, err
+		}
+		w, h := cx.Width(), cx.Height()
+		tam[i] = [2]float64{w, h}
+		c1, l1 := cabe(w, h)
+		c2, l2 := cabe(h, w)
+		gir[i] = c2*l2 > c1*l1
+		if gir[i] {
+			grade[i] = [3]int{c2, l2, c2 * l2}
+		} else {
+			grade[i] = [3]int{c1, l1, c1 * l1}
+		}
+		if grade[i][2] == 0 {
+			return res, fmt.Errorf("o marcador (%.0f × %.0f mm) não cabe na folha com essa margem", w/ptPMM, h/ptPMM)
+		}
 	}
 	// quantos de cada
 	pesos := make([]int, len(p.Pecas))
 	for i, pc := range p.Pecas {
 		pesos[i] = max(1, pc.Qtd)
 	}
-	var contagem []int
-	if p.Preencher {
-		folhas := max(1, min(200, p.Folhas))
-		contagem = dividirVagas(porFolha*folhas, pesos)
-	} else {
-		contagem = pesos
+	montarOrdem := func(cont []int) []int {
+		var o []int
+		for i, q := range cont {
+			for k := 0; k < q; k++ {
+				o = append(o, i)
+			}
+		}
+		return o
 	}
-	var ordem []int // índice da peça em cada vaga, na ordem
-	for i, q := range contagem {
-		for k := 0; k < q; k++ {
-			ordem = append(ordem, i)
+	contagem := pesos
+	if p.Preencher {
+		// enche as folhas: vai pondo 1 de cada vez (quem está mais atrasado pelo peso) enquanto couber
+		folhas := max(1, min(200, p.Folhas))
+		contagem = make([]int, len(p.Pecas))
+		cheio := make([]bool, len(p.Pecas))
+		for n := 0; n < 3000; n++ {
+			esc := -1
+			for i := range contagem {
+				if cheio[i] {
+					continue
+				}
+				if esc < 0 || float64(contagem[i])/float64(pesos[i]) < float64(contagem[esc])/float64(pesos[esc]) {
+					esc = i
+				}
+			}
+			if esc < 0 {
+				break
+			}
+			contagem[esc]++
+			if len(arrumarKit(montarOrdem(contagem), tam, gir, uw, uh, e)) > folhas {
+				contagem[esc]--
+				cheio[esc] = true
+			}
 		}
 	}
+	ordem := montarOrdem(contagem)
 	total := len(ordem)
+	if total == 0 {
+		return res, fmt.Errorf("nenhum marcador coube")
+	}
 	if total > 5000 {
 		return res, fmt.Errorf("marcadores demais")
 	}
-	folhas := (total + porFolha - 1) / porFolha
+	layout := arrumarKit(ordem, tam, gir, uw, uh, e)
+	if layout == nil {
+		return res, fmt.Errorf("um dos marcadores não cabe na folha")
+	}
 	colofao := limparColofao(p.Colofao)
 	temVerso := false
 	for i := range p.Pecas {
@@ -177,16 +254,8 @@ func montarKitMarcadores(p pedidoKit, saida string) (resultadoKit, error) {
 	if err != nil {
 		return res, err
 	}
-	gridW := float64(cols)*cw + float64(cols-1)*e
-	gridH := float64(lins)*ch + float64(lins-1)*e
-	x0 := (pw - gridW) / 2
-	y0 := (ph - gridH) / 2
-	// posição da vaga (coluna, linha) na folha; no verso a coluna é espelhada
-	posVaga := func(col, lin int) (float64, float64) {
-		return x0 + float64(col)*(cw+e), y0 + gridH - float64(lin+1)*ch - float64(lin)*e
-	}
-	// desenha a página "pg" na vaga, girando se precisar
-	desenhar := func(buf *bytes.Buffer, xo types.Dict, pg int, x, y float64, girar180 bool) error {
+	// desenha a página "pg" na vaga; no verso gira para o outro lado (para bater ao virar na borda longa)
+	desenhar := func(buf *bytes.Buffer, xo types.Dict, pg int, v vagaKit, x, y float64, verso bool) error {
 		ir, cx, err := mt.forma(pg)
 		if err != nil {
 			return err
@@ -195,17 +264,16 @@ func montarKitMarcadores(p pedidoKit, saida string) (resultadoKit, error) {
 		xo.Insert(nome, ir)
 		sw, sh := cx.Width(), cx.Height()
 		ref := p.Reforco > 0
-		if !girado {
-			s := math.Min(cw/sw, ch/sh)
-			desenharForma(buf, nome, s, x+(cw-sw*s)/2, y+(ch-sh*s)/2, nil, ref)
+		if !v.girado {
+			s := math.Min(v.w/sw, v.h/sh)
+			desenharForma(buf, nome, s, x+(v.w-sw*s)/2, y+(v.h-sh*s)/2, nil, ref)
 			return nil
 		}
-		// deitado: gira 90° (a frente no sentido anti-horário; o verso no outro, para bater ao virar)
-		s := math.Min(cw/sh, ch/sw)
+		s := math.Min(v.w/sh, v.h/sw)
 		ww, hh := sh*s, sw*s
-		bx, by := x+(cw-ww)/2, y+(ch-hh)/2
+		bx, by := x+(v.w-ww)/2, y+(v.h-hh)/2
 		var mtx string
-		if !girar180 {
+		if !verso {
 			mtx = fmt.Sprintf("0 %.5f %.5f 0 %.3f %.3f cm", s, -s, bx+ww, by)
 		} else {
 			mtx = fmt.Sprintf("0 %.5f %.5f 0 %.3f %.3f cm", -s, s, bx, by+hh)
@@ -218,11 +286,8 @@ func montarKitMarcadores(p pedidoKit, saida string) (resultadoKit, error) {
 		return nil
 	}
 	// verso de quem não tem verso: quadro "Impresso por" no pé do marcador (de pé em relação ao marcador)
-	quadroVerso := func(buf *bytes.Buffer, x, y float64, girar180 bool) {
-		if len(colofao) == 0 {
-			return
-		}
-		lw, lh := mw, mh // medidas do marcador de pé
+	quadroVerso := func(buf *bytes.Buffer, v vagaKit, x, y float64) {
+		lw, lh := tam[v.peca][0], tam[v.peca][1] // medidas do marcador de pé
 		fs := 7.0
 		bw, _ := medidaColofao(colofao, fs, p.ColBorda)
 		if bw > lw*0.86 {
@@ -232,88 +297,109 @@ func montarKitMarcadores(p pedidoKit, saida string) (resultadoKit, error) {
 		px := (lw - bw) / 2
 		py := math.Min(10*ptPMM, lh*0.08)
 		var mtx string
-		switch {
-		case !girado:
-			mtx = fmt.Sprintf("1 0 0 1 %.3f %.3f cm", x+(cw-lw)/2, y+(ch-lh)/2)
-		case !girar180:
-			mtx = fmt.Sprintf("0 1 -1 0 %.3f %.3f cm", x+(cw+lh)/2, y+(ch-lw)/2)
-		default:
-			mtx = fmt.Sprintf("0 -1 1 0 %.3f %.3f cm", x+(cw-lh)/2, y+(ch+lw)/2)
+		if !v.girado {
+			mtx = fmt.Sprintf("1 0 0 1 %.3f %.3f cm", x+(v.w-lw)/2, y+(v.h-lh)/2)
+		} else {
+			mtx = fmt.Sprintf("0 -1 1 0 %.3f %.3f cm", x+(v.w-lh)/2, y+(v.h+lw)/2)
 		}
 		fmt.Fprintf(buf, "q %s\n", mtx)
 		quadroColofao(buf, colofao, px, py, fs, p.ColBorda)
 		buf.WriteString("Q\n")
 	}
-	marcasCorte := func(buf *bytes.Buffer) {
+	// posição na folha: o bloco todo centralizado; y do PDF cresce para cima
+	type caixaPag struct{ ox, oy, larg, alt float64 }
+	medir := func(vs []vagaKit) caixaPag {
+		l, a := 0.0, 0.0
+		for _, v := range vs {
+			l = math.Max(l, v.x+v.w)
+			a = math.Max(a, v.y+v.h)
+		}
+		return caixaPag{m + (uw-l)/2, m + (uh-a)/2, l, a}
+	}
+	// marcas de corte pequenas: só na margem, fora da parte que a impressora não alcança (3 mm)
+	marcasCorte := func(buf *bytes.Buffer, vs []vagaKit, cp caixaPag, espelho bool) {
 		if !p.Marcas {
 			return
 		}
-		buf.WriteString("q 0.45 G 0.3 w\n")
-		l := math.Min(5*ptPMM, math.Max(0, y0-1*ptPMM))
-		lx := math.Min(5*ptPMM, math.Max(0, x0-1*ptPMM))
-		for c := 0; c <= cols; c++ {
-			for _, xx := range []float64{x0 + float64(c)*(cw+e), x0 + float64(c)*(cw+e) - e} {
-				if (c == 0 && xx < x0) || (c == cols && xx > x0+gridW+0.01) || (e == 0 && xx != x0+float64(c)*(cw+e)) {
-					continue
-				}
-				if l > 0 {
-					fmt.Fprintf(buf, "%.2f %.2f m %.2f %.2f l S %.2f %.2f m %.2f %.2f l S\n", xx, 0.5, xx, l, xx, ph-l, xx, ph-0.5)
-				}
+		limite := 3.2 * ptPMM
+		folga := 0.8 * ptPMM
+		buf.WriteString("q 0.45 G 0.25 w\n")
+		// cortes na horizontal: começo e fim de cada fileira, nas margens da esquerda e da direita
+		esq0, esq1 := limite, cp.ox-folga
+		dir0, dir1 := cp.ox+cp.larg+folga, pw-limite
+		ys := map[float64]bool{}
+		for _, v := range vs {
+			ys[math.Round((v.y)*10)/10] = true
+			ys[math.Round((v.y+v.h)*10)/10] = true
+		}
+		for yy := range ys {
+			py := ph - cp.oy - yy
+			if esq1-esq0 > 0.5 {
+				fmt.Fprintf(buf, "%.2f %.2f m %.2f %.2f l S\n", esq0, py, esq1, py)
+			}
+			if dir1-dir0 > 0.5 {
+				fmt.Fprintf(buf, "%.2f %.2f m %.2f %.2f l S\n", dir0, py, dir1, py)
 			}
 		}
-		for r := 0; r <= lins; r++ {
-			for _, yy := range []float64{y0 + float64(r)*(ch+e), y0 + float64(r)*(ch+e) - e} {
-				if (r == 0 && yy < y0) || (r == lins && yy > y0+gridH+0.01) || (e == 0 && yy != y0+float64(r)*(ch+e)) {
-					continue
-				}
-				if lx > 0 {
-					fmt.Fprintf(buf, "%.2f %.2f m %.2f %.2f l S %.2f %.2f m %.2f %.2f l S\n", 0.5, yy, lx, yy, pw-lx, yy, pw-0.5, yy)
+		// cortes na vertical: nas margens de cima (1ª fileira) e de baixo (última fileira)
+		cima0, cima1 := ph-cp.oy+folga, ph-limite
+		baixo0 := limite
+		ultY := 0.0
+		for _, v := range vs {
+			ultY = math.Max(ultY, v.y)
+		}
+		for _, v := range vs {
+			x0 := cp.ox + v.x
+			x1 := x0 + v.w
+			if espelho {
+				x0, x1 = pw-x1, pw-x0
+			}
+			if v.y == 0 && cima1-cima0 > 0.5 {
+				fmt.Fprintf(buf, "%.2f %.2f m %.2f %.2f l S %.2f %.2f m %.2f %.2f l S\n", x0, cima0, x0, cima1, x1, cima0, x1, cima1)
+			}
+			if v.y == ultY {
+				baixo1 := ph - cp.oy - v.y - v.h - folga
+				if baixo1-baixo0 > 0.5 {
+					fmt.Fprintf(buf, "%.2f %.2f m %.2f %.2f l S %.2f %.2f m %.2f %.2f l S\n", x0, baixo0, x0, baixo1, x1, baixo0, x1, baixo1)
 				}
 			}
 		}
 		buf.WriteString("Q\n")
 	}
-	for f := 0; f < folhas; f++ {
+	for _, vs := range layout {
+		cp := medir(vs)
 		// frente
 		var buf bytes.Buffer
 		xo := types.NewDict()
-		for k := 0; k < porFolha; k++ {
-			i := f*porFolha + k
-			if i >= total {
-				break
-			}
-			x, y := posVaga(k%cols, k/cols)
-			if err := desenhar(&buf, xo, idxFrente[ordem[i]], x, y, false); err != nil {
+		for _, v := range vs {
+			x, y := cp.ox+v.x, ph-cp.oy-v.y-v.h
+			if err := desenhar(&buf, xo, idxFrente[v.peca], v, x, y, false); err != nil {
 				return res, err
 			}
 		}
-		marcasCorte(&buf)
+		marcasCorte(&buf, vs, cp, false)
 		if err := es.pagina(pw, ph, buf.Bytes(), xo, false); err != nil {
 			return res, err
 		}
 		if !temVerso {
 			continue
 		}
-		// verso (virar na borda longa: a coluna espelha)
+		// verso (virar na borda longa: espelha da esquerda para a direita)
 		buf.Reset()
 		xo = types.NewDict()
 		fontes := false
-		for k := 0; k < porFolha; k++ {
-			i := f*porFolha + k
-			if i >= total {
-				break
-			}
-			x, y := posVaga(cols-1-k%cols, k/cols)
-			if v := idxVerso[ordem[i]]; v > 0 {
-				if err := desenhar(&buf, xo, v, x, y, true); err != nil {
+		for _, v := range vs {
+			x, y := pw-(cp.ox+v.x)-v.w, ph-cp.oy-v.y-v.h
+			if iv := idxVerso[v.peca]; iv > 0 {
+				if err := desenhar(&buf, xo, iv, v, x, y, true); err != nil {
 					return res, err
 				}
 			} else if len(colofao) > 0 {
-				quadroVerso(&buf, x, y, true)
+				quadroVerso(&buf, v, x, y)
 				fontes = true
 			}
 		}
-		marcasCorte(&buf)
+		marcasCorte(&buf, vs, cp, true)
 		if err := es.pagina(pw, ph, buf.Bytes(), xo, fontes); err != nil {
 			return res, err
 		}
@@ -325,8 +411,9 @@ func montarKitMarcadores(p pedidoKit, saida string) (resultadoKit, error) {
 	if p.Papel == "letter" {
 		papel = "letter"
 	}
-	res = resultadoKit{Colunas: cols, Linhas: lins, PorFolha: porFolha, Folhas: folhas, Total: total, Girado: girado,
-		TemVerso: temVerso, LarguraMM: math.Round(mw / ptPMM), AlturaMM: math.Round(mh / ptPMM), Contagem: contagem}
+	g := grade[0]
+	res = resultadoKit{Colunas: g[0], Linhas: g[1], PorFolha: g[2], Folhas: len(layout), Total: total, Girado: gir[0],
+		TemVerso: temVerso, LarguraMM: math.Round(tam[0][0] / ptPMM), AlturaMM: math.Round(tam[0][1] / ptPMM), Contagem: contagem}
 	res.Arquivo = arquivoLivro{Nome: filepath.Base(saida), Caminho: saida, Papel: "kit", Paginas: es.n, Sumatra: papel, Tamanho: papel}
 	return res, nil
 }

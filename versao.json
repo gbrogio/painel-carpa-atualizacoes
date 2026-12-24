@@ -1,6 +1,6 @@
 {
-  "versao": 47,
-  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v47.exe",
-  "sha256": "3f7e46f5ec008561d6f9235b609aafee3c95e5db84c0d64e5b3a4f99813f4438",
-  "notas": "Código reconstruído; marcadores sem verso com Impresso por; kit empilha marcadores pequenos e marcas de corte menores"
+  "versao": 48,
+  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v48.exe",
+  "sha256": "5c70d0c3fde002f51be0ca357c33236c8db710bce10f14d9c62b54034b9b5cf1",
+  "notas": "Kit de marcadores imprime direto na Carpa - Capa (com as preferências salvas dela)"
 }

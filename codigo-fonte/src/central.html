@@ -1144,18 +1144,18 @@ function montarKitRoteiro(a){
     const p1 = {tipo:'capa', titulo:'Imprimir ' + (r.temVerso ? 'a frente' : 'o kit') + ' — papel fotográfico 230g ou cartão',
       passos:['Pegue <b>' + r.folhas + ' folha' + (r.folhas > 1 ? 's' : '') + '</b> de papel fotográfico 230g (ou papel cartão) ' + NOME_PAPEL[papel] + ' e coloque na <b>' + esc(nomeBandeja(CFG.BandejaCapa)) + '</b>.',
         'O kit tem: ' + r.contagem.map((q, i) => q ? '<b>' + q + '×</b> ' + esc((nomes[i] || '').replace(/^marcador:?\s*/i, '')) : '').filter(Boolean).join(' · ') + '.',
-        r.temVerso ? 'Clique em <b>1º Frente</b>. Imprime só as páginas da frente (ímpares).' : 'Clique em <b>Imprimir</b>.',
+        (r.temVerso ? 'Clique em <b>1º Frente</b>. Imprime só as páginas da frente (ímpares).' : 'Clique em <b>Imprimir</b>.') + (impCarpa('capa') ? ' Vai direto para a <b>Carpa - Capa</b>, com a qualidade e o papel que estão salvos nas Preferências dela.' : ''),
         '<b>Qualidade Alta</b> e <b>Tamanho real (100%)</b>: não deixe a impressora ampliar ou reduzir, senão o verso não bate com a frente.'],
       config:[['Sistema de alimentação', nomeBandeja(CFG.BandejaCapa)], ['Formato', NOME_PAPEL[papel] + ' — Vertical'], ['Qualidade', 'Alto'], ['Escala', 'Tamanho real (100%)'], ['Páginas', r.temVerso ? 'Ímpares (frente)' : 'Todas']],
-      acoes:[r.temVerso ? {rot:'🖨️ 1º Frente (ímpares)', cls:'foto', arq, dialogo:false, impressora: CFG.ImpressoraCapa || CFG.Impressora || '', bandeja: CFG.BandejaCapa, duplex:'simplex', escala:'noscale', papel, paridade:'odd', copias:1}
-        : {rot:'🖨️ Imprimir', cls:'foto', arq, dialogo:false, impressora: CFG.ImpressoraCapa || CFG.Impressora || '', bandeja: CFG.BandejaCapa, duplex:'simplex', escala:'noscale', papel, copias:1},
+      acoes:[r.temVerso ? {rot:'🖨️ 1º Frente (ímpares)', cls:'foto', arq, dialogo:false, tipoImp:'capa', impressora: CFG.ImpressoraCapa || CFG.Impressora || '', bandeja: CFG.BandejaCapa, duplex:'simplex', escala:'noscale', papel, paridade:'odd', copias:1}
+        : {rot:'🖨️ Imprimir', cls:'foto', arq, dialogo:false, tipoImp:'capa', impressora: CFG.ImpressoraCapa || CFG.Impressora || '', bandeja: CFG.BandejaCapa, duplex:'simplex', escala:'noscale', papel, copias:1},
         {rot:'🪟 Abrir janela de impressão', cls:'sec', arq, dialogo:true}, {rot:'👁️ Ver o PDF', cls:'sec', arq, ver:true}]};
     et.push(p1);
     if (r.temVerso) et.push({tipo:'miolo', titulo:'Virar e imprimir o verso',
       passos:['Espere a tinta secar uns minutos.', 'Pegue as folhas <b>sem mudar a ordem</b>, <b>vire na borda longa</b> (como página de livro) e recoloque na bandeja do mesmo jeito que fez no teste do miolo.',
         '<b>Na 1ª vez faça o teste com 1 folha</b> e confira contra a luz se o verso caiu atrás da frente certa.', 'Clique em <b>2º Verso</b>.'],
       config:[['Páginas', 'Pares (verso)'], ['Virar', 'Borda longa'], ['Escala', 'Tamanho real (100%)']],
-      acoes:[{rot:'🖨️ 2º Verso (pares)', cls:'foto', arq, dialogo:false, impressora: CFG.ImpressoraCapa || CFG.Impressora || '', bandeja: CFG.BandejaCapa, duplex:'simplex', escala:'noscale', papel, paridade:'even', copias:1}]});
+      acoes:[{rot:'🖨️ 2º Verso (pares)', cls:'foto', arq, dialogo:false, tipoImp:'capa', impressora: CFG.ImpressoraCapa || CFG.Impressora || '', bandeja: CFG.BandejaCapa, duplex:'simplex', escala:'noscale', papel, paridade:'even', copias:1}]});
     et.push({tipo:'fim', titulo:'Cortar', passos:['Corte na guilhotina seguindo as <b>marcas de corte</b> (traços cinza na borda da folha).',
       'Primeiro corte as <b>fileiras</b> (marquinhas da esquerda e da direita), depois separe os marcadores de cada fileira (marquinhas de cima e de baixo)' + (k.espaco > 0 ? ', com <b>' + k.espaco + ' mm</b> de espaço entre eles: corte os dois lados de cada faixa' : '; eles ficam encostados, então é 1 corte só entre um e outro') + '.',
       'Arredonde os cantos e plastifique, se quiser.']});
@@ -1374,7 +1374,7 @@ function desenharRoteiro(){
     if (e.baixa) BAIXAS[k] = e.baixa;
     if (e.baixa) html += '<div class="acoes"><button class="btn ouro" data-baixa="' + k + '">📦 Registrar no estoque (livros + materiais)</button></div>';
     if (e.acoes && e.acoes.length){
-      html += '<div class="acoes">' + e.acoes.map(ac => { const ded = ac.dialogo && impCarpa(ac.tipoImp); if (ded && !ac.rotOrig){ ac.rotOrig = ac.rot; ac.rot = (ac.rot.includes('FRENTE') ? '🖨️ Imprimir só a FRENTE' : ac.rot.includes('TRÁS') ? '🖨️ Imprimir só a TRÁS' : ac.rot.includes('VERSO') ? '🖨️ Imprimir o VERSO' : '🖨️ Imprimir') + ' (' + ded + ')'; ac.dica = 'Imprime direto na impressora "' + ded + '", com as configurações que você deixou salvas nela.'; } ACOES.push(ac); return '<button class="btn ' + (ac.cls || '') + '" data-acao-imp="' + (ACOES.length - 1) + '"' + (ac.dica ? ' title="' + esc(ac.dica) + '"' : '') + '>' + esc(ac.rot) + '</button>'; }).join('') + '</div>';
+      html += '<div class="acoes">' + e.acoes.map(ac => { const ded = (ac.dialogo || ac.tipoImp === 'capa') && impCarpa(ac.tipoImp); if (ded && !ac.rotOrig){ ac.rotOrig = ac.rot; ac.rot = !ac.dialogo ? ac.rot : (ac.rot.includes('FRENTE') ? '🖨️ Imprimir só a FRENTE' : ac.rot.includes('TRÁS') ? '🖨️ Imprimir só a TRÁS' : ac.rot.includes('VERSO') ? '🖨️ Imprimir o VERSO' : '🖨️ Imprimir') + ' (' + ded + ')'; ac.dica = 'Imprime direto na impressora "' + ded + '", com as configurações que você deixou salvas nela.'; } ACOES.push(ac); return '<button class="btn ' + (ac.cls || '') + '" data-acao-imp="' + (ACOES.length - 1) + '"' + (ac.dica ? ' title="' + esc(ac.dica) + '"' : '') + '>' + esc(ac.rot) + '</button>'; }).join('') + '</div>';
     }
     html += '</div>';
   });
@@ -1390,7 +1390,7 @@ async function executarAcao(ac){
   let faixa = null;
   if (ac.tipoImp === 'miolo' && FAIXA){ try { faixa = paginasDaFaixa(); } catch(e){ aviso(e.message, true); return; } }
   if (faixa && ac.dialogo && !impCarpa('miolo')){ aviso('Na janela de impressão, em "Páginas", escreva: ' + faixa.pdf, false); }
-  const ded = ac.dialogo && impCarpa(ac.tipoImp);
+  const ded = (ac.dialogo || ac.tipoImp === 'capa') && impCarpa(ac.tipoImp);
   if (ded){
     try { await api('imprimir', {corpo:{arquivo: ac.arq.caminho, impressora: ded, dialogo:false, duplex:'padrao', escala: ac.escala || 'noscale', papel:'', bandeja:'', paginas: faixa ? faixa.pdf : (ac.paginas || ''), paridade: ac.paridade || '', copias: ac.copias || 1}}); aviso('Enviado para "' + ded + '"' + (faixa ? ' (só ' + faixa.folhas + (faixa.folhas > 1 ? ' folhas)' : ' folha)') : '') + ' ✔'); }
     catch(e){ aviso('Não consegui imprimir: ' + e.message, true); }

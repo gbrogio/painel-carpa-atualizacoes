@@ -1,1 +1,6 @@
-{"versao": 46, "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v46.exe", "sha256": "4dc71daf17e2e1a1e0f4aa24e841e2d3b3521cb688a51545ce8cfda91a9e822d", "notas": "Díptico em páginas soltas (português): 2 painéis lado a lado na folha deitada, na ordem de dobrar"}
+{
+  "versao": 47,
+  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v47.exe",
+  "sha256": "3f7e46f5ec008561d6f9235b609aafee3c95e5db84c0d64e5b3a4f99813f4438",
+  "notas": "Código reconstruído; marcadores sem verso com Impresso por; kit empilha marcadores pequenos e marcas de corte menores"
+}

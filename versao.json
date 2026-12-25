@@ -1,6 +1,6 @@
 {
-  "versao": 55,
-  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v55.exe",
-  "sha256": "0f330974d430190bf3287dc9c9e9971272242c6124b8b8c93fe672b5fb5b4884",
-  "notas": "Kit de marcadores: verso girado 180° de novo, que é o certo com a virada de calendário na entrada traseira (confirmado no teste)."
+  "versao": 56,
+  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v56.exe",
+  "sha256": "cb2d35e766bf52d60a12636a0a0587a7d8b7da586c0fe69a49b04b1bdec3712c",
+  "notas": "Download: corrigido o erro 'Os tipos de argumento não correspondem' no Material de Apoio (nada era registrado como baixado)."
 }

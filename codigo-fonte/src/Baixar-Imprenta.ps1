@@ -424,7 +424,7 @@ function Baixar-ItemApoio($it) {
         }
     }
     $ok = ($script:Falhas -eq $falhasAntes)
-    Registrar ([string]$item.id) ([string]$item.url) 'es' ([string]$item.secao) ([string]$item.titulo) $pasta $ok $arquivos
+    Registrar ([string]$item.id) ([string]$item.url) 'es' ([string]$item.secao) ([string]$item.titulo) $pasta $ok $arquivos.ToArray()
     return $ok
 }
 
@@ -442,9 +442,11 @@ function Salvar-Registro {
 }
 
 function Registrar([string]$id, [string]$url, [string]$lang, [string]$secao, [string]$titulo, [string]$pasta, [bool]$ok, $arquivos) {
+    # @() de uma List<> dentro de @{} dá "Os tipos de argumento não correspondem" no PowerShell: vira array antes
+    $lista = @(); if ($null -ne $arquivos) { $lista = @($arquivos | ForEach-Object { $_ }) }
     $script:Registro[$id] = [ordered]@{
         url = $url; lang = $lang; secao = $secao; titulo = $titulo; pasta = $pasta; ok = $ok
-        quando = (Get-Date).ToString('yyyy-MM-dd HH:mm'); arquivos = @($arquivos)
+        quando = (Get-Date).ToString('yyyy-MM-dd HH:mm'); arquivos = $lista
     }
     $script:RegistroMudou++
     if ($script:RegistroMudou -ge 5) { Salvar-Registro }

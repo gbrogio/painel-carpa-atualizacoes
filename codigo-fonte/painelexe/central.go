@@ -285,7 +285,9 @@ func catalogoCompleto() map[string]any {
 	}
 }
 
-var reID = regexp.MustCompile(`^(pt|es)/[a-z0-9][a-z0-9\-/]{0,200}$`)
+var reID = regexp.MustCompile(`^(pt|es|apoio)/[A-Za-z0-9][A-Za-z0-9\-_./]{0,200}$`)
+
+var ultimosRecusados int
 
 func mexerNaFila(r *http.Request) error {
 	var pedido struct {
@@ -304,8 +306,12 @@ func mexerNaFila(r *http.Request) error {
 	}
 	switch pedido.Acao {
 	case "adicionar":
+		ultimosRecusados = 0
 		for _, it := range pedido.Itens {
-			if !reID.MatchString(it.ID) || !strings.HasPrefix(it.URL, "https://imprenta.carpa.com/") {
+			okURL := strings.HasPrefix(it.URL, "https://imprenta.carpa.com/") ||
+				(strings.HasPrefix(it.ID, "apoio/") && strings.HasPrefix(it.URL, "https://carpa.com/"))
+			if !reID.MatchString(it.ID) || strings.Contains(it.ID, "..") || !okURL {
+				ultimosRecusados++
 				continue
 			}
 			if _, ja := ids[it.ID]; ja {
@@ -758,7 +764,7 @@ func apiCentral(acao string, w http.ResponseWriter, r *http.Request) bool {
 			falhar(err)
 			return true
 		}
-		responderJSON(w, map[string]any{"ok": true})
+		responderJSON(w, map[string]any{"ok": true, "recusados": ultimosRecusados})
 	case "baixar-fila":
 		if raizEstudos() == "" {
 			// sem pasta escolhida: roda o script completo, que pergunta a pasta

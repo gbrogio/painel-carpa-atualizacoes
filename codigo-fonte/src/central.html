@@ -499,7 +499,8 @@ async function baixarSelecionados(){
   const itens = CAT.itens.filter(i => sel.has(i.id)).map(i => ({id:i.id, url:i.url, lang:i.lang, secao:i.secao, titulo:i.titulo}));
   if (!itens.length) return;
   try {
-    await api('fila', {corpo:{acao:'adicionar', itens}});
+    const rf = await api('fila', {corpo:{acao:'adicionar', itens}});
+    if (rf && rf.recusados) aviso(rf.recusados + (rf.recusados === 1 ? ' estudo não pôde ir para a fila.' : ' estudos não puderam ir para a fila.') + ' Avise para corrigirmos.', true);
     await api('baixar-fila');
     sel.clear();
     aviso(itens.length + (itens.length === 1 ? ' estudo foi para a fila.' : ' estudos foram para a fila.') + ' O download abriu numa janela.');

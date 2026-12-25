@@ -1,6 +1,6 @@
 {
-  "versao": 56,
-  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v56.exe",
-  "sha256": "cb2d35e766bf52d60a12636a0a0587a7d8b7da586c0fe69a49b04b1bdec3712c",
-  "notas": "Download: corrigido o erro 'Os tipos de argumento não correspondem' no Material de Apoio (nada era registrado como baixado)."
+  "versao": 57,
+  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v57.exe",
+  "sha256": "db06c51db2601edd5970c69abf66e44e68de193237792eaef15217b28a365c3a",
+  "notas": "Download: estudos com letra maiúscula no endereço (ex.: Janeiro 2026) não entravam na fila e não baixavam. Corrigido; a Central avisa se algum não entrar."
 }

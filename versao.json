@@ -1,6 +1,6 @@
 {
-  "versao": 52,
-  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v52.exe",
-  "sha256": "56a4773dcb32dddb45f5a6aa98023a023f080e6e1390021bda70b08e0605f9c3",
-  "notas": "Tutorial animado no passo do verso do kit: como recolocar a folha na gaveta traseira (B)."
+  "versao": 53,
+  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v53.exe",
+  "sha256": "37c08d934c99803d416ec04851702536f53d3bc5781c5a940c69ec94d4aac735",
+  "notas": "Kit de marcadores: verso volta a sair sem girar (como antes). Tutorial e passos com a virada de calendário na gaveta traseira."
 }

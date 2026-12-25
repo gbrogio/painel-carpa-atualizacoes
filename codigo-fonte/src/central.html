@@ -1104,8 +1104,9 @@ let KIT = null, KIT_RES = null, KIT_OCUPADO = false;
 const ehMarcador = i => /marcador|marca-?p[aá]gina|separador/i.test(i.titulo || '') || /marcador/i.test(i.url || '');
 function lerKit(){
   if (!KIT){ try { KIT = JSON.parse(localStorage.getItem('kitMarcadores') || 'null'); } catch(e){} }
-  KIT = Object.assign({sel:{}, modo:'encher', folhas:1, papel: CFG.PapelCapa === 'letter' ? 'letter' : 'A4', espaco:0, margem:5, marcas:true, girar180:true}, KIT || {});
+  KIT = Object.assign({sel:{}, modo:'encher', folhas:1, papel: CFG.PapelCapa === 'letter' ? 'letter' : 'A4', espaco:0, margem:5, marcas:true, girar180:false}, KIT || {});
   // v47: marcadores colados um no outro (1 corte só entre eles) para aproveitar o papel
+  try { if (!localStorage.getItem('kitSemGiro')){ KIT.girar180 = false; localStorage.setItem('kitSemGiro', '1'); gravarKit(); } } catch(e){}
   try { if (!localStorage.getItem('kitEspaco0')){ KIT.espaco = 0; if (KIT.margem > 5) KIT.margem = 5; localStorage.setItem('kitEspaco0', '1'); gravarKit(); } } catch(e){}
   return KIT;
 }
@@ -1130,7 +1131,7 @@ function montarKitRoteiro(a){
       '<label>Espaço entre eles (mm)<input class="campo" type="number" min="0" max="20" step="0.5" id="kitEspaco" value="' + k.espaco + '"></label>' +
       '<label>Margem da folha (mm)<input class="campo" type="number" min="0" max="25" step="0.5" id="kitMargem" value="' + k.margem + '"></label>' +
       '<label class="md-check" style="align-self:end"><input type="checkbox" id="kitMarcas"' + (k.marcas ? ' checked' : '') + '> Marcas de corte</label>' +
-      '<label class="md-check" style="align-self:end" title="Na Epson, ao virar a folha na bandeja o verso sai de cabeça para baixo. Deixe marcado. Desmarque só se o teste sair com o verso invertido."><input type="checkbox" id="kitGirar"' + (k.girar180 !== false ? ' checked' : '') + '> Verso girado 180° (Epson)</label>' +
+      '<label class="md-check" style="align-self:end" title="Deixe desmarcado (é o certo com a gaveta traseira, virando a folha como calendário). Marque só se o teste sair com o verso de cabeça para baixo."><input type="checkbox" id="kitGirar"' + (k.girar180 ? ' checked' : '') + '> Verso girado 180°</label>' +
     '</div><div class="acoes"><button class="btn ouro" type="button" id="btMontarKit"' + (KIT_OCUPADO ? ' disabled' : '') + '>' + (KIT_OCUPADO ? '⏳ Montando…' : '🧩 Montar o kit') + '</button></div></div>';
   const et = [{tipo:'miolo', titulo:'Escolher os marcadores do kit', passos:[
     'Marque os marcadores que vão na folha. Pode ser <b>um só</b> (a folha inteira dele) ou <b>vários tipos</b> misturados.',
@@ -1155,11 +1156,11 @@ function montarKitRoteiro(a){
     et.push(p1);
     if (r.temVerso) et.push({tipo:'miolo', titulo:'Virar e imprimir o verso',
       passos:['Espere a tinta secar uns minutos. <button class="btn ouro peq" type="button" data-tutorial-verso>🎬 Ver o tutorial animado</button>',
-        '<b>Gaveta traseira (B):</b> deixe a folha como saiu (marcadores para cima, o título perto de você). <b>Vire de lado, como página de livro</b>: o lado branco fica para cima e o pé dos marcadores continua do lado da impressora.',
-        'Leve a folha para trás <b>sem girar</b> e coloque na entrada traseira: <b>o pé dos marcadores entra primeiro</b>, com o lado branco virado para a frente. Com várias folhas, faça o mesmo com o bloco inteiro, sem mudar a ordem.',
-        (k.girar180 !== false ? 'O verso já sai girado 180° (é assim que a Epson puxa a folha virada).' : 'O verso sai sem girar.') + ' Se no teste o verso cair de cabeça para baixo ou atrás do marcador errado, troque a opção <b>Verso girado 180°</b> lá em cima e monte de novo.',
+        '<b>Gaveta traseira (B):</b> deixe a folha como saiu (marcadores para cima, o título perto de você). <b>Vire de cima para baixo, como folha de calendário</b>: o lado branco fica para cima e o título dos marcadores vai para o lado da impressora.',
+        'Leve a folha para trás <b>sem girar</b> e coloque na entrada traseira: <b>o título dos marcadores entra primeiro</b>, com o lado branco virado para a frente. Com várias folhas, faça o mesmo com o bloco inteiro, sem mudar a ordem.',
+        (k.girar180 ? 'Atenção: a opção Verso girado 180° está marcada.' : 'O verso sai sem girar (o certo).') + ' Se no teste o verso cair de cabeça para baixo ou atrás do marcador errado, troque a opção <b>Verso girado 180°</b> lá em cima e monte de novo.',
         '<b>Na 1ª vez faça o teste com 1 folha</b> e confira contra a luz se o verso caiu atrás da frente certa.', 'Clique em <b>2º Verso</b>.'],
-      config:[['Páginas', 'Pares (verso)'], ['Verso', k.girar180 !== false ? 'Girado 180°' : 'Sem girar'], ['Escala', 'Tamanho real (100%)']],
+      config:[['Páginas', 'Pares (verso)'], ['Verso', k.girar180 ? 'Girado 180°' : 'Sem girar'], ['Escala', 'Tamanho real (100%)']],
       acoes:[{rot:'🖨️ 2º Verso (pares)', cls:'foto', arq, dialogo:false, tipoImp:'marcador', impressora: CFG.ImpressoraCapa || CFG.Impressora || '', bandeja: CFG.BandejaCapa, duplex:'simplex', escala:'noscale', papel, paridade:'even', copias:1}]});
     et.push({tipo:'fim', titulo:'Cortar', passos:['Corte na guilhotina seguindo as <b>marcas de corte</b> (traços cinza na borda da folha).',
       'Primeiro corte as <b>fileiras</b> (marquinhas da esquerda e da direita), depois separe os marcadores de cada fileira (marquinhas de cima e de baixo)' + (k.espaco > 0 ? ', com <b>' + k.espaco + ' mm</b> de espaço entre eles: corte os dois lados de cada faixa' : '; eles ficam encostados, então é 1 corte só entre um e outro') + '.',
@@ -1251,7 +1252,7 @@ async function montarKit(){
       if (!fr) throw new Error('"' + it.titulo + '" não tem o PDF da frente');
       pecas.push({frente: fr.caminho, verso: vs ? vs.caminho : '', qtd: Math.max(1, parseInt(k.sel[id], 10) || 1)});
     }
-    KIT_RES = await api('kitMarcadores', {corpo:{pecas, girar180: k.girar180 !== false, papel: k.papel, margem: +k.margem, espaco: +k.espaco, marcas: !!k.marcas, preencher: k.modo === 'encher', folhas: Math.max(1, parseInt(k.folhas, 10) || 1), reforco: REFORCO || 0, ...(linhasColofao() ? {colofao: linhasColofao(), colofaoBorda: !!COLOFAO.borda} : {})}});
+    KIT_RES = await api('kitMarcadores', {corpo:{pecas, girar180: !!k.girar180, papel: k.papel, margem: +k.margem, espaco: +k.espaco, marcas: !!k.marcas, preencher: k.modo === 'encher', folhas: Math.max(1, parseInt(k.folhas, 10) || 1), reforco: REFORCO || 0, ...(linhasColofao() ? {colofao: linhasColofao(), colofaoBorda: !!COLOFAO.borda} : {})}});
     aviso('Kit montado: ' + KIT_RES.total + ' marcadores em ' + KIT_RES.folhas + (KIT_RES.folhas > 1 ? ' folhas' : ' folha') + ' ✔');
   } catch(e){ aviso('Não montei o kit: ' + e.message, true); }
   KIT_OCUPADO = false; desenharRoteiro();
@@ -1969,9 +1970,9 @@ function abrirTutorialVerso(){
           '<div style="position:absolute;inset:0;background:#fff;border:1px solid #aaa;border-radius:3px;backface-visibility:hidden;overflow:hidden">' +
             '<div id="tvFrente" style="position:absolute;inset:0;transform:rotate(180deg);opacity:0;transition:opacity .6s">' + mk('#7cc6a0', 'Ríndete a Él').replace('LEFT', 'left:14px') + mk('#8fd0ad', 'Por eso el Título', 1).replace('LEFT', 'left:70px') + '</div>' +
             '<div id="tvBranco1" style="position:absolute;left:0;right:0;top:80px;text-align:center;font-size:11px;color:#999">lado branco</div></div>' +
-          '<div style="position:absolute;inset:0;background:#fff;border:1px solid #aaa;border-radius:3px;backface-visibility:hidden;overflow:hidden;transform:rotateY(180deg)">' +
-            '<div id="tvVersos" style="position:absolute;inset:0;opacity:0;transition:opacity .6s">' + mk('#9ad7b8', 'Palabras al finalizar').replace('LEFT', 'left:14px') +
-              '<div style="position:absolute;left:72px;top:118px;width:46px;height:32px;border:1px solid #888;font-size:5.5px;line-height:1.3;color:#555;padding:2px;box-sizing:border-box">Impresso por Igreja A Voz da Pedra Angular</div></div>' +
+          '<div style="position:absolute;inset:0;background:#fff;border:1px solid #aaa;border-radius:3px;backface-visibility:hidden;overflow:hidden;transform:rotateX(180deg)">' +
+            '<div id="tvVersos" style="position:absolute;inset:0;opacity:0;transition:opacity .6s">' + mk('#9ad7b8', 'Palabras al finalizar').replace('LEFT', 'left:70px') +
+              '<div style="position:absolute;left:12px;top:118px;width:46px;height:32px;border:1px solid #888;font-size:5.5px;line-height:1.3;color:#555;padding:2px;box-sizing:border-box">Impresso por Igreja A Voz da Pedra Angular</div></div>' +
             '<div id="tvBranco2" style="position:absolute;left:0;right:0;top:80px;text-align:center;font-size:11px;color:#999">lado branco</div></div>' +
         '</div></div>' +
       '<div id="tvSeta" style="position:absolute;left:250px;top:60px;font-size:34px;color:#c0392b;z-index:6;opacity:0;transition:opacity .4s,transform 1.2s"></div>' +
@@ -1983,9 +1984,9 @@ function abrirTutorialVerso(){
     {c:'1. Folha branca na entrada traseira (B), como sempre. Clique em 1º Frente.', pos:'atras', f:0},
     {c:'2. A folha entra e a impressora imprime a frente dos marcadores.', pos:'dentro', f:0, luz:'imprimindo a frente…'},
     {c:'3. A folha sai na frente com os marcadores para cima. O título fica perto de você (de cabeça para baixo). Não gire a folha.', pos:'saida', f:0, fr:1},
-    {c:'4. Vire de lado, como página de livro (pela borda da direita ou da esquerda).', pos:'saida', f:1, fr:1, seta:'↔'},
-    {c:'5. Agora o lado branco está para cima. O pé dos marcadores continua do lado da impressora.', pos:'saida', f:1, fr:1},
-    {c:'6. Leve para trás, sem girar, até a entrada traseira. O pé dos marcadores entra primeiro, com o lado branco virado para a frente.', pos:'atras', f:1, fr:1, seta:'↑'},
+    {c:'4. Vire de cima para baixo, como folha de calendário: segure a borda perto de você e leve por cima até o lado da impressora.', pos:'saida', f:1, fr:1, seta:'↕'},
+    {c:'5. Agora o lado branco está para cima e o título dos marcadores está do lado da impressora.', pos:'saida', f:1, fr:1},
+    {c:'6. Leve para trás, sem girar, até a entrada traseira. O título dos marcadores entra primeiro, com o lado branco virado para a frente.', pos:'atras', f:1, fr:1, seta:'↑'},
     {c:'7. Clique em 2º Verso. A impressora imprime o verso no lado branco.', pos:'dentro', f:1, fr:1, luz:'imprimindo o verso…', v:1},
     {c:'8. Pronto. Confira contra a luz: atrás do Ríndete a Él fica o verso dele, de pé, e atrás do outro marcador fica o quadrinho "Impresso por". Agora é só cortar.', pos:'saida', f:1, fr:1, v:1}
   ];
@@ -1994,11 +1995,11 @@ function abrirTutorialVerso(){
   let i = 0, rod = !matchMedia('(prefers-reduced-motion: reduce)').matches, tm = null;
   const mostrar = () => { const s = S[i];
     g('tvPos').style.transform = P[s.pos]; g('tvPos').style.opacity = s.pos === 'dentro' ? 0 : 1; g('tvPos').style.zIndex = s.pos === 'saida' ? 4 : 2;
-    g('tvFl').style.transform = s.f ? 'rotateY(180deg)' : 'none';
+    g('tvFl').style.transform = s.f ? 'rotateX(180deg)' : 'none';
     g('tvFrente').style.opacity = s.fr ? 1 : 0; g('tvBranco1').style.opacity = s.fr ? 0 : 1;
     g('tvVersos').style.opacity = s.v ? 1 : 0; g('tvBranco2').style.opacity = s.v ? 0 : 1;
     g('tvLuz').style.background = s.luz ? '#2ecc71' : '#999'; g('tvMsg').textContent = s.luz || '';
-    g('tvSeta').textContent = s.seta || ''; g('tvSeta').style.opacity = s.seta ? 1 : 0; g('tvSeta').style.top = s.seta === '↑' ? '160px' : '330px';
+    g('tvSeta').textContent = s.seta || ''; g('tvSeta').style.opacity = s.seta ? 1 : 0; g('tvSeta').style.top = s.seta === '↑' ? '160px' : '300px';
     g('tvCap').textContent = s.c; g('tvCont').textContent = (i + 1) + ' / ' + S.length; };
   const tocar = () => { clearInterval(tm); if (rod) tm = setInterval(() => { i = (i + 1) % S.length; mostrar(); }, 3600); g('tvPlay').textContent = rod ? '⏸ Pausar' : '▶ Tocar'; };
   const fechar = () => { clearInterval(tm); ov.remove(); };

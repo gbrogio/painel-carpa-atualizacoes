@@ -619,7 +619,38 @@ func imprimir(p pedidoImpressao) error {
 	args = append(args, arq)
 	c := exec.Command(exe, args...)
 	c.Dir = filepath.Dir(exe)
-	return c.Start()
+	if p.Dialogo {
+		return c.Start() // janela de impressão: espera a pessoa, não entra na fila
+	}
+	prioridadeBaixa(c)
+	select {
+	case filaImpressao <- c:
+		return nil
+	default:
+		return fmt.Errorf("fila de impressão cheia; espere um pouco")
+	}
+}
+
+// Um Sumatra por vez, na ordem em que os trabalhos chegaram: vários ao mesmo tempo
+// enchem a memória e a CPU e podem embaralhar a ordem na impressora.
+var filaImpressao = make(chan *exec.Cmd, 1000)
+
+func init() {
+	go func() {
+		for c := range filaImpressao {
+			if err := c.Start(); err != nil {
+				continue
+			}
+			fim := make(chan struct{})
+			go func() { _ = c.Wait(); close(fim) }()
+			select {
+			case <-fim:
+			case <-time.After(20 * time.Minute): // não trava a fila se um Sumatra ficar preso
+				_ = c.Process.Kill()
+				<-fim
+			}
+		}
+	}()
 }
 
 // ---------- impressoras "Carpa - Capa" e "Carpa - Miolo" (cópias da Epson) ----------

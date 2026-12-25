@@ -1,6 +1,6 @@
 {
-  "versao": 58,
-  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v58.exe",
-  "sha256": "485edb014ca6a69572c9f1ed17b0a298f9199d367b89d0f3ff7612da82e4476a",
-  "notas": "Lote de impressão: ponha vários livros (com quantas cópias quiser) e mande tudo de uma vez para a Carpa - Capa e a Carpa - Miolo."
+  "versao": 59,
+  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v59.exe",
+  "sha256": "b17c175c64f45b9c284e0fe14f9c7e6bf4e4a75ab67f3d100b2d18102f130bdd",
+  "notas": "Impressão: um Sumatra por vez, em fila e com prioridade baixa (antes o lote abria vários juntos e pesava o PC)."
 }

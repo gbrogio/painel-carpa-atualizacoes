@@ -1,6 +1,6 @@
 {
-  "versao": 51,
-  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v51.exe",
-  "sha256": "70a44fbb42a6aa432b608fafd9677e89e9a0c3698f4ebb30451dce102287b9fc",
-  "notas": "Nova impressora Carpa - Marcadores (cores mais vivas só nos marcadores). O kit de marcadores imprime nela; enquanto não existir, usa a Carpa - Capa."
+  "versao": 52,
+  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v52.exe",
+  "sha256": "56a4773dcb32dddb45f5a6aa98023a023f080e6e1390021bda70b08e0605f9c3",
+  "notas": "Tutorial animado no passo do verso do kit: como recolocar a folha na gaveta traseira (B)."
 }

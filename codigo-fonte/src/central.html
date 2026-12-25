@@ -1154,7 +1154,9 @@ function montarKitRoteiro(a){
         {rot:'🪟 Abrir janela de impressão', cls:'sec', arq, dialogo:true}, {rot:'👁️ Ver o PDF', cls:'sec', arq, ver:true}]};
     et.push(p1);
     if (r.temVerso) et.push({tipo:'miolo', titulo:'Virar e imprimir o verso',
-      passos:['Espere a tinta secar uns minutos.', 'Pegue as folhas <b>sem mudar a ordem</b>, vire o lado impresso e recoloque na bandeja <b>do mesmo jeito que fez no teste</b>.',
+      passos:['Espere a tinta secar uns minutos. <button class="btn ouro peq" type="button" data-tutorial-verso>🎬 Ver o tutorial animado</button>',
+        '<b>Gaveta traseira (B):</b> deixe a folha como saiu (marcadores para cima, o título perto de você). <b>Vire de lado, como página de livro</b>: o lado branco fica para cima e o pé dos marcadores continua do lado da impressora.',
+        'Leve a folha para trás <b>sem girar</b> e coloque na entrada traseira: <b>o pé dos marcadores entra primeiro</b>, com o lado branco virado para a frente. Com várias folhas, faça o mesmo com o bloco inteiro, sem mudar a ordem.',
         (k.girar180 !== false ? 'O verso já sai girado 180° (é assim que a Epson puxa a folha virada).' : 'O verso sai sem girar.') + ' Se no teste o verso cair de cabeça para baixo ou atrás do marcador errado, troque a opção <b>Verso girado 180°</b> lá em cima e monte de novo.',
         '<b>Na 1ª vez faça o teste com 1 folha</b> e confira contra a luz se o verso caiu atrás da frente certa.', 'Clique em <b>2º Verso</b>.'],
       config:[['Páginas', 'Pares (verso)'], ['Verso', k.girar180 !== false ? 'Girado 180°' : 'Sem girar'], ['Escala', 'Tamanho real (100%)']],
@@ -1944,7 +1946,71 @@ async function carregarGuia(){
 }
 
 // ---------------- eventos ----------------
+// ---------- tutorial animado: recolocar a folha na gaveta traseira para o verso ----------
+function abrirTutorialVerso(){
+  const velho = document.getElementById('tutVerso'); if (velho) velho.remove();
+  const mk = (cor, tit, forma) => '<div style="position:absolute;top:10px;width:46px;height:150px;border-radius:2px;background:' + cor + ';padding:4px 3px;box-sizing:border-box;' + (forma ? 'clip-path:polygon(0 0,100% 0,100% 86%,50% 100%,0 86%);' : '') + 'LEFT"><div style="font-size:8px;color:#1d4a35;font-weight:600">' + tit + '</div>' + '<div style="height:3px;background:#2f6b4e;margin:5px 0;border-radius:2px"></div>'.repeat(5) + '</div>';
+  const ov = document.createElement('div');
+  ov.id = 'tutVerso';
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:center;justify-content:center';
+  ov.innerHTML = '<div style="background:#16202c;border:1px solid #33455a;border-radius:14px;padding:14px;width:380px;max-width:95vw;color:#e8eef6">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>🎬 Verso dos marcadores — gaveta traseira (B)</b><button class="btn sec peq" type="button" id="tvFechar">✕</button></div>' +
+    '<div style="position:relative;width:340px;height:430px;margin:0 auto;overflow:hidden;border-radius:10px;background:#d9dde2">' +
+      '<div style="position:absolute;left:8px;top:8px;width:90px;font-size:11px;line-height:1.3;color:#333">atrás: entrada traseira (B)</div>' +
+      '<div style="position:absolute;left:20px;top:70px;width:300px;height:190px;border-radius:14px;background:#eceeef;border:2px solid #9aa1a9;z-index:3">' +
+        '<div style="position:absolute;left:70px;right:70px;top:6px;height:8px;border-radius:4px;background:#555"></div>' +
+        '<div style="position:absolute;left:14px;top:24px;font-size:12px;color:#444">Epson (vista de cima)</div>' +
+        '<div id="tvLuz" style="position:absolute;right:16px;top:24px;width:10px;height:10px;border-radius:50%;background:#999"></div>' +
+        '<div id="tvMsg" style="position:absolute;left:0;right:0;top:85px;text-align:center;font-size:14px;color:#1d4a35;font-weight:600"></div>' +
+        '<div style="position:absolute;left:60px;right:60px;bottom:8px;height:6px;border-radius:3px;background:#555"></div></div>' +
+      '<div style="position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:11px;color:#333">frente: saída do papel · você está aqui</div>' +
+      '<div id="tvPos" style="position:absolute;left:105px;top:0;width:130px;height:184px;z-index:2;perspective:700px;transition:transform 1.2s ease-in-out,opacity .4s">' +
+        '<div id="tvFl" style="width:100%;height:100%;transform-style:preserve-3d;transition:transform 1.3s ease-in-out">' +
+          '<div style="position:absolute;inset:0;background:#fff;border:1px solid #aaa;border-radius:3px;backface-visibility:hidden;overflow:hidden">' +
+            '<div id="tvFrente" style="position:absolute;inset:0;transform:rotate(180deg);opacity:0;transition:opacity .6s">' + mk('#7cc6a0', 'Ríndete a Él').replace('LEFT', 'left:14px') + mk('#8fd0ad', 'Por eso el Título', 1).replace('LEFT', 'left:70px') + '</div>' +
+            '<div id="tvBranco1" style="position:absolute;left:0;right:0;top:80px;text-align:center;font-size:11px;color:#999">lado branco</div></div>' +
+          '<div style="position:absolute;inset:0;background:#fff;border:1px solid #aaa;border-radius:3px;backface-visibility:hidden;overflow:hidden;transform:rotateY(180deg)">' +
+            '<div id="tvVersos" style="position:absolute;inset:0;opacity:0;transition:opacity .6s">' + mk('#9ad7b8', 'Palabras al finalizar').replace('LEFT', 'left:14px') +
+              '<div style="position:absolute;left:72px;top:118px;width:46px;height:32px;border:1px solid #888;font-size:5.5px;line-height:1.3;color:#555;padding:2px;box-sizing:border-box">Impresso por Igreja A Voz da Pedra Angular</div></div>' +
+            '<div id="tvBranco2" style="position:absolute;left:0;right:0;top:80px;text-align:center;font-size:11px;color:#999">lado branco</div></div>' +
+        '</div></div>' +
+      '<div id="tvSeta" style="position:absolute;left:250px;top:60px;font-size:34px;color:#c0392b;z-index:6;opacity:0;transition:opacity .4s,transform 1.2s"></div>' +
+    '</div>' +
+    '<div id="tvCap" style="font-size:14px;line-height:1.5;min-height:66px;margin:10px 2px"></div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center"><button class="btn sec peq" type="button" id="tvAnt">◀</button><button class="btn peq" type="button" id="tvPlay">⏸ Pausar</button><span id="tvCont" style="font-size:12px;color:var(--suave)"></span><button class="btn sec peq" type="button" id="tvProx">▶</button></div></div>';
+  document.body.appendChild(ov);
+  const S = [
+    {c:'1. Folha branca na entrada traseira (B), como sempre. Clique em 1º Frente.', pos:'atras', f:0},
+    {c:'2. A folha entra e a impressora imprime a frente dos marcadores.', pos:'dentro', f:0, luz:'imprimindo a frente…'},
+    {c:'3. A folha sai na frente com os marcadores para cima. O título fica perto de você (de cabeça para baixo). Não gire a folha.', pos:'saida', f:0, fr:1},
+    {c:'4. Vire de lado, como página de livro (pela borda da direita ou da esquerda).', pos:'saida', f:1, fr:1, seta:'↔'},
+    {c:'5. Agora o lado branco está para cima. O pé dos marcadores continua do lado da impressora.', pos:'saida', f:1, fr:1},
+    {c:'6. Leve para trás, sem girar, até a entrada traseira. O pé dos marcadores entra primeiro, com o lado branco virado para a frente.', pos:'atras', f:1, fr:1, seta:'↑'},
+    {c:'7. Clique em 2º Verso. A impressora imprime o verso no lado branco.', pos:'dentro', f:1, fr:1, luz:'imprimindo o verso…', v:1},
+    {c:'8. Pronto. Confira contra a luz: atrás do Ríndete a Él fica o verso dele, de pé, e atrás do outro marcador fica o quadrinho "Impresso por". Agora é só cortar.', pos:'saida', f:1, fr:1, v:1}
+  ];
+  const P = {atras:'translate(0,-120px)', dentro:'translate(0,90px)', saida:'translate(0,240px)'};
+  const g = id => document.getElementById(id);
+  let i = 0, rod = !matchMedia('(prefers-reduced-motion: reduce)').matches, tm = null;
+  const mostrar = () => { const s = S[i];
+    g('tvPos').style.transform = P[s.pos]; g('tvPos').style.opacity = s.pos === 'dentro' ? 0 : 1; g('tvPos').style.zIndex = s.pos === 'saida' ? 4 : 2;
+    g('tvFl').style.transform = s.f ? 'rotateY(180deg)' : 'none';
+    g('tvFrente').style.opacity = s.fr ? 1 : 0; g('tvBranco1').style.opacity = s.fr ? 0 : 1;
+    g('tvVersos').style.opacity = s.v ? 1 : 0; g('tvBranco2').style.opacity = s.v ? 0 : 1;
+    g('tvLuz').style.background = s.luz ? '#2ecc71' : '#999'; g('tvMsg').textContent = s.luz || '';
+    g('tvSeta').textContent = s.seta || ''; g('tvSeta').style.opacity = s.seta ? 1 : 0; g('tvSeta').style.top = s.seta === '↑' ? '160px' : '330px';
+    g('tvCap').textContent = s.c; g('tvCont').textContent = (i + 1) + ' / ' + S.length; };
+  const tocar = () => { clearInterval(tm); if (rod) tm = setInterval(() => { i = (i + 1) % S.length; mostrar(); }, 3600); g('tvPlay').textContent = rod ? '⏸ Pausar' : '▶ Tocar'; };
+  const fechar = () => { clearInterval(tm); ov.remove(); };
+  g('tvFechar').onclick = fechar; ov.onclick = e => { if (e.target === ov) fechar(); };
+  g('tvProx').onclick = () => { i = (i + 1) % S.length; mostrar(); tocar(); };
+  g('tvAnt').onclick = () => { i = (i - 1 + S.length) % S.length; mostrar(); tocar(); };
+  g('tvPlay').onclick = () => { rod = !rod; tocar(); };
+  mostrar(); tocar();
+}
+
 document.addEventListener('click', async ev => {
+  if (ev.target.closest && ev.target.closest('[data-tutorial-verso]')){ abrirTutorialVerso(); return; }
   const t = ev.target.closest('button,[data-aba]');
   if (!t) return;
   if (t.dataset.aba && t.getAttribute('role') === 'tab'){ abrirAba(t.dataset.aba); return; }

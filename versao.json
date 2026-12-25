@@ -1,6 +1,6 @@
 {
-  "versao": 53,
-  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v53.exe",
-  "sha256": "37c08d934c99803d416ec04851702536f53d3bc5781c5a940c69ec94d4aac735",
-  "notas": "Kit de marcadores: verso volta a sair sem girar (como antes). Tutorial e passos com a virada de calendário na gaveta traseira."
+  "versao": 54,
+  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v54.exe",
+  "sha256": "3e6fffb4db3f2127e2f864e0ccfece99d4a3b303c5550e3caaec18ba1e9cb6b1",
+  "notas": "Tutorial do verso refeito: impressora, mão, borda laranja do título, vista de lado da entrada traseira e conferência no final."
 }

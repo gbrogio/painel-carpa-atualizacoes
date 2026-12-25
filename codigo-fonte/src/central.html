@@ -212,6 +212,7 @@
 
   <!-- ===================== IMPRIMIR ===================== -->
   <section class="pagina" id="pg-imprimir" role="tabpanel">
+    <div id="loteBox"></div>
     <div class="passo-cab"><div class="n">1</div><h2>Qual livro?</h2></div>
     <div id="livroSel"></div>
 
@@ -1360,6 +1361,7 @@ function gravarFeitos(o){ try { localStorage.setItem(chaveProgresso(), JSON.stri
 
 let ACOES = [], BAIXAS = {};
 function desenharRoteiro(){
+  desenharLote();
   const r = montarRoteiro();
   const alvo = $('#roteiro');
   if (!r){ alvo.innerHTML = ''; return; }
@@ -1435,6 +1437,78 @@ async function abrirPendente(k){
   ir();
 }
 window.addEventListener('beforeunload', ev => { if (Object.keys(lerPend()).length){ ev.preventDefault(); ev.returnValue = 'Tem impressão sem registrar no estoque.'; return ev.returnValue; } });
+
+// ---------- LOTE: vários livros de uma vez, direto nas impressoras Carpa ----------
+let LOTE_RODANDO = false;
+function lerLote(){ try { return JSON.parse(localStorage.getItem('loteImpressao') || '[]'); } catch(e){ return []; } }
+function gravarLote(l){ try { localStorage.setItem('loteImpressao', JSON.stringify(l)); } catch(e){} desenharLote(); }
+function loteAceita(){ return LIVRO && FORMATO && FORMATO !== 'marcadores' && FORMATO !== 'folheto'; }
+function desenharLote(){
+  const el = $('#loteBox'); if (!el) return;
+  const l = lerLote(), pode = loteAceita();
+  const copias = Math.max(1, Math.min(50, parseInt(($('#cfgCopias') || {}).value, 10) || 1));
+  if (!l.length && !pode){ el.innerHTML = ''; return; }
+  const fmt = id => (FORMATOS.find(f => f.id === id) || {}).nome || id;
+  el.innerHTML = '<div class="ajustes" style="margin-bottom:14px;display:block">' +
+    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="flex:1">🗂️ Lote de impressão' + (l.length ? ' — ' + l.length + (l.length === 1 ? ' livro' : ' livros') + ', ' + l.reduce((s, x) => s + x.copias, 0) + ' cópias' : '') + '</b>' +
+    (pode ? '<button class="btn sec peq" type="button" data-lote-add>➕ Pôr "' + esc((LIVRO.item || {}).titulo || '') + '" no lote (' + copias + (copias > 1 ? ' cópias' : ' cópia') + ')</button>' : '') + '</div>' +
+    (l.length ? '<div style="margin:8px 0">' + l.map((x, i) => '<div style="display:flex;gap:8px;align-items:center;padding:4px 0;border-top:1px solid rgba(255,255,255,.08)"><span style="flex:1">' + (x.estado === 'ok' ? '✅ ' : x.estado === 'erro' ? '⚠️ ' : x.estado === 'indo' ? '⏳ ' : '') + '<b>' + x.copias + '×</b> ' + esc(x.titulo) + ' <span style="color:var(--fraco)">· ' + esc(fmt(x.formato)) + (x.msg ? ' · ' + esc(x.msg) : '') + '</span></span>' +
+      (LOTE_RODANDO ? '' : '<button class="btn sec peq" type="button" data-lote-tirar="' + i + '" aria-label="Tirar do lote">🗑</button>') + '</div>').join('') + '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (LOTE_RODANDO ? '<span>⏳ Mandando para as impressoras… não feche a Central.</span>' :
+        '<button class="btn ouro" type="button" data-lote-imprimir>🖨️ Imprimir o lote todo</button><button class="btn sec peq" type="button" data-lote-limpar>Limpar lote</button>') + '</div>' +
+      '<div style="font-size:12.5px;color:var(--fraco);margin-top:6px">Cada livro vai com a capa para a <b>Carpa - Capa</b> (papel fotográfico na traseira) e o miolo para a <b>Carpa - Miolo</b> (sulfite na gaveta, frente e verso automático). Deixe papel suficiente nas duas bandejas.</div>' : '') +
+    '</div>';
+}
+async function esperarRoteiro(){
+  for (let t = 0; t < 600; t++){
+    const r = montarRoteiro();
+    if (r && !r.carregando) return r;
+    await new Promise(ok => setTimeout(ok, 500));
+  }
+  throw new Error('demorou demais para preparar os PDFs');
+}
+async function imprimirLote(){
+  if (LOTE_RODANDO) return;
+  if (!impCarpa('capa') || !impCarpa('miolo')){ aviso('Para o lote, crie a Carpa - Capa e a Carpa - Miolo em Ajustes › Imprimir com 1 clique.', true); return; }
+  if (CFG.FrenteVersoAuto === false){ aviso('O lote precisa do frente e verso automático no miolo.', true); return; }
+  const l = lerLote(); if (!l.length) return;
+  const n = l.filter(x => x.estado !== 'ok').length;
+  if (!n){ aviso('Todos os livros do lote já foram mandados. Use "Limpar lote".'); return; }
+  if (!confirm('Mandar ' + n + (n === 1 ? ' livro' : ' livros') + ' para as impressoras agora?\n\nConfira: papel fotográfico na traseira e sulfite na gaveta, em quantidade suficiente.')) return;
+  LOTE_RODANDO = true; desenharLote();
+  const copiasAntes = $('#cfgCopias').value;
+  let ok = 0;
+  for (let i = 0; i < l.length; i++){
+    const x = l[i]; if (x.estado === 'ok') continue;
+    x.estado = 'indo'; x.msg = ''; gravarLote(l);
+    try {
+      await escolherLivro(x.id);
+      if (!LIVRO || LIVRO.item.id !== x.id) throw new Error('não consegui abrir o livro');
+      FORMATO = x.formato; $('#cfgCopias').value = String(x.copias);
+      desenharEscolhaLivro();
+      const r = await esperarRoteiro();
+      if (r.erro) throw new Error(r.erro);
+      desenharRoteiro();
+      const acoes = (r.etapas || []).flatMap(e => e.acoes || []);
+      if (acoes.some(a => a.paridade)) throw new Error('este formato precisa virar o papel à mão');
+      const envios = acoes.filter(a => a.dialogo && !a.ver && !a.papel && (a.tipoImp === 'capa' || a.tipoImp === 'miolo'));
+      if (!envios.some(a => a.tipoImp === 'miolo')) throw new Error('não achei o miolo');
+      // uma cópia por vez (capa + miolo), para o frente e verso de uma cópia não emendar na outra
+      for (let c = 0; c < x.copias; c++){
+        for (const a of envios){
+          await api('imprimir', {corpo:{arquivo: a.arq.caminho, impressora: impCarpa(a.tipoImp), dialogo:false, duplex:'padrao', escala: a.escala || 'noscale', papel:'', bandeja:'', paginas:'', paridade:'', copias: 1}});
+        }
+        if (x.copias > 1){ x.msg = 'cópia ' + (c + 1) + ' de ' + x.copias; gravarLote(l); }
+      }
+      marcarPendente();
+      x.estado = 'ok'; x.msg = envios.filter(a => a.tipoImp === 'capa').length ? 'capa + miolo enviados' : 'miolo enviado (sem capa)'; ok++;
+    } catch(e){ x.estado = 'erro'; x.msg = e.message; }
+    gravarLote(l);
+  }
+  $('#cfgCopias').value = copiasAntes;
+  LOTE_RODANDO = false; desenharLote(); desenharRoteiro();
+  aviso(ok + ' de ' + l.filter(x => x.estado).length + ' livros enviados para as impressoras.' + (ok ? ' Quando terminar, registre cada um no estoque (faixa amarela lá em cima).' : ''), ok === 0);
+}
 
 async function executarAcao(ac){
   if (ac.ver || !TEM_SUMATRA){
@@ -2080,6 +2154,15 @@ document.addEventListener('click', async ev => {
     }
     return;
   }
+  if (t.dataset.loteAdd != null){
+    const l = lerLote(), copias = Math.max(1, Math.min(50, parseInt($('#cfgCopias').value, 10) || 1));
+    const j = l.findIndex(x => x.id === LIVRO.item.id && x.formato === FORMATO);
+    if (j >= 0){ l[j].copias = copias; l[j].estado = ''; l[j].msg = ''; } else l.push({id: LIVRO.item.id, titulo: LIVRO.item.titulo || '', formato: FORMATO, copias});
+    gravarLote(l); aviso('Posto no lote ✔ Escolha outro livro e ponha também, ou clique em "Imprimir o lote todo".'); return;
+  }
+  if (t.dataset.loteTirar != null){ const l = lerLote(); l.splice(+t.dataset.loteTirar, 1); gravarLote(l); return; }
+  if (t.dataset.loteLimpar != null){ if (confirm('Tirar todos os livros do lote?')) gravarLote([]); return; }
+  if (t.dataset.loteImprimir != null){ imprimirLote(); return; }
   if (t.dataset.pendAbrir != null){ abrirPendente(t.dataset.pendAbrir); return; }
   if (t.dataset.pendTirar != null){ if (confirm('Tirar este lembrete? (o estoque não muda)')) limparPendente(t.dataset.pendTirar); return; }
   if (t.dataset.removerMat != null){
@@ -2265,6 +2348,7 @@ ligarSeg('#idiomaD', filtroD, () => { limiteD = 120; desenharBaixados(); });
 (async function(){
   await carregar();
   desenharLembrete();
+  desenharLote();
   try {
     const r = await api('impressoras');
     IMPRESSORAS = r.impressoras || []; TEM_SUMATRA = r.sumatra !== false; setTimeout(desenharImp1Clique, 0);

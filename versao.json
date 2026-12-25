@@ -1,6 +1,6 @@
 {
-  "versao": 57,
-  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v57.exe",
-  "sha256": "db06c51db2601edd5970c69abf66e44e68de193237792eaef15217b28a365c3a",
-  "notas": "Download: estudos com letra maiúscula no endereço (ex.: Janeiro 2026) não entravam na fila e não baixavam. Corrigido; a Central avisa se algum não entrar."
+  "versao": 58,
+  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v58.exe",
+  "sha256": "485edb014ca6a69572c9f1ed17b0a298f9199d367b89d0f3ff7612da82e4476a",
+  "notas": "Lote de impressão: ponha vários livros (com quantas cópias quiser) e mande tudo de uma vez para a Carpa - Capa e a Carpa - Miolo."
 }

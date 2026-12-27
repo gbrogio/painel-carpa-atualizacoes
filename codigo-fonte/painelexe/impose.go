@@ -990,7 +990,7 @@ func apiPreparar(w http.ResponseWriter, r *http.Request) {
 		p.Conteudo = nil
 	}
 	op := opcoesA5{Modo: p.Modo, Margem: p.Margem, Inverso: p.Inverso, Marcas: p.Marcas, Caber: p.Caber,
-		Aparar: p.Aparar, Seguro: p.Seguro, Conteudo: p.Conteudo, Reforco: p.Reforco,
+		Aparar: p.Aparar, Seguro: p.Seguro, Conteudo: p.Conteudo, Reforco: 0, // nunca mexe na cor: quem cuida é a impressora
 		Colofao: colofaoDoPedido(p.Tipo, p.Colofao), ColBorda: p.ColBorda}
 	if p.Tipo != "miolo" {
 		op.Inverso, op.Caber, op.Aparar, op.Seguro, op.Conteudo = false, false, 0, 0, nil

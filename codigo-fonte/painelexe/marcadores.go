@@ -38,7 +38,8 @@ type pedidoKit struct {
 	Reforco   float64   `json:"reforco"`
 	Colofao   []string  `json:"colofao"`
 	ColBorda  bool      `json:"colofaoBorda"`
-	Girar180  bool      `json:"girar180"` // verso de cabeça para baixo (como sai na Epson ao virar a folha na bandeja)
+	Girar180  bool      `json:"girar180"`
+	AjVerso   float64   `json:"ajusteVerso"` // mm: + desce o verso (olhando o verso de pé), - sobe // verso de cabeça para baixo (como sai na Epson ao virar a folha na bandeja)
 }
 
 type resultadoKit struct {
@@ -402,6 +403,9 @@ func montarKitMarcadores(p pedidoKit, saida string) (resultadoKit, error) {
 		}
 		marcasCorte(&buf, vs, cp, true)
 		conteudo := buf.Bytes()
+		if p.AjVerso != 0 { // ajuste fino: no desenho do verso, "para baixo" é y negativo
+			conteudo = append([]byte(fmt.Sprintf("q 1 0 0 1 0 %.3f cm\n", -p.AjVerso*72/25.4)), append(conteudo, []byte("\nQ\n")...)...)
+		}
 		if p.Girar180 {
 			conteudo = append([]byte(fmt.Sprintf("q -1 0 0 -1 %.3f %.3f cm\n", pw, ph)), append(conteudo, []byte("\nQ\n")...)...)
 		}
@@ -432,6 +436,10 @@ func apiKitMarcadores(w http.ResponseWriter, r *http.Request) {
 	if len(p.Pecas) == 0 || len(p.Pecas) > 40 || p.Margem < 0 || p.Margem > 25 || p.Espaco < 0 || p.Espaco > 20 || p.Reforco < 0 || p.Reforco > 1 {
 		http.Error(w, "pedido inválido", http.StatusBadRequest)
 		return
+	}
+	p.Reforco = 0 // nunca mexe na cor
+	if p.AjVerso < -5 || p.AjVerso > 5 {
+		p.AjVerso = 0
 	}
 	if p.Papel != "letter" {
 		p.Papel = "A4"

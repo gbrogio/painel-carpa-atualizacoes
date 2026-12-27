@@ -1,6 +1,6 @@
 {
-  "versao": 59,
-  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v59.exe",
-  "sha256": "b17c175c64f45b9c284e0fe14f9c7e6bf4e4a75ab67f3d100b2d18102f130bdd",
-  "notas": "Impressão: um Sumatra por vez, em fila e com prioridade baixa (antes o lote abria vários juntos e pesava o PC)."
+  "versao": 60,
+  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v60.exe",
+  "sha256": "91aaf8ff0c96fdca305ffad8f28df24eb4603feee0e188ae184ff6d813baa557",
+  "notas": "Cor: o painel não mexe mais na cor de capas, miolo e marcadores (só tamanho). Kit de marcadores: ajuste fino do verso em mm (padrão: desce 1 mm)."
 }

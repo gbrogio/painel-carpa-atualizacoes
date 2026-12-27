@@ -229,14 +229,14 @@
         <label>Tamanho do papel fotográfico 230g<select id="cfgPapelCapa"><option value="A4">A4</option><option value="letter">Carta</option><option value="A3">A3</option><option value="tabloid">Tabloide (11 × 17 pol)</option></select></label>
         <label>Bandeja da capa — papel fotográfico (bandeja de cima, B1)<select id="cfgBandeja"></select></label>
         <label>Bandeja do miolo — sulfite (bandeja de baixo, C1)<select id="cfgBandejaMiolo"></select></label>
-        <label class="chave"><input type="checkbox" id="cfgCorMiolo"><span>Reforçar a cor também no miolo</span></label>
+        <label class="chave" hidden><input type="checkbox" id="cfgCorMiolo"><span>Reforçar a cor também no miolo</span></label>
         <select id="cfgPartes" hidden><option value="0">0</option><option value="100">100</option></select>
         <label>Cópias<input class="campo" id="cfgCopias" type="number" min="1" max="50" value="1"></label>
         <label>Predefinição da capa no driver da impressora<input class="campo" id="cfgPreset" placeholder="ex.: Capa Argolado A5"></label>
         <label>Predefinição do miolo no driver (opcional)<input class="campo" id="cfgPresetMiolo" placeholder="ex.: Miolo Alta Qualidade"></label>
         <label class="chave"><input type="checkbox" id="cfgSemMargem"><span>Capa sem margem (impressão "Sem margens" da Epson)</span></label>
         <label class="chave"><input type="checkbox" id="cfgCapaReal" checked><span>Capa Carta em A4 no tamanho real, sem reduzir (corta uns 3 mm de cada lado, como no truque dos 21,6 cm)</span></label>
-        <label>Cor da capa (deixar mais escura e viva)<select id="cfgReforco"><option value="0">Como está no arquivo</option><option value="0.3">Reforço leve</option><option value="0.5">Reforço médio (recomendado)</option><option value="0.7">Reforço forte</option></select></label>
+        <label hidden>Cor da capa (deixar mais escura e viva)<select id="cfgReforco"><option value="0">Como está no arquivo</option><option value="0.3">Reforço leve</option><option value="0.5">Reforço médio (recomendado)</option><option value="0.7">Reforço forte</option></select></label>
         <label class="chave"><input type="checkbox" id="cfgDuplex" checked><span>A impressora faz frente e verso sozinha</span></label>
       </div>
       <div class="ajustes" id="ajustesA5" hidden style="margin-top:10px">
@@ -748,12 +748,12 @@ async function salvarAjustes(){
 
 // ----- A5: opções e PDFs montados pelo painel -----
 let A5 = {margem:0, inverso:false, marcas:false, caber:true, aparar:0, seguro:3, auto:true}; // padrão: folha A4 inteira, sem aparar na guilhotina
-let REFORCO = 0.5;
-let COR_MIOLO = true;
-try { const c = localStorage.getItem('corMiolo'); if (c !== null) COR_MIOLO = c === '1'; } catch(e){}
+// O painel NÃO mexe na cor dos materiais (capa, miolo, marcadores): quem cuida da cor é a impressora.
+// Só muda o tamanho/encaixe. (O antigo "reforço de cor" fica sempre desligado.)
+const REFORCO = 0;
+let COR_MIOLO = false;
 let CAPA = {preset:'Capa Argolado A5', semMargem:false, presetMiolo:'', real:true};
 try { CAPA = Object.assign(CAPA, JSON.parse(localStorage.getItem('capaopts') || '{}')); } catch(e){}
-try { const r = localStorage.getItem('reforco'); if (r !== null) REFORCO = parseFloat(r) || 0; } catch(e){}
 try { A5 = Object.assign(A5, JSON.parse(localStorage.getItem('a5opts2') || '{}')); } catch(e){}
 // uma vez só: liga "página inteira" para todo mundo (antes o padrão ampliava e cortava as bordas)
 // padrão atual: usar a folha A4 inteira, sem guilhotina para aparar (margem 0, preenche cada metade da folha)
@@ -977,7 +977,7 @@ function passoCapa(titulo, arq, copias){
       CAPA.semMargem ? '<b>Sem margem:</b> nas Preferências marque <b>"Sem margens"</b> (fica ao lado do Formato) e, em <b>Expansão</b>, escolha <b>Mín.</b> A tinta vai até a borda do papel; a impressora amplia uns 2 a 3 mm para não sobrar fio branco, então um pouquinho da arte passa da borda.' : 'Sobra uma margem branca em volta: ela é a <b>margem de corte</b>. Apare nas marcas com a guilhotina. Para a tinta cobrir o papel inteiro, ligue "Capa sem margem" em Impressora e papel.',
       '<b>Qualidade na mais alta (600 dpi)</b> é obrigatório na capa: em "Padrão/Normal" a impressora passa mais rápido e deixa <b>linhas/faixas claras</b> atravessando a arte.',
       'Espere <b>5 minutos</b> para a tinta secar antes de empilhar ou dobrar.',
-      '<b>Cor:</b> o PDF da capa já vai com o <b>reforço de cor</b> escolhido em "Cor da capa" (' + (REFORCO ? 'ligado' : 'desligado') + '), que escurece e aviva os tons para ficar perto do livro da gráfica. Se ainda sair clara: confira o tipo de papel fotográfico (em papel comum a impressora economiza tinta) e suba para "Reforço forte". Se sair escura demais, use "leve".'
+      '<b>Cor:</b> o painel não mexe na cor da capa, só no tamanho. Quem acerta a cor é a impressora, pelas Preferências da <b>Carpa - Capa</b> (EPSON Vívido, brilho, contraste e saturação que calibramos).'
     ],
     config: [].concat(CAPA.preset ? [['Predefinição do driver', CAPA.preset]] : [], [
       ['Sistema de alimentação', nomeBandeja(CFG.BandejaCapa)],
@@ -1106,7 +1106,7 @@ let KIT = null, KIT_RES = null, KIT_OCUPADO = false;
 const ehMarcador = i => /marcador|marca-?p[aá]gina|separador/i.test(i.titulo || '') || /marcador/i.test(i.url || '');
 function lerKit(){
   if (!KIT){ try { KIT = JSON.parse(localStorage.getItem('kitMarcadores') || 'null'); } catch(e){} }
-  KIT = Object.assign({sel:{}, modo:'encher', folhas:1, papel: CFG.PapelCapa === 'letter' ? 'letter' : 'A4', espaco:0, margem:5, marcas:true, girar180:true}, KIT || {});
+  KIT = Object.assign({sel:{}, modo:'encher', folhas:1, papel: CFG.PapelCapa === 'letter' ? 'letter' : 'A4', espaco:0, margem:5, marcas:true, girar180:true, ajVerso:1}, KIT || {});
   // v47: marcadores colados um no outro (1 corte só entre eles) para aproveitar o papel
   try { if (!localStorage.getItem('kitGiroTraseira')){ KIT.girar180 = true; localStorage.setItem('kitGiroTraseira', '1'); gravarKit(); } } catch(e){}
   try { if (!localStorage.getItem('kitEspaco0')){ KIT.espaco = 0; if (KIT.margem > 5) KIT.margem = 5; localStorage.setItem('kitEspaco0', '1'); gravarKit(); } } catch(e){}
@@ -1134,6 +1134,7 @@ function montarKitRoteiro(a){
       '<label>Margem da folha (mm)<input class="campo" type="number" min="0" max="25" step="0.5" id="kitMargem" value="' + k.margem + '"></label>' +
       '<label class="md-check" style="align-self:end"><input type="checkbox" id="kitMarcas"' + (k.marcas ? ' checked' : '') + '> Marcas de corte</label>' +
       '<label class="md-check" style="align-self:end" title="Deixe marcado: é o certo na entrada traseira, virando o bloco como calendário (título entra primeiro), como no tutorial."><input type="checkbox" id="kitGirar"' + (k.girar180 ? ' checked' : '') + '> Verso girado 180°</label>' +
+      '<label title="Se o verso sair deslocado em relação à frente: número positivo desce o verso, negativo sobe (olhando o verso de pé). Em milímetros.">Ajuste do verso (mm, + desce)<input class="campo" id="kitAjVerso" type="number" step="0.5" min="-5" max="5" value="' + esc(String(k.ajVerso != null ? k.ajVerso : 1)) + '"></label>' +
     '</div><div class="acoes"><button class="btn ouro" type="button" id="btMontarKit"' + (KIT_OCUPADO ? ' disabled' : '') + '>' + (KIT_OCUPADO ? '⏳ Montando…' : '🧩 Montar o kit') + '</button></div></div>';
   const et = [{tipo:'miolo', titulo:'Escolher os marcadores do kit', passos:[
     'Marque os marcadores que vão na folha. Pode ser <b>um só</b> (a folha inteira dele) ou <b>vários tipos</b> misturados.',
@@ -1254,7 +1255,7 @@ async function montarKit(){
       if (!fr) throw new Error('"' + it.titulo + '" não tem o PDF da frente');
       pecas.push({frente: fr.caminho, verso: vs ? vs.caminho : '', qtd: Math.max(1, parseInt(k.sel[id], 10) || 1)});
     }
-    KIT_RES = await api('kitMarcadores', {corpo:{pecas, girar180: !!k.girar180, papel: k.papel, margem: +k.margem, espaco: +k.espaco, marcas: !!k.marcas, preencher: k.modo === 'encher', folhas: Math.max(1, parseInt(k.folhas, 10) || 1), reforco: REFORCO || 0, ...(linhasColofao() ? {colofao: linhasColofao(), colofaoBorda: !!COLOFAO.borda} : {})}});
+    KIT_RES = await api('kitMarcadores', {corpo:{pecas, girar180: !!k.girar180, ajusteVerso: Math.max(-5, Math.min(5, parseFloat(k.ajVerso) || 0)), papel: k.papel, margem: +k.margem, espaco: +k.espaco, marcas: !!k.marcas, preencher: k.modo === 'encher', folhas: Math.max(1, parseInt(k.folhas, 10) || 1), reforco: REFORCO || 0, ...(linhasColofao() ? {colofao: linhasColofao(), colofaoBorda: !!COLOFAO.borda} : {})}});
     aviso('Kit montado: ' + KIT_RES.total + ' marcadores em ' + KIT_RES.folhas + (KIT_RES.folhas > 1 ? ' folhas' : ' folha') + ' ✔');
   } catch(e){ aviso('Não montei o kit: ' + e.message, true); }
   KIT_OCUPADO = false; desenharRoteiro();
@@ -2283,11 +2284,12 @@ document.addEventListener('change', ev => {
   if (t.id === 'faixaPag'){ FAIXA = t.value.trim(); desenharRoteiro(); return; }
   if (t.dataset.kitSel != null){ const k = lerKit(); if (t.checked) k.sel[t.dataset.kitSel] = 1; else delete k.sel[t.dataset.kitSel]; kitMudou(); return; }
   if (t.name === 'kitModo'){ lerKit().modo = t.value; kitMudou(); return; }
-  if (['kitFolhas', 'kitPapel', 'kitEspaco', 'kitMargem', 'kitMarcas', 'kitGirar', 'kitQtd'].includes(t.id) || t.dataset.kitQtd != null){
+  if (['kitFolhas', 'kitPapel', 'kitEspaco', 'kitMargem', 'kitMarcas', 'kitGirar', 'kitAjVerso', 'kitQtd'].includes(t.id) || t.dataset.kitQtd != null){
     const k = lerKit();
     if (t.dataset.kitQtd != null) k.sel[t.dataset.kitQtd] = Math.max(1, parseInt(t.value, 10) || 1);
     else if (t.id === 'kitMarcas') k.marcas = t.checked;
     else if (t.id === 'kitGirar') k.girar180 = t.checked;
+    else if (t.id === 'kitAjVerso') k.ajVerso = Math.max(-5, Math.min(5, parseFloat(t.value) || 0));
     else k[{kitFolhas:'folhas', kitPapel:'papel', kitEspaco:'espaco', kitMargem:'margem'}[t.id]] = t.id === 'kitPapel' ? t.value : +t.value;
     kitMudou(); return;
   }
@@ -2314,8 +2316,8 @@ document.addEventListener('change', ev => {
     desenharRoteiro(); return;
   }
   if (t.id === 'movMaterial'){ desenharEstoque(); return; }
-  if (t.id === 'cfgCorMiolo'){ COR_MIOLO = t.checked; try { localStorage.setItem('corMiolo', COR_MIOLO ? '1' : '0'); } catch(e){} desenharRoteiro(); return; }
-  if (t.id === 'cfgReforco'){ REFORCO = parseFloat(t.value) || 0; try { localStorage.setItem('reforco', String(REFORCO)); } catch(e){} desenharRoteiro(); return; }
+  if (t.id === 'cfgCorMiolo') return;
+  if (t.id === 'cfgReforco') return;
   if (t.closest('#ajustesA5')){ salvarA5(); return; }
   if (t.closest('#ajustes')){ salvarAjustes(); return; }
 });

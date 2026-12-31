@@ -1112,6 +1112,8 @@ function lerKit(){
   try { if (!localStorage.getItem('kitEspaco0')){ KIT.espaco = 0; if (KIT.margem > 5) KIT.margem = 5; localStorage.setItem('kitEspaco0', '1'); gravarKit(); } } catch(e){}
   return KIT;
 }
+function lerLargMarc(){ try { return JSON.parse(localStorage.getItem('largMarc') || '{}'); } catch(e){ return {}; } }
+function gravarLargMarc(m){ try { localStorage.setItem('largMarc', JSON.stringify(m)); } catch(e){} }
 function gravarKit(){ try { localStorage.setItem('kitMarcadores', JSON.stringify(KIT)); } catch(e){} }
 function marcadoresBaixados(){ return CAT.itens.filter(i => i.estado === 'baixado' && ehMarcador(i)).sort((a, b) => a.titulo.localeCompare(b.titulo)); }
 function montarKitRoteiro(a){
@@ -1120,13 +1122,15 @@ function montarKitRoteiro(a){
   const lista = marcadoresBaixados();
   if (LIVRO && LIVRO.item && !lista.some(i => i.id === LIVRO.item.id)) lista.unshift(LIVRO.item);
   const encher = k.modo === 'encher';
+  const LM = lerLargMarc();
   const linhas = lista.map(i => { const on = k.sel[i.id] != null;
     return '<tr><td><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-kit-sel="' + esc(i.id) + '"' + (on ? ' checked' : '') + '> ' + esc(i.titulo.replace(/^marcador:?\s*/i, '')) + '</label></td>' +
-      '<td style="width:120px"><input class="campo" type="number" min="1" step="1" data-kit-qtd="' + esc(i.id) + '" value="' + (on ? k.sel[i.id] : 1) + '"' + (on ? '' : ' disabled') + ' title="' + (encher ? 'Peso na divisão da folha (2 = o dobro dos outros)' : 'Quantos marcadores deste') + '"></td></tr>'; }).join('');
+      '<td style="width:120px"><input class="campo" type="number" min="1" step="1" data-kit-qtd="' + esc(i.id) + '" value="' + (on ? k.sel[i.id] : 1) + '"' + (on ? '' : ' disabled') + ' title="' + (encher ? 'Peso na divisão da folha (2 = o dobro dos outros)' : 'Quantos marcadores deste') + '"></td>' +
+      '<td style="width:130px"><input class="campo" type="number" min="20" max="290" step="1" data-kit-larg="' + esc(i.id) + '" value="' + (LM[i.id] ? esc(String(LM[i.id])) : '') + '" placeholder="do PDF" title="Largura final do marcador em mm (o lado mais estreito), medida no original. Vazio = tamanho do PDF. Tudo é reduzido na mesma proporção."></td></tr>'; }).join('');
   const html = '<div class="kit">' +
     '<div class="kit-modo"><label><input type="radio" name="kitModo" value="encher"' + (encher ? ' checked' : '') + '> <b>Encher a folha</b> (divide as vagas entre os escolhidos)</label>' +
     '<label><input type="radio" name="kitModo" value="qtd"' + (!encher ? ' checked' : '') + '> <b>Quantidade exata</b> de cada um</label></div>' +
-    '<table class="tab"><thead><tr><th>Marcadores baixados (' + lista.length + ')</th><th>' + (encher ? 'Peso' : 'Quantidade') + '</th></tr></thead><tbody>' + linhas + '</tbody></table>' +
+    '<table class="tab"><thead><tr><th>Marcadores baixados (' + lista.length + ')</th><th>' + (encher ? 'Peso' : 'Quantidade') + '</th><th>Largura final (mm)</th></tr></thead><tbody>' + linhas + '</tbody></table>' +
     '<div class="ajustes" style="margin-top:10px">' +
       (encher ? '<label>Quantas folhas<input class="campo" type="number" min="1" max="200" id="kitFolhas" value="' + k.folhas + '"></label>' : '') +
       '<label>Papel<select id="kitPapel"><option value="A4"' + (k.papel === 'A4' ? ' selected' : '') + '>A4</option><option value="letter"' + (k.papel === 'letter' ? ' selected' : '') + '>Carta</option></select></label>' +
@@ -1145,7 +1149,7 @@ function montarKitRoteiro(a){
     const r = KIT_RES, arq = r.arquivo, papel = r.arquivo.sumatra || 'A4';
     const nomes = Object.keys(k.sel).map(id => (CAT.itens.find(i => i.id === id) || {}).titulo || id);
     if (linhasColofao() && r.temVerso) mat.push(['Verso', 'marcador sem verso leva o quadrinho "Impresso por" (texto em Ajustes do A5)']);
-    mat.push(['Marcador', r.larguraMM + ' × ' + r.alturaMM + ' mm'], ['Por folha', r.porFolha + ' (' + r.colunas + ' × ' + r.linhas + (r.girado ? ', deitados' : '') + ')'], ['Total', r.total + ' marcadores'], ['Papel', r.folhas + ' folha' + (r.folhas > 1 ? 's' : '') + ' ' + NOME_PAPEL[papel]]);
+    mat.push(['Marcador', (r.tamanhos || []).length ? r.tamanhos.map(t => (t[0] !== t[2] ? 'PDF ' + t[0] + ' × ' + t[1] + ' → ' : '') + t[2] + ' × ' + t[3] + ' mm').join(' · ') : r.larguraMM + ' × ' + r.alturaMM + ' mm'], ['Por folha', r.porFolha + ' (' + r.colunas + ' × ' + r.linhas + (r.girado ? ', deitados' : '') + ')'], ['Total', r.total + ' marcadores'], ['Papel', r.folhas + ' folha' + (r.folhas > 1 ? 's' : '') + ' ' + NOME_PAPEL[papel]]);
     const pc = Object.assign({}, CAPA);
     const p1 = {tipo:'capa', titulo:'Imprimir ' + (r.temVerso ? 'a frente' : 'o kit') + ' — papel fotográfico 230g ou cartão',
       passos:['Pegue <b>' + r.folhas + ' folha' + (r.folhas > 1 ? 's' : '') + '</b> de papel fotográfico 230g (ou papel cartão) ' + NOME_PAPEL[papel] + ' e coloque na <b>' + esc(nomeBandeja(CFG.BandejaCapa)) + '</b>.',
@@ -1253,7 +1257,7 @@ async function montarKit(){
       const lv = (LIVRO && LIVRO.item && LIVRO.item.id === id) ? LIVRO : await api('livro', {q:{id, pasta: it.pasta || ''}});
       const fr = (lv.arquivos || []).find(x => x.papel === 'marcFrente'), vs = (lv.arquivos || []).find(x => x.papel === 'marcVerso');
       if (!fr) throw new Error('"' + it.titulo + '" não tem o PDF da frente');
-      pecas.push({frente: fr.caminho, verso: vs ? vs.caminho : '', qtd: Math.max(1, parseInt(k.sel[id], 10) || 1)});
+      pecas.push({frente: fr.caminho, verso: vs ? vs.caminho : '', qtd: Math.max(1, parseInt(k.sel[id], 10) || 1), largura: +(lerLargMarc()[id] || 0)});
     }
     KIT_RES = await api('kitMarcadores', {corpo:{pecas, girar180: !!k.girar180, ajusteVerso: Math.max(-5, Math.min(5, parseFloat(k.ajVerso) || 0)), papel: k.papel, margem: +k.margem, espaco: +k.espaco, marcas: !!k.marcas, preencher: k.modo === 'encher', folhas: Math.max(1, parseInt(k.folhas, 10) || 1), reforco: REFORCO || 0, ...(linhasColofao() ? {colofao: linhasColofao(), colofaoBorda: !!COLOFAO.borda} : {})}});
     aviso('Kit montado: ' + KIT_RES.total + ' marcadores em ' + KIT_RES.folhas + (KIT_RES.folhas > 1 ? ' folhas' : ' folha') + ' ✔');
@@ -2284,9 +2288,10 @@ document.addEventListener('change', ev => {
   if (t.id === 'faixaPag'){ FAIXA = t.value.trim(); desenharRoteiro(); return; }
   if (t.dataset.kitSel != null){ const k = lerKit(); if (t.checked) k.sel[t.dataset.kitSel] = 1; else delete k.sel[t.dataset.kitSel]; kitMudou(); return; }
   if (t.name === 'kitModo'){ lerKit().modo = t.value; kitMudou(); return; }
-  if (['kitFolhas', 'kitPapel', 'kitEspaco', 'kitMargem', 'kitMarcas', 'kitGirar', 'kitAjVerso', 'kitQtd'].includes(t.id) || t.dataset.kitQtd != null){
+  if (['kitFolhas', 'kitPapel', 'kitEspaco', 'kitMargem', 'kitMarcas', 'kitGirar', 'kitAjVerso', 'kitQtd'].includes(t.id) || t.dataset.kitQtd != null || t.dataset.kitLarg != null){
     const k = lerKit();
     if (t.dataset.kitQtd != null) k.sel[t.dataset.kitQtd] = Math.max(1, parseInt(t.value, 10) || 1);
+    else if (t.dataset.kitLarg != null){ const m = lerLargMarc(), v = parseFloat(t.value); if (v >= 20 && v <= 290) m[t.dataset.kitLarg] = v; else delete m[t.dataset.kitLarg]; gravarLargMarc(m); }
     else if (t.id === 'kitMarcas') k.marcas = t.checked;
     else if (t.id === 'kitGirar') k.girar180 = t.checked;
     else if (t.id === 'kitAjVerso') k.ajVerso = Math.max(-5, Math.min(5, parseFloat(t.value) || 0));

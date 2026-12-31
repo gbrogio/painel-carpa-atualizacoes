@@ -25,6 +25,9 @@ type pecaKit struct {
 	Frente string `json:"frente"`
 	Verso  string `json:"verso"`
 	Qtd    int    `json:"qtd"`
+	// largura final em mm (o lado menor do marcador); 0 = tamanho da página do PDF.
+	// O marcador inteiro é reduzido/ampliado na mesma proporção (frente e verso).
+	Largura float64 `json:"largura"`
 }
 
 type pedidoKit struct {
@@ -54,6 +57,7 @@ type resultadoKit struct {
 	LarguraMM float64      `json:"larguraMM"`
 	AlturaMM  float64      `json:"alturaMM"`
 	Contagem  []int        `json:"contagem"`
+	Tamanhos  [][4]float64 `json:"tamanhos"` // por tipo: largura e altura do PDF, largura e altura finais (mm)
 }
 
 // divide "total" vagas entre os pesos (sobra vai para os primeiros)
@@ -180,6 +184,14 @@ func montarKitMarcadores(p pedidoKit, saida string) (resultadoKit, error) {
 			return res, err
 		}
 		w, h := cx.Width(), cx.Height()
+		w0, h0 := w, h
+		if lg := p.Pecas[i].Largura; lg > 0 {
+			f := lg * ptPMM / math.Min(w, h)
+			w, h = w*f, h*f
+		}
+		res.Tamanhos = append(res.Tamanhos, [4]float64{
+			math.Round(w0/ptPMM*10) / 10, math.Round(h0/ptPMM*10) / 10,
+			math.Round(w/ptPMM*10) / 10, math.Round(h/ptPMM*10) / 10})
 		tam[i] = [2]float64{w, h}
 		c1, l1 := cabe(w, h)
 		c2, l2 := cabe(h, w)
@@ -421,7 +433,8 @@ func montarKitMarcadores(p pedidoKit, saida string) (resultadoKit, error) {
 		papel = "letter"
 	}
 	g := grade[0]
-	res = resultadoKit{Colunas: g[0], Linhas: g[1], PorFolha: g[2], Folhas: len(layout), Total: total, Girado: gir[0],
+	tams := res.Tamanhos
+	res = resultadoKit{Tamanhos: tams, Colunas: g[0], Linhas: g[1], PorFolha: g[2], Folhas: len(layout), Total: total, Girado: gir[0],
 		TemVerso: temVerso, LarguraMM: math.Round(tam[0][0] / ptPMM), AlturaMM: math.Round(tam[0][1] / ptPMM), Contagem: contagem}
 	res.Arquivo = arquivoLivro{Nome: filepath.Base(saida), Caminho: saida, Papel: "kit", Paginas: es.n, Sumatra: papel, Tamanho: papel}
 	return res, nil
@@ -438,6 +451,11 @@ func apiKitMarcadores(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p.Reforco = 0 // nunca mexe na cor
+	for i := range p.Pecas {
+		if p.Pecas[i].Largura != 0 && (p.Pecas[i].Largura < 20 || p.Pecas[i].Largura > 290) {
+			p.Pecas[i].Largura = 0
+		}
+	}
 	if p.AjVerso < -5 || p.AjVerso > 5 {
 		p.AjVerso = 0
 	}

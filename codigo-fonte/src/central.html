@@ -223,6 +223,7 @@
       <div class="passo-cab"><div class="n">3</div><h2>Impressora e papel</h2></div>
       <div class="ajustes" id="ajustes">
         <div class="imp1clique" id="imp1clique"></div>
+        <div class="imp1clique" id="monBox"></div>
         <label>Impressora do miolo (folhas comuns)<select id="cfgImp"></select></label>
         <label>Impressora da capa (papel fotográfico)<select id="cfgImpCapa"></select></label>
         <label>Papel do miolo<select id="cfgPapelMiolo"><option value="A4">A4 (210 × 297 mm)</option><option value="letter">Carta (216 × 279 mm)</option></select></label>
@@ -1443,8 +1444,58 @@ async function abrirPendente(k){
 }
 window.addEventListener('beforeunload', ev => { if (Object.keys(lerPend()).length){ ev.preventDefault(); ev.returnValue = 'Tem impressão sem registrar no estoque.'; return ev.returnValue; } });
 
+// ---------- TEMPO DE IMPRESSÃO, AVISOS E ACOMPANHAMENTO ----------
+let MON = null;
+const SEG_PAG_PADRAO = {'Carpa - Miolo': 4, 'Carpa - Capa': 60, 'Carpa - Marcadores': 60}; // até medir de verdade
+async function lerMonitor(acordar){ try { MON = await api('impressao-status', {q: acordar ? {acordar: 1} : {}}); } catch(e){} return MON; }
+function segPag(imp){ const m = MON && MON.medias && MON.medias[imp]; return m && m.trabalhos >= 2 ? m.segPorPagina : (SEG_PAG_PADRAO[imp] || 10); }
+function medido(imp){ const m = MON && MON.medias && MON.medias[imp]; return !!(m && m.trabalhos >= 2); }
+function fmtTempo(seg){ seg = Math.max(0, Math.round(seg)); if (seg < 60) return seg + ' s'; const m = Math.round(seg / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min'; }
+function horaDaqui(seg){ return new Date(Date.now() + seg * 1000).toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}); }
+function enviosDoRoteiro(r){ return ((r && r.etapas) || []).flatMap(e => e.acoes || []).filter(a => a.dialogo && !a.ver && !a.papel && (a.tipoImp === 'capa' || a.tipoImp === 'miolo') && a.arq); }
+function folhasEnvio(a){ const p = +a.arq.paginas || 1; return a.tipoImp === 'miolo' && CFG.FrenteVersoAuto !== false ? Math.ceil(p / 2) : p; }
+function tempoEnvios(envios){ let t = 0, capa = 0, miolo = 0; for (const a of envios){ const s = (+a.arq.paginas || 1) * segPag(impCarpa(a.tipoImp) || ('Carpa - ' + (a.tipoImp === 'capa' ? 'Capa' : 'Miolo'))); t += s; if (a.tipoImp === 'capa') capa += s; else miolo += s; } return {total: t, capa, miolo}; }
+function bip(){ try { const c = new (window.AudioContext || window.webkitAudioContext)(); [0, .35, .7].forEach(t => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; o.connect(g); g.connect(c.destination); g.gain.setValueAtTime(.25, c.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + t + .3); o.start(c.currentTime + t); o.stop(c.currentTime + t + .3); }); } catch(e){} }
+async function avisarCelular(titulo, texto, prioridade){ try { await api('notificar', {corpo:{Titulo: titulo, Texto: texto, Prioridade: prioridade || 'default'}}); } catch(e){} }
+async function esperarImpressoraLivre(){
+  await new Promise(ok => setTimeout(ok, 15000));
+  let livre = 0;
+  for (let t = 0; t < 2160; t++){
+    const m = await lerMonitor(true);
+    livre = m && !m.ocupada ? livre + 1 : 0;
+    desenharLote();
+    if (livre >= 2) return;
+    await new Promise(ok => setTimeout(ok, 10000));
+  }
+}
+function esperarContinuar(titulo, texto){
+  return new Promise(ok => {
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:60;display:flex;align-items:center;justify-content:center';
+    ov.innerHTML = '<div style="background:#16202c;border:2px solid #f39c12;border-radius:14px;padding:22px;max-width:440px;color:#e8eef6;text-align:center"><div style="font-size:42px">🗂️</div><h3 style="margin:6px 0">' + esc(titulo) + '</h3><p style="line-height:1.5">' + esc(texto) + '</p><button class="btn ouro" type="button" id="monCont" style="font-size:17px;padding:10px 22px">▶ Continuar imprimindo</button></div>';
+    document.body.appendChild(ov);
+    const iv = setInterval(bip, 60000); bip();
+    ov.querySelector('#monCont').onclick = () => { clearInterval(iv); ov.remove(); ok(); };
+  });
+}
+function desenharMonitor(){
+  const el = $('#monBox'); if (!el) return;
+  const m = MON || {}, c = m.config || {}, md = m.medias || {}, pf = m.prefs || {};
+  const tem = n => (IMPRESSORAS || []).some(p => p.Name === n);
+  const imps = ['Carpa - Capa', 'Carpa - Miolo', 'Carpa - Marcadores'].filter(tem);
+  el.innerHTML = '<h4>⏱️ Tempo de impressão, avisos no celular e ajuste salvo</h4>' +
+    '<div style="margin:6px 0"><b>Tempo medido na sua impressora</b> (o painel mede sozinho cada impressão e vai afinando):</div>' +
+    '<table class="tab"><tbody>' + imps.map(n => '<tr><td>' + esc(n) + '</td><td>' + (md[n] ? '<b>' + segPag(n).toFixed(1) + ' s por página</b> · ' + md[n].trabalhos + ' impressões medidas' : 'ainda não mediu (usando ' + (SEG_PAG_PADRAO[n] || 10) + ' s por página)') + '</td></tr>').join('') + '</tbody></table>' +
+    '<div style="margin:12px 0 6px"><b>📱 Avisos no celular</b> (quando precisar esvaziar a bandeja, quando o lote terminar e se a impressora der erro):</div>' +
+    '<ol style="margin:0 0 8px 18px;line-height:1.6"><li>Instale no celular o app gratuito <b>ntfy</b> (Play Store / App Store).</li><li>No app, toque em <b>+</b> e assine o tópico: <code style="user-select:all;background:#0e1620;padding:2px 6px;border-radius:5px">' + esc(c.ntfy || '…') + '</code></li><li>Clique em <button class="btn sec peq" type="button" data-mon-teste>📨 Mandar aviso de teste</button></li></ol>' +
+    '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end"><label>Parar para esvaziar a bandeja a cada (folhas)<input class="campo" type="number" id="monLimite" min="10" max="1000" step="10" value="' + (c.limiteFolhas || 120) + '" title="A bandeja de saída da WF-C5890 aguenta 150 folhas. 120 deixa folga."></label>' +
+    '<label class="chave"><input type="checkbox" id="monErro"' + (c.avisarErro !== false ? ' checked' : '') + '><span>Avisar no celular se a impressora der erro (papel, atolamento…)</span></label></div>' +
+    '<div style="margin:14px 0 6px"><b>💾 Ajuste das impressoras</b> (guarda as Preferências como estão agora; se alguém mexer ou reinstalar, um clique volta):</div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap">' + imps.map(n => '<span style="display:inline-flex;gap:4px;align-items:center;border:1px solid #33455a;border-radius:8px;padding:4px 6px">' + esc(n) + ': <button class="btn sec peq" type="button" data-prefs-salvar="' + esc(n) + '">💾 Salvar</button>' + (pf[n] ? '<button class="btn sec peq" type="button" data-prefs-restaurar="' + esc(n) + '" title="Salvo em ' + esc(pf[n]) + '">↩️ Restaurar (' + esc(pf[n]) + ')</button>' : '') + '</span>').join('') + '</div>';
+}
+
 // ---------- LOTE: vários livros de uma vez, direto nas impressoras Carpa ----------
-let LOTE_RODANDO = false;
+let LOTE_RODANDO = false, LOTE_PROX = '';
 function lerLote(){ try { return JSON.parse(localStorage.getItem('loteImpressao') || '[]'); } catch(e){ return []; } }
 function gravarLote(l){ try { localStorage.setItem('loteImpressao', JSON.stringify(l)); } catch(e){} desenharLote(); }
 function loteAceita(){ return LIVRO && FORMATO && FORMATO !== 'marcadores' && FORMATO !== 'folheto'; }
@@ -1453,13 +1504,18 @@ function desenharLote(){
   const l = lerLote(), pode = loteAceita();
   const copias = Math.max(1, Math.min(50, parseInt(($('#cfgCopias') || {}).value, 10) || 1));
   if (!l.length && !pode){ el.innerHTML = ''; return; }
+  let estLivro = '';
+  if (pode){ try { const r = montarRoteiro(); if (r && !r.carregando){ const env = enviosDoRoteiro(r); if (env.length){ const t = tempoEnvios(env); estLivro = '⏱ Este livro: <b>~' + fmtTempo(t.total * copias) + '</b>' + (copias > 1 ? ' (' + copias + ' cópias)' : '') + ' · miolo ' + fmtTempo(t.miolo) + ' + capa ' + fmtTempo(t.capa) + ' por cópia' + (medido('Carpa - Miolo') ? '' : ' <span style="color:var(--fraco)">(estimativa; fica exata depois de algumas impressões)</span>'); } } } catch(e){} }
+  const fila = (MON && MON.fila) || [];
+  const agoraImp = LOTE_RODANDO && fila.length ? '<div style="margin-top:6px">🖨️ Agora: <b>' + esc(fila[0].documento || '') + '</b> na ' + esc(fila[0].impressora) + (fila[0].paginas ? ' · ' + (fila[0].impressas || 0) + '/' + fila[0].paginas + ' páginas' : '') + (fila.length > 1 ? ' · mais ' + (fila.length - 1) + ' na fila' : '') + (/error|erro|offline|paper|papel|interven|jam/i.test(fila[0].status || '') ? ' · <b style="color:#ff8a80">⚠️ ' + esc(fila[0].status) + '</b>' : '') + '</div>' : '';
   const fmt = id => (FORMATOS.find(f => f.id === id) || {}).nome || id;
   el.innerHTML = '<div class="ajustes" style="margin-bottom:14px;display:block">' +
     '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="flex:1">🗂️ Lote de impressão' + (l.length ? ' — ' + l.length + (l.length === 1 ? ' livro' : ' livros') + ', ' + l.reduce((s, x) => s + x.copias, 0) + ' cópias' : '') + '</b>' +
-    (pode ? '<button class="btn sec peq" type="button" data-lote-add>➕ Pôr "' + esc((LIVRO.item || {}).titulo || '') + '" no lote (' + copias + (copias > 1 ? ' cópias' : ' cópia') + ')</button>' : '') + '</div>' +
+    (estLivro ? '<div style="width:100%;font-size:13px">' + estLivro + '</div>' : '') + (pode ? '<button class="btn sec peq" type="button" data-lote-add>➕ Pôr "' + esc((LIVRO.item || {}).titulo || '') + '" no lote (' + copias + (copias > 1 ? ' cópias' : ' cópia') + ')</button>' : '') + '</div>' +
     (l.length ? '<div style="margin:8px 0">' + l.map((x, i) => '<div style="display:flex;gap:8px;align-items:center;padding:4px 0;border-top:1px solid rgba(255,255,255,.08)"><span style="flex:1">' + (x.estado === 'ok' ? '✅ ' : x.estado === 'erro' ? '⚠️ ' : x.estado === 'indo' ? '⏳ ' : '') + '<b>' + x.copias + '×</b> ' + esc(x.titulo) + ' <span style="color:var(--fraco)">· ' + esc(fmt(x.formato)) + (x.msg ? ' · ' + esc(x.msg) : '') + '</span></span>' +
       (LOTE_RODANDO ? '' : '<button class="btn sec peq" type="button" data-lote-tirar="' + i + '" aria-label="Tirar do lote">🗑</button>') + '</div>').join('') + '</div>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (LOTE_RODANDO ? '<span>⏳ Mandando para as impressoras… não feche a Central.</span>' :
+      (LOTE_PROX ? '<div style="margin:4px 0">' + esc(LOTE_PROX) + '</div>' : '') + agoraImp +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (LOTE_RODANDO ? '<span>⏳ Imprimindo o lote… deixe a Central aberta.</span>' :
         '<button class="btn ouro" type="button" data-lote-imprimir>🖨️ Imprimir o lote todo</button><button class="btn sec peq" type="button" data-lote-limpar>Limpar lote</button>') + '</div>' +
       '<div style="font-size:12.5px;color:var(--fraco);margin-top:6px">Cada livro vai com a capa para a <b>Carpa - Capa</b> (papel fotográfico na traseira) e o miolo para a <b>Carpa - Miolo</b> (sulfite na gaveta, frente e verso automático). Deixe papel suficiente nas duas bandejas.</div>' : '') +
     '</div>';
@@ -1479,8 +1535,13 @@ async function imprimirLote(){
   const l = lerLote(); if (!l.length) return;
   const n = l.filter(x => x.estado !== 'ok').length;
   if (!n){ aviso('Todos os livros do lote já foram mandados. Use "Limpar lote".'); return; }
-  if (!confirm('Mandar ' + n + (n === 1 ? ' livro' : ' livros') + ' para as impressoras agora?\n\nConfira: papel fotográfico na traseira e sulfite na gaveta, em quantidade suficiente.')) return;
+  if (!confirm('Mandar ' + n + (n === 1 ? ' livro' : ' livros') + ' para as impressoras agora?\n\nConfira: papel fotográfico na traseira e sulfite na gaveta. O painel para a cada ' + ((MON && MON.config && MON.config.limiteFolhas) || 120) + ' folhas para você esvaziar a bandeja (e avisa no celular, se estiver configurado).')) return;
   LOTE_RODANDO = true; desenharLote();
+  await lerMonitor(true);
+  const limite = (MON && MON.config && MON.config.limiteFolhas) || 120;
+  const inicio = Date.now();
+  let bloco = 0, nBloco = 1, segBloco = 0;
+  const ivMon = setInterval(() => lerMonitor(true).then(desenharLote), 15000);
   const copiasAntes = $('#cfgCopias').value;
   let ok = 0;
   for (let i = 0; i < l.length; i++){
@@ -1499,7 +1560,19 @@ async function imprimirLote(){
       const envios = acoes.filter(a => a.dialogo && !a.ver && !a.papel && (a.tipoImp === 'capa' || a.tipoImp === 'miolo'));
       if (!envios.some(a => a.tipoImp === 'miolo')) throw new Error('não achei o miolo');
       // uma cópia por vez (capa + miolo), para o frente e verso de uma cópia não emendar na outra
+      const folhasCopia = envios.reduce((s, a) => s + folhasEnvio(a), 0), segCopia = tempoEnvios(envios).total;
       for (let c = 0; c < x.copias; c++){
+        if (bloco > 0 && bloco + folhasCopia > limite){
+          LOTE_PROX = '⏳ Bloco ' + nBloco + ' (' + bloco + ' folhas) imprimindo · termina por volta de ' + horaDaqui(segBloco) + ' · depois é preciso esvaziar a bandeja';
+          desenharLote();
+          await esperarImpressoraLivre();
+          const falta = l.filter(y => y.estado !== 'ok').length;
+          avisarCelular('🗂️ Esvazie a bandeja da impressora', 'Bloco ' + nBloco + ' pronto (' + bloco + ' folhas). Tire as folhas da saída, confira o papel e clique em Continuar na Central. Faltam ' + falta + (falta === 1 ? ' livro.' : ' livros.'), 'high');
+          await esperarContinuar('Esvazie a bandeja de saída', 'O bloco ' + nBloco + ' terminou (' + bloco + ' folhas). Tire as folhas da bandeja de saída, confira se tem sulfite e papel fotográfico, e clique em Continuar.');
+          bloco = 0; segBloco = 0; nBloco++;
+        }
+        bloco += folhasCopia; segBloco += segCopia;
+        LOTE_PROX = '📦 Bloco ' + nBloco + ': ' + bloco + ' de ' + limite + ' folhas · previsão ~' + fmtTempo(segBloco);
         for (const a of envios){
           await api('imprimir', {corpo:{arquivo: a.arq.caminho, impressora: impCarpa(a.tipoImp), dialogo:false, duplex:'padrao', escala: a.escala || 'noscale', papel:'', bandeja:'', paginas:'', paridade:'', copias: 1}});
         }
@@ -1511,7 +1584,11 @@ async function imprimirLote(){
     gravarLote(l);
   }
   $('#cfgCopias').value = copiasAntes;
-  LOTE_RODANDO = false; desenharLote(); desenharRoteiro();
+  if (ok){ LOTE_PROX = '⏳ Último bloco imprimindo · termina por volta de ' + horaDaqui(segBloco); desenharLote(); await esperarImpressoraLivre(); }
+  LOTE_PROX = ''; clearInterval(ivMon);
+  const dur = (Date.now() - inicio) / 1000;
+  if (ok) { bip(); avisarCelular('✅ Lote terminado', ok + (ok === 1 ? ' livro impresso' : ' livros impressos') + ' em ' + fmtTempo(dur) + '. Tire as folhas da bandeja e registre no estoque.', 'default'); }
+  LOTE_RODANDO = false; desenharLote(); desenharRoteiro(); lerMonitor().then(desenharMonitor);
   aviso(ok + ' de ' + l.filter(x => x.estado).length + ' livros enviados para as impressoras.' + (ok ? ' Quando terminar, registre cada um no estoque (faixa amarela lá em cima).' : ''), ok === 0);
 }
 
@@ -2168,6 +2245,13 @@ document.addEventListener('click', async ev => {
   if (t.dataset.loteTirar != null){ const l = lerLote(); l.splice(+t.dataset.loteTirar, 1); gravarLote(l); return; }
   if (t.dataset.loteLimpar != null){ if (confirm('Tirar todos os livros do lote?')) gravarLote([]); return; }
   if (t.dataset.loteImprimir != null){ imprimirLote(); return; }
+  if (t.dataset.monTeste != null){ try { await api('notificar', {corpo:{Titulo:'🖨️ Teste do Painel Carpa', Texto:'Se você está lendo isto no celular, os avisos da gráfica estão funcionando.', Prioridade:'default'}}); aviso('Aviso de teste enviado. Chegou no celular?'); } catch(e){ aviso('Não deu para mandar: ' + e.message, true); } return; }
+  if (t.dataset.prefsSalvar != null || t.dataset.prefsRestaurar != null){
+    const n = t.dataset.prefsSalvar || t.dataset.prefsRestaurar, salvar = t.dataset.prefsSalvar != null;
+    if (!salvar && !confirm('Voltar as Preferências da "' + n + '" para o ajuste salvo?')) return;
+    try { await api(salvar ? 'prefs-salvar' : 'prefs-restaurar', {corpo:{Impressora: n}}); aviso(salvar ? 'Ajuste da ' + n + ' salvo ✔' : 'Preferências da ' + n + ' restauradas ✔'); } catch(e){ aviso(e.message, true); }
+    await lerMonitor(); desenharMonitor(); return;
+  }
   if (t.dataset.testeCor != null){
     try {
       const a = porPapel(), o = (origensCapaA5(a) || [])[0];
@@ -2310,6 +2394,10 @@ document.addEventListener('change', ev => {
     else k[{kitFolhas:'folhas', kitPapel:'papel', kitEspaco:'espaco', kitMargem:'margem'}[t.id]] = t.id === 'kitPapel' ? t.value : +t.value;
     kitMudou(); return;
   }
+  if (t.id === 'monLimite' || t.id === 'monErro'){
+    api('monitor-config', {corpo:{limiteFolhas: parseInt($('#monLimite').value, 10) || 120, avisarErro: $('#monErro').checked}}).then(c => { if (MON) MON.config = c; aviso('Salvo ✔'); }).catch(e => aviso(e.message, true));
+    return;
+  }
   if (t.id === 'finPeriodo'){ desenharFinanceiro(); return; }
   if (t.id === 'lvLivro' || t.id === 'lvFormato' || (t.id === 'lvData' && $('#lvLivro').value)){ preencherSaida(); return; }
   if (t.matches('#listaB input[data-id]')){ t.checked ? sel.add(t.dataset.id) : sel.delete(t.dataset.id); atualizarRodape(); return; }
@@ -2368,9 +2456,10 @@ ligarSeg('#idiomaD', filtroD, () => { limiteD = 120; desenharBaixados(); });
   await carregar();
   desenharLembrete();
   desenharLote();
+  lerMonitor().then(() => { desenharMonitor(); desenharLote(); });
   try {
     const r = await api('impressoras');
-    IMPRESSORAS = r.impressoras || []; TEM_SUMATRA = r.sumatra !== false; setTimeout(desenharImp1Clique, 0);
+    IMPRESSORAS = r.impressoras || []; TEM_SUMATRA = r.sumatra !== false; setTimeout(() => { desenharImp1Clique(); desenharMonitor(); }, 0);
   } catch(e){}
   try { const c = await api('impressao-config'); if (c && typeof c === 'object') CFG = Object.assign(CFG, c); } catch(e){}
   preencherAjustes();

@@ -896,6 +896,7 @@ func apiCentral(acao string, w http.ResponseWriter, r *http.Request) bool {
 			falhar(err)
 			return true
 		}
+		acordarMonitor()
 		responderJSON(w, map[string]any{"ok": true})
 	case "abrir":
 		// abre um PDF no leitor padrão (para conferir antes de imprimir)
@@ -952,7 +953,7 @@ func apiCentral(acao string, w http.ResponseWriter, r *http.Request) bool {
 		}
 		responderJSON(w, map[string]any{"ok": true})
 	default:
-		return false
+		return apiMonitor(acao, w, r)
 	}
 	return true
 }

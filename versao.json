@@ -1,6 +1,6 @@
 {
-  "versao": 62,
-  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v62.exe",
-  "sha256": "83eb1d67ed534b5fe9b17cee70b9def79b3516d85d924ea0fd6cbe1d0498efec",
-  "notas": "Folha de teste de cor: 12 versões da capa numa A4 (mais escuro, contraste, ciano, magenta, amarelo...) para escolher o ajuste da impressora."
+  "versao": 63,
+  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v63.exe",
+  "sha256": "7a9a50f05cf648c26a587cc22c3a23c48ad683292d0989b8ff24c377f3dad27a",
+  "notas": "Tempo de impressão medido de verdade, lote em blocos com parada para esvaziar a bandeja (som + aviso no celular via ntfy), aviso de erro da impressora, e botão para salvar/restaurar as Preferências das impressoras Carpa."
 }

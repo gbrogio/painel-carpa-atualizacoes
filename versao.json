@@ -1,6 +1,6 @@
 {
-  "versao": 61,
-  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v61.exe",
-  "sha256": "9348dbd3477d08b50c70f280a2687efc8702c46132333dcd17e49b6b75c09723",
-  "notas": "Kit de marcadores: coluna Largura final (mm) para cada marcador; o painel reduz o marcador inteiro na proporção certa e lembra a medida."
+  "versao": 62,
+  "arquivo": "https://raw.githubusercontent.com/gbrogio/painel-carpa-atualizacoes/main/Instalar-Painel-Carpa-v62.exe",
+  "sha256": "83eb1d67ed534b5fe9b17cee70b9def79b3516d85d924ea0fd6cbe1d0498efec",
+  "notas": "Folha de teste de cor: 12 versões da capa numa A4 (mais escuro, contraste, ciano, magenta, amarelo...) para escolher o ajuste da impressora."
 }

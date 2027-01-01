@@ -977,7 +977,7 @@ function passoCapa(titulo, arq, copias){
       CAPA.semMargem ? '<b>Sem margem:</b> nas Preferências marque <b>"Sem margens"</b> (fica ao lado do Formato) e, em <b>Expansão</b>, escolha <b>Mín.</b> A tinta vai até a borda do papel; a impressora amplia uns 2 a 3 mm para não sobrar fio branco, então um pouquinho da arte passa da borda.' : 'Sobra uma margem branca em volta: ela é a <b>margem de corte</b>. Apare nas marcas com a guilhotina. Para a tinta cobrir o papel inteiro, ligue "Capa sem margem" em Impressora e papel.',
       '<b>Qualidade na mais alta (600 dpi)</b> é obrigatório na capa: em "Padrão/Normal" a impressora passa mais rápido e deixa <b>linhas/faixas claras</b> atravessando a arte.',
       'Espere <b>5 minutos</b> para a tinta secar antes de empilhar ou dobrar.',
-      '<b>Cor:</b> o painel não mexe na cor da capa, só no tamanho. Quem acerta a cor é a impressora, pelas Preferências da <b>Carpa - Capa</b> (EPSON Vívido, brilho, contraste e saturação que calibramos).'
+      '<b>Cor:</b> o painel não mexe na cor da capa, só no tamanho. Quem acerta a cor é a impressora, pelas Preferências da <b>Carpa - Capa</b> (EPSON Vívido, brilho, contraste e saturação que calibramos). Para acertar a cor: <button class="btn ouro peq" type="button" data-teste-cor>🎨 Imprimir folha de teste de cor</button> (12 versões da capa numa folha, cada uma com um ajuste; escolha a mais parecida com o original).'
     ],
     config: [].concat(CAPA.preset ? [['Predefinição do driver', CAPA.preset]] : [], [
       ['Sistema de alimentação', nomeBandeja(CFG.BandejaCapa)],
@@ -2168,6 +2168,18 @@ document.addEventListener('click', async ev => {
   if (t.dataset.loteTirar != null){ const l = lerLote(); l.splice(+t.dataset.loteTirar, 1); gravarLote(l); return; }
   if (t.dataset.loteLimpar != null){ if (confirm('Tirar todos os livros do lote?')) gravarLote([]); return; }
   if (t.dataset.loteImprimir != null){ imprimirLote(); return; }
+  if (t.dataset.testeCor != null){
+    try {
+      const a = porPapel(), o = (origensCapaA5(a) || [])[0];
+      if (!o){ aviso('Este estudo não tem capa.', true); return; }
+      aviso('Montando a folha de teste de cor…');
+      const arq = await api('preparar', {corpo:{pasta: LIVRO.pasta, tipo:'testecor', modo:'livreto', margem:0, origens:[o.caminho], ...(o.pagina ? {pagina: o.pagina} : {})}});
+      const ded = impCarpa('capa');
+      await api('imprimir', {corpo:{arquivo: arq.caminho, impressora: ded || CFG.ImpressoraCapa || '', dialogo: !ded, duplex:'padrao', escala:'noscale', papel:'', bandeja:'', paginas:'', paridade:'', copias:1}});
+      aviso(ded ? 'Folha de teste enviada para a Carpa - Capa. Compare com o original e veja qual número ficou mais parecido: embaixo de cada um diz o que mexer na impressora.' : 'Abrindo a janela de impressão da folha de teste (use o papel e as configurações da capa).');
+    } catch(e){ aviso('Não deu para montar a folha de teste: ' + e.message, true); }
+    return;
+  }
   if (t.dataset.pendAbrir != null){ abrirPendente(t.dataset.pendAbrir); return; }
   if (t.dataset.pendTirar != null){ if (confirm('Tirar este lembrete? (o estoque não muda)')) limparPendente(t.dataset.pendTirar); return; }
   if (t.dataset.removerMat != null){

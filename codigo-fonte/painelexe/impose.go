@@ -351,6 +351,7 @@ type escritor struct {
 	n         int
 	gsR       types.IndirectRef
 	temGS     bool
+	gsExtra   types.Dict // estados gráficos a mais (folha de teste de cor)
 }
 
 func novoEscritor(ctx *model.Context, reforco float64) (*escritor, error) {
@@ -372,8 +373,15 @@ func novoEscritor(ctx *model.Context, reforco float64) (*escritor, error) {
 
 func (e *escritor) pagina(pw, ph float64, conteudo []byte, xo types.Dict, fontes bool) error {
 	rd := types.Dict(map[string]types.Object{"XObject": xo})
-	if e.temGS {
-		rd["ExtGState"] = types.Dict(map[string]types.Object{"GSr": e.gsR})
+	if e.temGS || len(e.gsExtra) > 0 {
+		gd := types.Dict(map[string]types.Object{})
+		if e.temGS {
+			gd["GSr"] = e.gsR
+		}
+		for k, v := range e.gsExtra {
+			gd[k] = v
+		}
+		rd["ExtGState"] = gd
 	}
 	if fontes {
 		rd["Font"] = fontesColofao()
@@ -877,6 +885,12 @@ func prepararA5(pastaLivro, tipo string, origens []string, op opcoesA5, pagina i
 			return "", err
 		}
 		return saida, os.Rename(tmp, saida)
+	case "testecor":
+		saida := filepath.Join(pasta, fmt.Sprintf("Teste de cor %s %08x.pdf", nomeCurto(origens[0]), chaveOrigens(origens[:1], fmt.Sprint(pagina)+"v1")))
+		if jaPronto(saida, origens[:1]) {
+			return saida, nil
+		}
+		return saida, montarTesteCor(origens[0], saida, pagina)
 	case "folheto":
 		saida := filepath.Join(pasta, fmt.Sprintf("Folheto A4 %08x.pdf", chaveOrigens(origens, strings.Join(op.Colofao, "\n")+ref)))
 		if jaPronto(saida, origens) {
@@ -965,7 +979,7 @@ func apiPreparar(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	tipos := map[string]bool{"miolo": true, "capa": true, "capafrente": true, "capatras": true, "capaorig": true, "capareal": true,
-		"cor": true, "dividir": true, "dividirseq": true, "semcapa": true, "folheto": true}
+		"cor": true, "dividir": true, "dividirseq": true, "semcapa": true, "folheto": true, "testecor": true}
 	if !tipos[p.Tipo] || (p.Modo != "livreto" && p.Modo != "cortar") || p.Margem < 0 || p.Margem > 20 ||
 		len(p.Origens) == 0 || (len(p.Origens) > 2 && p.Tipo != "folheto") || len(p.Origens) > 6 ||
 		p.Aparar < 0 || p.Aparar > 40 || p.Seguro < 0 || p.Seguro > 10 || p.Reforco < 0 || p.Reforco > 1 || p.Pagina < 0 {
